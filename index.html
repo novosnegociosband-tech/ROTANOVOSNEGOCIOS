@@ -380,6 +380,27 @@ details summary{cursor:pointer;font-weight:600}
 .tl-it small{display:block;font-size:12px;font-weight:600;color:var(--ink-3);margin-top:2px}
 .tl-it.st>span{color:var(--ink-3)}
 .tr{font-style:normal;font-weight:700}.tr.livre{color:var(--bon)}.tr.moderado{color:var(--pag)}.tr.pesado{color:var(--bad)}
+/* ---------- gerador + como funciona ---------- */
+.gen-fs{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.gen-f{display:flex;align-items:center;gap:12px;padding:14px;border:1.5px dashed var(--line);border-radius:18px;cursor:pointer;background:var(--bg);min-width:0}
+.gen-f .gi{font-size:24px;flex:none}.gen-f b{display:block;font-size:14.5px}.gen-f small{display:block;font-size:12px;color:var(--ink-3);font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.gen-f>span:nth-of-type(2){min-width:0;flex:1}.gen-f em{font-style:normal;font-weight:800;font-size:12.5px;color:var(--wine);flex:none}
+.gen-f.ok{border-style:solid;border-color:var(--bon);background:color-mix(in srgb,var(--bon) 8%,var(--bg))}.gen-f.ok em{color:var(--bon);font-size:18px}
+.gen-rs{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.gen-r{background:var(--card);border-radius:18px;padding:14px;border-top:4px solid #c8101e}.gen-r.b2{border-top-color:#1f6feb}
+.gen-rh{display:flex;align-items:baseline;gap:8px;margin-bottom:8px}.gen-rh b{font-family:var(--display);font-weight:800;font-size:20px}.gen-rh span{font-size:12.5px;color:var(--ink-3);font-weight:700}
+.gen-k{display:grid;grid-template-columns:1fr 1fr;gap:8px}.gen-k b{display:block;font-family:var(--display);font-weight:800;font-size:18px}.gen-k small{font-size:11.5px;color:var(--ink-3);font-weight:600}
+.gen-a{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 6px}.gen-a span{font-size:12px;font-weight:700;padding:4px 9px;border-radius:999px;background:var(--bg)}
+.gen-av{margin-top:10px;font-size:12.5px;line-height:1.6;color:var(--ink-2);background:color-mix(in srgb,var(--pag) 12%,var(--card));padding:10px 12px;border-radius:14px}
+.rg-flow{display:flex;align-items:stretch;gap:8px;margin:4px 0 14px;overflow-x:auto}
+.rg-flow>div{flex:1 1 0;min-width:120px;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:12px;text-align:center}
+.rg-flow span{display:block;font-size:22px}.rg-flow b{display:block;font-size:14px;margin-top:4px}.rg-flow small{display:block;font-size:12px;color:var(--ink-3);font-weight:600}
+.rg-flow i{font-style:normal;align-self:center;color:var(--ink-3);font-size:22px}
+.rg-h{display:flex;gap:12px;align-items:center;margin-bottom:6px}.rg-h>span{width:44px;height:44px;border-radius:14px;background:var(--bg);display:grid;place-items:center;font-size:22px;flex:none}
+.rg-h b{display:block;font-family:var(--display);font-weight:800;font-size:20px}.rg-h small{display:block;font-size:12.5px;color:var(--ink-3);font-weight:600}
+.rg-l{margin:6px 0 0;padding-left:20px;font-size:14px;line-height:1.55;color:var(--ink-2)}.rg-l li{margin:6px 0}.rg-l b{color:var(--ink)}
+.acc-row{display:flex;gap:8px;align-items:center;margin-top:8px;flex-wrap:wrap}.acc-row b{min-width:70px}.acc-ok{color:var(--bon);font-weight:700;font-size:13px}
+@media (max-width:640px){.gen-fs,.gen-rs{grid-template-columns:1fr}.rg-flow i{display:none}}
 /* ---------- aviso rápido ---------- */
 .toast{position:fixed;left:50%;bottom:calc(92px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);z-index:300;background:var(--ink);color:var(--bg);padding:11px 18px;border-radius:999px;font-size:13.5px;font-weight:700;box-shadow:0 12px 30px -12px rgba(0,0,0,.6);max-width:calc(100% - 32px);text-align:center;display:none}
 
@@ -410,6 +431,149 @@ details summary{cursor:pointer;font-weight:600}
 <div class="ov" id="ov"></div>
 <aside class="side" id="side"></aside>
 <div class="toast" id="toast"></div>
+<script type="text/plain" id="nnGerSrc">
+/* =====================================================================
+   NNGerador – monta as duas bases (Base 1 Spirits/ARTD e Base 2 Candies)
+   a partir de 2 planilhas brutas:
+     • CONSULTA VOLUME (vendas: cliente, data, grupo, produto, faturamento)
+     • Base de Clientes (cadastro: segmento, gerência, cidade, rota, dia de visita, GPS…)
+   Mesmas regras da "Proposta Claude bases":
+     1. Universo: segmentos do canal + Gerências 1, 2, 3 e Aparecida + Goiânia, Trindade,
+        Aparecida e Senador Canedo.
+     2. Venda por mês em 2 janelas: "recente" (últimos 3 meses) e "anterior" (antes disso).
+     3. Padrão do segmento = mediana de quem compra; potencial = quanto falta para o padrão
+        (ou para o que o cliente já comprou antes, até o p90), × chance de comprar.
+        Teto de R$ 250/mês por cliente.
+     4. Missão = SKUs mais presentes no segmento (4 Spirits, 2 ARTD, 4 Candies) que o cliente não comprou.
+     5. Ação: comprou na janela recente = Ampliar; só antes = Reativar; nunca = Positivar.
+     6. 10 dias (Seg–Sex × Semana 1 e 2), 20 PDVs por dia, 1 setor por dia, só no dia de visita do vendedor,
+        escolhendo sempre o setor/dia com mais potencial somado.
+     7. Ordem: menor percurso (vizinho mais próximo + 2-opt, testando todos os pontos de partida).
+   ===================================================================== */
+(function(G){'use strict';
+const CFG_PADRAO={
+  porDia:20, diasPorSemana:['Seg','Ter','Qua','Qui','Sex'], semanas:2, teto:250, mesesRecentes:3,
+  segmentos:{'AS 1-4':'AS1-4','MERCEARIA':'Mercearia','PADARIAS':'Padaria','ADEGAS':'Adega','ATACADO GROSSISTA':'Grossista','LJ. CONVENIÊNCIAS':'Conveniência'},
+  gerencias:{'GC. G1':'Gerência 1','GC. G2':'Gerência 2','GC. G3':'Gerência 3','GC. AP':'Aparecida'},
+  cidades:['Goiânia','Trindade','Aparecida de Goiânia','Senador Canedo'],
+  b1:{segs:['AS1-4','Mercearia','Padaria','Adega','Grossista'],cats:['SPI','ARTD']},
+  b2:{segs:['AS1-4','Mercearia','Padaria','Conveniência'],cats:['CAN']},
+  cesta:{SPI:4,ARTD:2,CAN:4}, chanceReativar:0.87, kmLongeSetor:15
+};
+const CAT={'destilados':'SPI','artd':'ARTD','bomboniere':'CAN'};
+const nrm=s=>String(s==null?'':s).normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/\s+/g,' ').trim().toLowerCase();
+const txt=v=>{if(v==null)return'';if(typeof v=='number'&&!isFinite(v))return'';return String(v).trim()};
+const num=v=>{if(typeof v=='number')return v;const s=String(v==null?'':v).trim();if(!s)return NaN;return Number(/,\d{1,6}$/.test(s)&&!/\.\d{3},/.test(s)?s.replace(/\./g,'').replace(',','.'):s.replace(/,/g,''))};
+const codN=v=>{const n=num(v);return isFinite(n)?String(Math.round(n)):txt(v).replace(/\.0$/,'')};
+function hv(a,b){const R=Math.PI/180,la1=a[0]*R,lo1=a[1]*R,la2=b[0]*R,lo2=b[1]*R;const h=Math.sin((la2-la1)/2)**2+Math.cos(la1)*Math.cos(la2)*Math.sin((lo2-lo1)/2)**2;return 12742*Math.asin(Math.sqrt(h))}
+/* datas: número de série do Excel (dias desde 30/12/1899) */
+function serial(v){if(v==null||v==='')return NaN;if(typeof v=='number')return Math.floor(v);if(v instanceof Date)return Math.round((Date.UTC(v.getFullYear(),v.getMonth(),v.getDate())-Date.UTC(1899,11,30))/864e5);
+ const s=String(v).trim();let m=s.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})/);if(m)return Math.round((Date.UTC(+m[3],+m[2]-1,+m[1])-Date.UTC(1899,11,30))/864e5);
+ m=s.match(/^(\d{4})-(\d{2})-(\d{2})/);if(m)return Math.round((Date.UTC(+m[1],+m[2]-1,+m[3])-Date.UTC(1899,11,30))/864e5);return NaN}
+const deSerial=n=>new Date(Date.UTC(1899,11,30)+n*864e5);
+const br=n=>{const d=deSerial(n);return `${String(d.getUTCDate()).padStart(2,'0')}/${String(d.getUTCMonth()+1).padStart(2,'0')}/${d.getUTCFullYear()}`};
+const median=a=>{if(!a.length)return 0;const s=a.slice().sort((x,y)=>x-y),m=s.length>>1;return s.length%2?s[m]:(s[m-1]+s[m])/2};
+const quant=(a,q)=>{if(!a.length)return 0;const s=a.slice().sort((x,y)=>x-y),p=(s.length-1)*q,i=Math.floor(p);return i+1<s.length?s[i]+(s[i+1]-s[i])*(p-i):s[i]};
+function fone(v){for(const part of String(v==null?'':v).split('/')){let d=part.replace(/\D/g,'');if(d.startsWith('55')&&d.length>11)d=d.slice(2);if(d.length==10&&'6789'.includes(d[2]))d=d.slice(0,2)+'9'+d.slice(2);if((d.length==10||d.length==11)&&new Set(d.slice(2)).size>1)return d}return''}
+function doc(v){const d=String(v==null?'':v).replace(/\D/g,'');if(d.length==14)return `${d.slice(0,2)}.${d.slice(2,5)}.${d.slice(5,8)}/${d.slice(8,12)}-${d.slice(12)}`;if(d.length==11)return `***.${d.slice(3,6)}.${d.slice(6,9)}-**`;return''}
+function ender(e,c){e=txt(e).replace(/\s+/g,' ');const w=e.split(' '),h=w.length>>1;if(w.length%2==0&&w.slice(0,h).join(' ')==w.slice(h).join(' '))e=w.slice(0,h).join(' ');c=txt(c);return e+(c&&c.toLowerCase()!='nan'?', '+c:'')}
+const titulo=s=>txt(s).toLowerCase().replace(/(^|[^a-zà-ÿ])([a-zà-ÿ])/g,(m,a,b)=>a+b.toUpperCase());
+/* acha a linha de cabeçalho e devolve {i: índice da coluna por nome normalizado} */
+function cabecalho(aoa,precisa){for(let r=0;r<Math.min(aoa.length,30);r++){const row=aoa[r]||[];const m={};row.forEach((v,i)=>{const k=nrm(v);if(k&&m[k]==null)m[k]=i});if(precisa.every(p=>m[nrm(p)]!=null))return{linha:r,m}}return null}
+function ordem(pts){const n=pts.length;if(n<3)return pts.map((_,i)=>i);const M=pts.map(a=>pts.map(b=>hv(a,b)));let best=null,bl=1e18;
+ for(let s=0;s<n;s++){const rest=new Set(pts.map((_,i)=>i));rest.delete(s);const r=[s];while(rest.size){let bj=-1,bd=1e18;rest.forEach(j=>{if(M[r[r.length-1]][j]<bd){bd=M[r[r.length-1]][j];bj=j}});r.push(bj);rest.delete(bj)}
+  let imp=true;while(imp){imp=false;for(let i=1;i<n-1;i++)for(let k=i+1;k<n;k++){const a=r[i-1],b=r[i],c=r[k],d=r[k+1];const bef=M[a][b]+(d!=null?M[c][d]:0),aft=M[a][c]+(d!=null?M[b][d]:0);if(aft<bef-1e-9){const sg=r.slice(i,k+1).reverse();r.splice(i,sg.length,...sg);imp=true}}}
+  let L=0;for(let i=1;i<n;i++)L+=M[r[i-1]][r[i]];if(L<bl-1e-9){bl=L;best=r.slice()}}return best}
+
+function gera(vendas,cad,opt){opt=opt||{};const C=Object.assign({},CFG_PADRAO,opt.cfg||{});const prog=opt.progresso||(()=>{});const avisos=[];
+ /* ---- 1. vendas ---- */
+ prog('Lendo as vendas…');
+ const hV=cabecalho(vendas,['Cod. Cliente','Faturamento','Produto','Grupo Espécie']);
+ if(!hV)throw new Error('Na planilha de VENDAS não achei as colunas Cod. Cliente, Grupo Espécie, Produto e Faturamento.');
+ const iDt=['data emissao gerencial','data emissao','data'].map(k=>hV.m[k]).find(x=>x!=null);if(iDt==null)throw new Error('Na planilha de VENDAS não achei a coluna de data (Data Emissão Gerencial).');
+ const iC=hV.m['cod. cliente'],iG=hV.m['grupo especie'],iP=hV.m['produto'],iF=hV.m['faturamento'];
+ const V=[];let dMin=Infinity,dMax=-Infinity;
+ for(let r=hV.linha+1;r<vendas.length;r++){const row=vendas[r];if(!row)continue;const c=codN(row[iC]);if(!c||c=='NaN')continue;const dt=serial(row[iDt]);if(!isFinite(dt))continue;
+  const f=num(row[iF]);V.push({c,dt,cat:CAT[nrm(row[iG])]||null,p:txt(row[iP]),f:isFinite(f)?f:0});if(dt<dMin)dMin=dt;if(dt>dMax)dMax=dt}
+ if(!V.length)throw new Error('A planilha de VENDAS não tem linhas de venda.');
+ const fim=deSerial(dMax);const ini=serial(new Date(fim.getUTCFullYear(),fim.getUTCMonth()-(C.mesesRecentes-1),1));
+ const MREC=(dMax-ini+1)/30.4,MANT=(ini-dMin)/30.4;
+ if(MANT<=0)avisos.push('As vendas só cobrem os últimos meses: sem histórico anterior, ninguém sai como "Reativar".');
+ /* ---- 2. cadastro ---- */
+ prog('Lendo o cadastro de clientes…');
+ const hC=cabecalho(cad,['Cod. Cliente','Segmento','Latitude','Longitude']);
+ if(!hC)throw new Error('Na planilha de CADASTRO não achei as colunas Cod. Cliente, Segmento, Latitude e Longitude.');
+ const col=n=>hC.m[nrm(n)];const g=(row,n)=>{const i=col(n);return i==null?null:row[i]};
+ const A=[],seen=new Set();let semSeg=0;
+ for(let r=hC.linha+1;r<cad.length;r++){const row=cad[r];if(!row)continue;const c=codN(g(row,'Cod. Cliente'));if(!c||c=='NaN'||seen.has(c))continue;seen.add(c);
+  const seg=C.segmentos[txt(g(row,'Segmento'))];if(!seg){semSeg++;continue}
+  const rota=txt(g(row,'Rota'));const lat=num(g(row,'Latitude')),lng=num(g(row,'Longitude'));
+  A.push({c,row,seg,ger:C.gerencias[txt(g(row,'Gerencia Comercial'))]||null,cid:txt(g(row,'Cidade')),rota,setor:rota.slice(0,2),lat,lng,dvis:txt(g(row,'Dia de Visita'))})}
+ const U=A.filter(x=>x.ger&&C.cidades.includes(x.cid));
+ if(!U.length)throw new Error('Nenhum cliente do cadastro bate com os segmentos, gerências e cidades das bases.');
+ const Uix=new Map(U.map((x,i)=>[x.c,i]));
+ /* ---- 3. venda por cliente e categoria ---- */
+ prog('Somando a venda de cada cliente…');
+ const K=['SPI','ARTD','CAN'];U.forEach(x=>{K.forEach(k=>{x[k+'_rec']=0;x[k+'_ant']=0;x[k+'_ult']=-Infinity});x.fat_rec=0;x.have=new Set()});
+ const sku={};// seg|cat -> produto -> Set(clientes)
+ for(const v of V){const i=Uix.get(v.c);if(i==null)continue;const x=U[i];const rec=v.dt>=ini;
+  if(rec){x.fat_rec+=v.f;x.have.add(v.p)}
+  if(v.cat){if(rec)x[v.cat+'_rec']+=v.f;else x[v.cat+'_ant']+=v.f;if(v.dt>x[v.cat+'_ult'])x[v.cat+'_ult']=v.dt;
+   if(rec){const kk=x.seg+'|'+v.cat;const o=sku[kk]||(sku[kk]={});(o[v.p]||(o[v.p]=new Set())).add(v.c)}}}
+ U.forEach(x=>{K.forEach(k=>{x[k+'_rec']/=MREC;x[k+'_ant']=MANT>0?x[k+'_ant']/MANT:0});x.fat_rec/=MREC});
+ /* ---- 4. padrão do segmento e potencial ---- */
+ const segs=[...new Set(U.map(x=>x.seg))];
+ K.forEach(k=>{segs.forEach(s=>{const L=U.filter(x=>x.seg==s);const buy=L.map(x=>x[k+'_rec']).filter(v=>v>0);
+  const bench=median(buy),p90=quant(buy,.9),cov=L.length?buy.length/L.length:0;
+  L.forEach(x=>{x[k+'_bench']=bench;const tgt=Math.max(bench,Math.min(x[k+'_ant'],p90));const prob=x[k+'_rec']>0?cov:(x[k+'_ant']>0?C.chanceReativar:cov);x[k+'_pot']=Math.max(0,tgt-x[k+'_rec'])*prob})})});
+ U.forEach(x=>{x.pot1_raw=x.SPI_pot+x.ARTD_pot;x.pot2_raw=x.CAN_pot;x.pot1=Math.min(x.pot1_raw,C.teto);x.pot2=Math.min(x.pot2_raw,C.teto)});
+ /* ---- 5. cesta (missão) ---- */
+ const cesta={};Object.keys(sku).forEach(kk=>{const k=kk.split('|')[1];const arr=Object.keys(sku[kk]).sort().map(p=>[p,sku[kk][p].size]);
+  arr.sort((a,b)=>b[1]-a[1]);cesta[kk]=arr.slice(0,C.cesta[k]||4).map(a=>a[0])});
+ const miss=(x,cats)=>cats.flatMap(k=>(cesta[x.seg+'|'+k]||[]).filter(p=>!x.have.has(p)));
+ U.forEach(x=>{x.miss1=miss(x,C.b1.cats);x.miss2=miss(x,C.b2.cats);x.dias=C.diasPorSemana.filter(d=>x.dvis.includes(d));if(!x.dias.length)x.dias=C.diasPorSemana.slice();
+  x.okgeo=x.lat>=-20&&x.lat<=-5&&x.lng>=-55&&x.lng<=-45});
+ /* ---- 6. coordenada suspeita (longe do setor) ---- */
+ const med={};[...new Set(U.map(x=>x.setor))].forEach(s=>{const L=U.filter(x=>x.okgeo&&x.setor==s);if(L.length)med[s]=[median(L.map(x=>x.lat)),median(L.map(x=>x.lng))]});
+ let longe=0,semGeo=0;U.forEach(x=>{x.flag=!x.okgeo?'sem':(med[x.setor]&&hv([x.lat,x.lng],med[x.setor])>C.kmLongeSetor?'longe':'');if(x.flag=='sem')semGeo++;if(x.flag=='longe')longe++});
+ /* ---- 7. montar os dias (setor com mais potencial em cada dia de visita) ---- */
+ function monta(B,pk,mk){prog('Montando os dias da '+(pk=='pot1'?'Base 1':'Base 2')+'…');
+  const P=U.filter(x=>B.segs.includes(x.seg)&&x[pk]>0&&x[mk].length&&x.okgeo&&!x.flag);
+  const used=new Set(),perday={};C.diasPorSemana.forEach(d=>perday[d]=0);const slots=[];const total=C.diasPorSemana.length*C.semanas;
+  while(slots.length<total){let best=null;
+   for(const k of C.diasPorSemana){if(perday[k]>=C.semanas)continue;const grp={};
+    P.forEach((x,i)=>{if(!used.has(x.c)&&x.dias.includes(k))(grp[x.setor]||(grp[x.setor]=[])).push(i)});
+    Object.keys(grp).sort().forEach(s=>{const top=grp[s].slice().sort((a,b)=>P[b][pk]-P[a][pk]||a-b).slice(0,C.porDia);if(top.length<C.porDia)return;
+     const v=top.reduce((t,i)=>t+P[i][pk],0);if(!best||v>best.v)best={v,k,s,top}})}
+   if(!best){avisos.push(`${pk=='pot1'?'Base 1':'Base 2'}: só deu para montar ${slots.length} de ${total} dias com ${C.porDia} PDVs do mesmo setor.`);break}
+   perday[best.k]++;const sem=perday[best.k];best.top.forEach(i=>used.add(P[i].c));
+   const pts=best.top.map(i=>[P[i].lat,P[i].lng]);const ord=ordem(pts);slots.push({dia:best.k,semana:sem,setor:best.s,pot:best.v,itens:ord.map(j=>P[best.top[j]])})}
+  return{slots,cand:P.length}}
+ const R1=monta(C.b1,'pot1','miss1'),R2=monta(C.b2,'pot2','miss2');
+ /* ---- 8. linhas no formato do app ---- */
+ prog('Preparando as linhas…');const rows=[];
+ [['b1',R1,C.b1,'pot1','miss1'],['b2',R2,C.b2,'pot2','miss2']].forEach(([base,R,B,pk,mk])=>R.slots.forEach(sl=>sl.itens.forEach((x,n)=>{const row=x.row;const gg=nm=>g(row,nm);
+  const rc=B.cats.reduce((t,k)=>t+x[k+'_rec'],0),an=B.cats.reduce((t,k)=>t+x[k+'_ant'],0),ult=Math.max(...B.cats.map(k=>x[k+'_ult']));
+  rows.push({base,cod:x.c,semana:sl.semana,dia:sl.dia,ordem:n+1,nome:txt(gg('Nome Fantasia')),razao_social:txt(gg('Razão Social')),cpf_cnpj:doc(gg('CNPJ/CPF')),segmento:x.seg,
+   canal:txt(gg('Canal Cliente')),subcanal:txt(gg('Subcanal')),cidade:x.cid,bairro:txt(gg('Bairro')),endereco:ender(gg('Endereço'),gg('Complemento')),cep:txt(gg('CEP')),
+   lat:Math.round(x.lat*1e6)/1e6,lng:Math.round(x.lng*1e6)/1e6,acao:rc>0?'Ampliar':an>0?'Reativar':'Positivar',potencial:Math.round(x[pk]*100)/100,venda_atual:Math.round(rc*100)/100,
+   padrao:Math.round(B.cats.reduce((t,k)=>t+x[k+'_bench'],0)*100)/100,missao:x[mk].join(' | '),ultima_compra:isFinite(ult)?br(ult):'',dia_visita:x.dvis,rota:x.rota,setor:x.setor,
+   gc:txt(gg('Gerencia Comercial')),nome_gc:txt(gg('Nome G.C')),consultor:titulo(gg('Nome Consultor')),tel_consultor:fone(gg('Tel. Consultor')),supervisor:titulo(gg('Nome Supervisor')),
+   tel_supervisor:fone(gg('Telefone Sup.')),tel_cliente:fone(gg('Telefone Cliente')),forma_pagamento:txt(gg('Forma de Pagamento'))})})));
+ const km=R=>R.slots.reduce((t,sl)=>{let k=0;for(let i=1;i<sl.itens.length;i++)k+=hv([sl.itens[i-1].lat,sl.itens[i-1].lng],[sl.itens[i].lat,sl.itens[i].lng]);return t+k},0);
+ const grandes=U.filter(x=>x.pot1_raw>C.teto||x.pot2_raw>C.teto).length;
+ const conta=(R,a)=>rows.filter(r=>r.base==R&&r.acao==a).length;
+ const resumo={vendas:V.length,periodo:`${br(dMin)} a ${br(dMax)}`,recente:`${br(ini)} a ${br(dMax)}`,cadastro:seen.size,universo:U.length,semGeo,longe,grandes,
+  b1:{pdvs:rows.filter(r=>r.base=='b1').length,dias:R1.slots.length,cand:R1.cand,pot:Math.round(R1.slots.reduce((t,s)=>t+s.pot,0)),km:Math.round(km(R1)*(C.kmFator||1.35)),reativar:conta('b1','Reativar'),ampliar:conta('b1','Ampliar'),positivar:conta('b1','Positivar'),setores:R1.slots.map(s=>`S${s.semana} ${s.dia}: setor ${s.setor}`)},
+  b2:{pdvs:rows.filter(r=>r.base=='b2').length,dias:R2.slots.length,cand:R2.cand,pot:Math.round(R2.slots.reduce((t,s)=>t+s.pot,0)),km:Math.round(km(R2)*(C.kmFator||1.35)),reativar:conta('b2','Reativar'),ampliar:conta('b2','Ampliar'),positivar:conta('b2','Positivar'),setores:R2.slots.map(s=>`S${s.semana} ${s.dia}: setor ${s.setor}`)}};
+ if(longe)avisos.push(`${longe} cliente(s) com GPS a mais de ${C.kmLongeSetor} km do próprio setor ficaram de fora (provável coordenada errada no cadastro).`);
+ if(grandes)avisos.push(`${grandes} cliente(s) grandes tiveram o potencial limitado a R$ ${C.teto}/mês para não dominar a rota.`);
+ return{rows,resumo,avisos}}
+G.NNGerador={gera,CFG_PADRAO,cabecalho,nrm};
+})(typeof self!='undefined'?self:this);
+if(typeof module!='undefined')module.exports=(typeof self!='undefined'?self:this).NNGerador;
+
+</script>
 <script>
 (function(){
 'use strict';
@@ -568,7 +732,7 @@ const NNMotor=(()=>{
   try{const r=await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${lat.toFixed(4)}&longitude=${lon.toFixed(4)}&hourly=temperature_2m,precipitation_probability,precipitation,weather_code&timezone=America%2FSao_Paulo&start_date=${iso}&end_date=${iso}`);
    if(!r.ok)throw 0;const j=await r.json();const H={};(j.hourly.time||[]).forEach((t,i)=>{const h=+t.slice(11,13);H[h]={t:j.hourly.temperature_2m[i],pp:j.hourly.precipitation_probability[i]??0,mm:j.hourly.precipitation[i]??0,code:j.hourly.weather_code[i]??0}});
    const v={ok:true,H};cacheSet(k,v,60*60e3);return v}catch(e){return {ok:false,H:{}}}}
- const chuvaH=(C,h)=>{const x=C.H[Math.floor(h)];if(!x)return 0;if(x.mm>=2||(x.pp>=70&&x.mm>=.5)||x.code>=81)return 2;if(x.mm>=.3||x.pp>=50||(x.code>=51&&x.code<=67))return 1;return 0};
+ const chuvaH=(C,h)=>{const x=C.H[Math.floor(h)];if(!x)return 0;if(x.mm>=2||(x.pp>=70&&x.mm>=.5)||x.code>=81)return 2;if(x.mm>=.3||x.pp>=50||(x.code>=51&&x.code<=67&&x.pp>=30))return 1;return 0};
  const fatorChuva=n=>n==2?1.25:n==1?1.10:1;
 
  /* ---------- ruas: tempo e distância reais (OSRM público); sem internet = linha reta x 1,35 ---------- */
@@ -926,6 +1090,90 @@ function recalcOrder(rows){const g={};rows.forEach(r=>(g[r.base+'|'+r.semana+'|'
 function upResumo(rows){const t={};rows.forEach(r=>{const k=r.base+'|'+r.semana+'|'+r.dia;t[k]=(t[k]||0)+1});
  return ['b1','b2'].map(b=>`<div class="tl" style="margin-top:10px">${BASES[b].nome} · ${BASES[b].foco} — ${rows.filter(r=>r.base==b).length} clientes</div><div class="tw"><table><tr><th></th>${['Seg','Ter','Qua','Qui','Sex'].map(d=>`<th>${d}</th>`).join('')}</tr>`+
   [1,2].map(s=>`<tr><td>Semana ${s}</td>${['Seg','Ter','Qua','Qui','Sex'].map(d=>{const v=t[`${b}|${s}|${d}`]||0;return `<td style="${v==0||v>25?'color:var(--warn)':''}">${v}</td>`}).join('')}</tr>`).join('')+'</table></div>').join('')}
+/* ---------- GERADOR DE BASE (vendas + cadastro → RGYN A e RGYN B) ---------- */
+let GER={vend:null,cad:null,msg:'',busy:false,res:null};
+function nnGer(){if(!window.NNGerador){try{(0,eval)($('nnGerSrc').textContent)}catch(e){}}return window.NNGerador}
+function gerWorkerMain(){self.onmessage=e=>{try{const X=self.XLSX;const P=m=>postMessage({msg:m});
+ const ler=(buf,re,nome)=>{P('Abrindo '+nome+'…');const names=X.read(buf,{type:'array',bookSheets:true}).SheetNames;const sh=names.find(n=>re.test(n))||names[0];
+  const wb=X.read(buf,{type:'array',dense:true,sheets:[sh]});return X.utils.sheet_to_json(wb.Sheets[sh],{header:1,raw:true,defval:null})};
+ const vend=ler(e.data.v,/consulta\s*volume/i,'as vendas (pode levar 1 minuto)');const cad=ler(e.data.c,/clientes/i,'o cadastro de clientes');
+ postMessage({ok:self.NNGerador.gera(vend,cad,{progresso:P})})}catch(x){postMessage({erro:x.message||String(x)})}}}
+function gerarBase(fv,fc,onMsg){return new Promise(async(ok,ko)=>{let w,feito=false;const plano_b=why=>{if(feito)return;feito=true;try{w&&w.terminate()}catch(e){}onMsg('Gerando no modo simples…');gerarSemWorker(fv,fc,onMsg).then(ok,ko)};
+ try{const body=`importScripts(${JSON.stringify(XLSX_CDN)});\n${$('nnGerSrc').textContent}\n;(${gerWorkerMain.toString()})();`;w=new Worker(URL.createObjectURL(new Blob([body],{type:'text/javascript'})))}catch(e){return plano_b(e)}
+ let comecou=false;
+ w.onmessage=e=>{const d=e.data;comecou=true;if(d.msg)onMsg(d.msg);if(d.erro){feito=true;w.terminate();ko(new Error(d.erro))}if(d.ok){feito=true;w.terminate();ok(d.ok)}};
+ w.onerror=e=>{e.preventDefault&&e.preventDefault();if(!comecou)return plano_b(e);if(!feito){feito=true;w.terminate();ko(new Error(e.message||'O gerador parou. Tente no computador.'))}};
+ try{const[vb,cb]=await Promise.all([fv.arrayBuffer(),fc.arrayBuffer()]);w.postMessage({v:vb,c:cb},[vb,cb])}catch(e){feito=true;ko(e)}})}
+async function gerarSemWorker(fv,fc,onMsg){const X=await loadXLSX();const vb=await fv.arrayBuffer(),cb=await fc.arrayBuffer();const G=nnGer();const tick=()=>new Promise(r=>setTimeout(r,30));
+ const ler=async(buf,re,nome)=>{onMsg('Abrindo '+nome+'…');await tick();const names=X.read(buf,{type:'array',bookSheets:true}).SheetNames;const sh=names.find(n=>re.test(n))||names[0];
+  const wb=X.read(buf,{type:'array',dense:true,sheets:[sh]});return X.utils.sheet_to_json(wb.Sheets[sh],{header:1,raw:true,defval:null})};
+ const v=await ler(vb,/consulta\s*volume/i,'as vendas (pode levar 1 minuto)');const c=await ler(cb,/clientes/i,'o cadastro de clientes');return G.gera(v,c,{progresso:onMsg})}
+const mb=f=>f?(f.size/1048576).toFixed(1).replace('.',',')+' MB':'';
+function rowsAoa(rows){const nomeB=b=>BASES[b].nome;return [HEAD_MODELO].concat(rows.slice().sort((a,b)=>a.base.localeCompare(b.base)||a.semana-b.semana||['Seg','Ter','Qua','Qui','Sex'].indexOf(a.dia)-['Seg','Ter','Qua','Qui','Sex'].indexOf(b.dia)||a.ordem-b.ordem)
+ .map(r=>[nomeB(r.base),r.cod,r.semana,r.dia,r.ordem,r.nome,r.razao_social,r.cpf_cnpj,r.segmento,r.canal,r.subcanal,r.cidade,r.bairro,r.endereco,r.cep,r.lat,r.lng,r.acao,r.potencial,r.venda_atual,r.padrao,r.missao,r.ultima_compra,r.dia_visita,r.rota,r.setor,r.gc,r.nome_gc,r.consultor,r.tel_consultor,r.supervisor,r.tel_supervisor,r.tel_cliente,r.forma_pagamento]))}
+function vGerador(){const R=GER.res;
+ let h=`<div class="panel"><div class="tl" style="font-family:var(--fh);font-weight:700;text-transform:uppercase;color:var(--mu)">⚡ Gerar as rotas automaticamente</div>
+ <div class="mu" style="font-size:13px;margin:6px 0 12px">Suba as <b>duas planilhas do sistema</b>, do jeito que saem. O app escolhe os 200 PDVs de cada rota, monta os 10 dias (20 por dia, 1 setor por dia, no dia do vendedor), a ordem e a missão de cada cliente. <a href="#gestao" data-regras style="color:var(--wine);font-weight:700">Ver as regras ›</a></div>
+ <div class="gen-fs"><label class="gen-f${GER.vend?' ok':''}"><input type="file" id="gVend" accept=".xlsx,.xlsm,.xls" hidden><span class="gi">📈</span><span><b>1 · Vendas</b><small>${GER.vend?esc(GER.vend.name)+' · '+mb(GER.vend):'CONSULTA VOLUME (.xlsx)'}</small></span><em>${GER.vend?'✓':'Escolher'}</em></label>
+ <label class="gen-f${GER.cad?' ok':''}"><input type="file" id="gCad" accept=".xlsx,.xlsm,.xls" hidden><span class="gi">🗂️</span><span><b>2 · Cadastro de clientes</b><small>${GER.cad?esc(GER.cad.name)+' · '+mb(GER.cad):'Base de Clientes (.xlsx)'}</small></span><em>${GER.cad?'✓':'Escolher'}</em></label></div>
+ <button class="btn red full" id="gGerar" style="margin-top:12px" ${!(GER.vend&&GER.cad)||GER.busy?'disabled':''}>${GER.busy?'⏳ Gerando…':`⚡ Gerar ${esc(BASES.b1.nome)} e ${esc(BASES.b2.nome)}`}</button>
+ <div class="mu" id="gMsg" style="font-size:13px;font-weight:600;margin-top:8px;min-height:18px${/^Erro|^Não/.test(GER.msg)?';color:var(--bad)':''}">${esc(GER.msg)}</div>`;
+ if(R){const r=R.resumo;const bx=(b,x)=>`<div class="gen-r ${b}"><div class="gen-rh"><b>${esc(BASES[b].nome)}</b><span>${BASES[b].foco}</span></div>
+  <div class="gen-k"><div><b>${x.pdvs}</b><small>PDVs</small></div><div><b>${x.dias}</b><small>dias</small></div><div><b>R$ ${x.pot.toLocaleString('pt-BR')}</b><small>potencial/mês</small></div><div><b>${x.km}</b><small>km em 10 dias</small></div></div>
+  <div class="gen-a"><span class="a-r">🔁 ${x.reativar} Reativar</span><span class="a-a">📈 ${x.ampliar} Ampliar</span><span class="a-p">✨ ${x.positivar} Positivar</span></div>
+  <details><summary class="mu">Setor de cada dia</summary><div style="font-size:12.5px;line-height:1.7;margin-top:6px">${x.setores.map(esc).join('<br>')}</div></details>
+  <div class="mu" style="font-size:12px;margin-top:6px">${x.cand.toLocaleString('pt-BR')} clientes podiam entrar; ficaram os 200 de maior potencial.</div></div>`;
+  h+=`<div class="box"><div class="tl">Resultado</div><div class="mu" style="font-size:12.5px;margin-bottom:10px">${r.vendas.toLocaleString('pt-BR')} vendas de ${r.periodo} (recentes: ${r.recente}) · ${r.cadastro.toLocaleString('pt-BR')} clientes no cadastro, ${r.universo.toLocaleString('pt-BR')} no recorte das rotas</div>
+  <div class="gen-rs">${bx('b1',r.b1)}${bx('b2',r.b2)}</div>${R.avisos.length?`<div class="gen-av">${R.avisos.map(a=>'⚠️ '+esc(a)).join('<br>')}</div>`:''}
+  <div class="maps"><button class="btn sm" id="gBaixar">⬇ Baixar a base gerada (Excel)</button></div><div class="mu" style="font-size:12.5px;margin-top:6px">Confira e grave logo abaixo em <b>Prévia</b>. A base antiga fica guardada em Versões, dá para voltar.</div></div>`}
+ return h+'</div>'}
+function bindGerador(){
+ const pick=(id,k)=>{const i=$(id);if(i)i.onchange=e=>{const f=e.target.files[0];if(!f)return;GER[k]=f;GER.msg='';render(true)}};pick('gVend','vend');pick('gCad','cad');
+ document.querySelectorAll('[data-regras]').forEach(a=>a.onclick=e=>{e.preventDefault();ATAB='regras';if(route()=='gestao')render();else location.hash='gestao'});
+ const g=$('gGerar');if(g)g.onclick=async()=>{GER.busy=true;GER.res=null;GER.msg='Preparando…';UP=null;render(true);const t0=Date.now();
+  try{const r=await gerarBase(GER.vend,GER.cad,m=>{GER.msg=m;const e=$('gMsg');if(e)e.textContent=m});
+   if(!r.rows.length)throw new Error('Não saiu nenhum PDV. Confira se as planilhas são as certas.');
+   GER.res=r;GER.msg=`Pronto em ${Math.round((Date.now()-t0)/1000)} s ✓`;
+   UP={rows:r.rows,errs:[],semOrdem:false,recalc:false,conf:false,nome:`Gerada · ${GER.vend.name} + ${GER.cad.name}`,ger:true}}
+  catch(x){GER.msg='Erro: '+(x.message||x)}finally{GER.busy=false;render(true)}};
+ const b=$('gBaixar');if(b)b.onclick=async()=>{try{const X=await loadXLSX();const ws=X.utils.aoa_to_sheet(rowsAoa(GER.res.rows));ws['!cols']=HEAD_MODELO.map(h=>({wch:Math.max(8,Math.min(40,h.length+4))}));
+  const wb=X.utils.book_new();X.utils.book_append_sheet(wb,ws,'Base');X.writeFile(wb,'Base_NN_Field_gerada.xlsx')}catch(e){toast(e.message)}}}
+/* ---------- COMO FUNCIONA (regras do gerador e do motor) ---------- */
+function vRegras(c){const G=nnGer();const K=G?G.CFG_PADRAO:{};const r1=esc(c.rota_b1||'Base 1'),r2=esc(c.rota_b2||'Base 2');
+ const li=a=>'<ul class="rg-l">'+a.map(x=>`<li>${x}</li>`).join('')+'</ul>';
+ const card=(ic,t,sub,body)=>`<div class="panel rg"><div class="rg-h"><span>${ic}</span><div><b>${t}</b><small>${sub}</small></div></div>${body}</div>`;
+ let h=`<div class="rg-flow"><div><span>📈🗂️</span><b>Planilhas do sistema</b><small>Vendas + Cadastro</small></div><i>›</i><div><span>⚙️</span><b>Gerador</b><small>escolhe os 400 PDVs e os dias</small></div><i>›</i><div><span>⚡</span><b>Motor</b><small>monta a melhor ordem do dia</small></div><i>›</i><div><span>📱</span><b>Promotor</b><small>visita, registra, manda</small></div></div>`;
+ h+=card('⚙️','Gerador de base','Roda quando você sobe as 2 planilhas em Planilha › Gerar as rotas',li([
+  `<b>Quem pode entrar:</b> segmentos ${Object.keys(K.segmentos||{}).map(esc).join(', ')} · gerências ${Object.keys(K.gerencias||{}).map(esc).join(', ')} · cidades ${(K.cidades||[]).map(esc).join(', ')}.`,
+  `<b>${r1}</b> (Spirits e ARTD): ${(K.b1&&K.b1.segs||[]).join(', ')}. <b>${r2}</b> (Candies): ${(K.b2&&K.b2.segs||[]).join(', ')}.`,
+  `<b>Duas janelas de venda:</b> os últimos ${K.mesesRecentes||3} meses (recente) e o que veio antes (anterior), sempre em R$ por mês.`,
+  `<b>Padrão do segmento:</b> a mediana do que os clientes que compram vendem por mês naquele segmento.`,
+  `<b>Potencial:</b> quanto falta para o cliente chegar no padrão (ou voltar ao que já comprava, até o nível dos 10% melhores), vezes a chance de comprar. Quem parou de comprar tem chance de ${Math.round((K.chanceReativar||.87)*100)}%. Teto de R$ ${K.teto||250}/mês por cliente, para um cliente grande não tomar a rota.`,
+  `<b>Ação:</b> comprou nos últimos meses = <b>Ampliar</b> · só comprava antes = <b>Reativar</b> · nunca comprou = <b>Positivar</b>.`,
+  `<b>Missão:</b> os SKUs que mais clientes do segmento compram (${K.cesta?`${K.cesta.SPI} de Spirits, ${K.cesta.ARTD} de ARTD, ${K.cesta.CAN} de Candies`:''}) e que aquele cliente ainda não comprou. Sem missão, o cliente não entra.`,
+  `<b>Os 10 dias:</b> Seg a Sex × Semana 1 e 2. Para cada dia, o gerador pega o <b>setor</b> que tem os ${K.porDia||20} clientes de maior potencial somado, só entre clientes que o vendedor visita naquele dia. Repete até fechar os 10 dias, sem repetir cliente.`,
+  `<b>GPS:</b> cliente sem coordenada ou a mais de ${K.kmLongeSetor||15} km do centro do próprio setor fica de fora (quase sempre é endereço errado no cadastro).`,
+  `<b>Ordem inicial:</b> o menor caminho entre os ${K.porDia||20} PDVs (vizinho mais próximo + 2-opt, testando todos como ponto de partida).`]));
+ h+=card('⚡','Motor do dia','Roda quando o promotor toca em "Planejar o dia" ou abre a página da rota',li([
+  `<b>Ruas de verdade:</b> tempo e km entre todos os PDVs pelo OSRM (mapa aberto). Se cair, usa a distância em linha reta × ${esc(c.km_fator||1.35)} a 24 km/h.`,
+  `<b>Chuva:</b> previsão hora a hora do Open-Meteo para o lugar da rota (sem chave, grátis). Chuva deixa o trânsito 25% mais lento.`,
+  `<b>Trânsito:</b> estimado pelo horário de Goiânia: picos 7h–8h45, 12h–14h e 17h–19h. Não é trânsito ao vivo (isso é pago).`,
+  `<b>Simulação minuto a minuto:</b> sai no horário escolhido, soma trânsito, tempo em cada PDV, almoço de 1h a partir das 12h e confere o fim do expediente.`,
+  `<b>Tempo por visita aprendido:</b> depois de 5 visitas registradas, usa o ritmo real do promotor (entre 8 e 40 min).`,
+  `<b>Partida e chegada:</b> começar no melhor PDV, onde estou (GPS) ou em casa; terminar no último PDV, voltar à partida ou em casa.`,
+  `<b>4 opções:</b> ⚡ Mais rápida · 🛣️ Menos km · ☂️ Foge da chuva (deixa PDVs próximos para a hora da chuva) · 🎯 Potencial primeiro (os de maior potencial cedo).`,
+  `<b>Recomendada:</b> a de menor nota = minutos do dia + 1,5 × minutos dirigindo na chuva + 4 × PDVs na chuva + 3 × minutos além do expediente.`,
+  `<b>Melhor horário de saída:</b> testa sair entre 7h e 9h30 e avisa se compensa sair em outro horário.`,
+  `<b>"Por que essa rota?":</b> o motor explica a escolha em frases, para o promotor confiar e entender.`]));
+ h+=card('🗓️','Calendário','Configurado em Gestão › Configuração',li([
+  `Período: <b>${esc(String(c.periodo_inicio||'').slice(0,10).split('-').reverse().join('/'))}</b> a <b>${esc(String(c.periodo_fim||'').slice(0,10).split('-').reverse().join('/'))}</b>, dias úteis.`,
+  `Quinzenal: a semana que começa em <b>${esc(String(c.semana1_segunda||'').slice(0,10).split('-').reverse().join('/'))}</b> é Semana 1; depois alterna Semana 2, Semana 1…`,
+  `Sem rota em: ${esc(c.feriados||'nenhum dia')}.`]));
+ h+=card('👥','Quem vê o quê','Usuários em Gestão › Usuários',li([
+  `<b>Administrador:</b> tudo, inclusive gerar e trocar a base.`,
+  `<b>Promotor:</b> só a rota dele. Entra pelo link único da página da rota com o <b>nome da rota</b> (ex.: ${r1}) e o <b>código</b>.`,
+  `<b>Consulta:</b> vê rotas e resumos, não registra visita.`]));
+ return h}
 /* ---------- ADMINISTRAÇÃO (só papel adm) ---------- */
 const XLSX_CDN='https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js';
 let ADMP=null,ATAB='planilha',UP=null,UPMSG='',USR=null,RESTO=null;
@@ -935,27 +1183,29 @@ function vAdmin(){
  if(!isAdm())return '<div class="warnbox"><div class="t">Acesso restrito</div>Só o administrador entra aqui.</div>';
  if(!ADMP){loadAdm().then(()=>render(true)).catch(e=>{if(isAuth(e))sair('Sua sessão expirou. Entre de novo.');else{ADMP={erro:errTxt(e)};render(true)}});return '<div class="empty">Carregando…</div>'}
  if(ADMP.erro)return `<div class="warnbox"><div class="t">Erro</div>${esc(ADMP.erro)}</div><button class="btn" id="adRetry">Tentar de novo</button>`;
- const c=ADMP.config||{};const tabs=[['planilha','Planilha'],['usuarios','Usuários'],['acessos','Acessos'],['config','Configuração'],['visitas','Visitas']];
+ const c=ADMP.config||{};const tabs=[['planilha','Planilha'],['usuarios','Usuários'],['acessos','Acessos'],['config','Configuração'],['visitas','Visitas'],['regras','Como funciona']];
  const grp=route()=='gestao'?'gestao':'planilha';if(grp=='planilha')ATAB='planilha';else if(ATAB=='planilha')ATAB='usuarios';
  let h=secHead('Administração',grp=='planilha'?'Planilha':'Gestão',`Base no banco: <b>${ADMP.clientes}</b> clientes${c.base_atualizada_em?' · atualizada em '+dhm(c.base_atualizada_em):''} · <b>${ADMP.visitas}</b> visitas · <b>${ADMP.usuarios.filter(u=>u.ativo).length}</b> usuários ativos`);
  if(grp=='gestao')h+=`<div class="fchips">${tabs.filter(t=>t[0]!='planilha').map(([k,l])=>`<button class="fchip" data-atab="${k}" aria-pressed="${ATAB==k}">${l}</button>`).join('')}</div>`;
  if(ATAB=='planilha'){
-  h+=`<div class="panel"><div class="tl" style="font-family:var(--fh);font-weight:700;text-transform:uppercase;color:var(--mu)">Atualizar base de clientes</div><div class="mu" style="font-size:13px;margin:6px 0 10px">Suba a planilha (Excel .xlsx/.xlsm ou .csv) com uma linha por cliente. Obrigatórias: <b>Base, Cód. Cliente, Semana, Dia, Nome Fantasia, Latitude, Longitude</b>. Para não errar, baixe o modelo com a base atual, edite e suba de novo.</div>
-  <div class="maps" style="margin-top:0"><button class="btn sm" id="adModelo">⬇ Baixar planilha modelo (base atual)</button><label class="btn sm red" style="cursor:pointer">⬆ Escolher planilha<input type="file" id="adFile" accept=".xlsx,.xlsm,.xls,.csv" style="display:none"></label></div><div class="err" id="upErr">${esc(UPMSG)}</div>`;
-  if(UP&&UP.rows){h+=`<div class="box"><div class="tl">Prévia: ${esc(UP.nome)}</div><div><b class="mono">${UP.rows.length}</b> clientes válidos${UP.errs.length?` · <span style="color:var(--warn)">${UP.errs.length} linha(s) com problema (não serão importadas)</span>`:''}</div>
+  h+=vGerador();
+  if(UP&&UP.rows){h+=`<div class="panel" id="prevPanel"><div class="box" style="margin-top:0"><div class="tl">Prévia: ${esc(UP.nome)}</div><div><b class="mono">${UP.rows.length}</b> clientes válidos${UP.errs.length?` · <span style="color:var(--warn)">${UP.errs.length} linha(s) com problema (não serão importadas)</span>`:''}</div>
    ${UP.errs.length?`<details style="margin-top:6px"><summary class="mu">Ver linhas com problema</summary><div style="font-size:12px;line-height:1.6;margin-top:6px">${UP.errs.slice(0,100).map(esc).join('<br>')}</div></details>`:''}${upResumo(UP.rows)}
    <label style="display:flex;gap:8px;align-items:center;margin-top:12px"><input type="checkbox" id="adRecalc" style="width:auto" ${UP.recalc?'checked':''} ${UP.semOrdem?'disabled':''}> Recalcular a ordem de visita pelo menor trajeto${UP.semOrdem?' (obrigatório: a coluna Ordem está incompleta)':''}</label>
-   <div class="maps"><button class="btn red" id="adSubst">${UP.conf?'Confirmar: trocar a base por '+UP.rows.length+' clientes':'Substituir a base no banco'}</button><button class="btn" id="adCanc">Cancelar</button></div></div>`}
-  h+=`</div><div class="panel"><div class="tl" style="font-family:var(--fh);font-weight:700;text-transform:uppercase;color:var(--mu)">Versões da planilha</div>`+
+   <div class="maps"><button class="btn red" id="adSubst">${UP.conf?'Confirmar: trocar a base por '+UP.rows.length+' clientes':'Substituir a base no banco'}</button><button class="btn" id="adCanc">Cancelar</button></div></div></div>`}
+  h+=`<div class="panel"><div class="tl" style="font-family:var(--fh);font-weight:700;text-transform:uppercase;color:var(--mu)">Ou suba a base já pronta</div><div class="mu" style="font-size:13px;margin:6px 0 10px">Se você já tem a base montada, suba a planilha (Excel .xlsx/.xlsm ou .csv) com uma linha por cliente. Obrigatórias: <b>Base, Cód. Cliente, Semana, Dia, Nome Fantasia, Latitude, Longitude</b>. Para não errar, baixe o modelo com a base atual, edite e suba de novo.</div>
+  <div class="maps" style="margin-top:0"><button class="btn sm" id="adModelo">⬇ Baixar planilha modelo (base atual)</button><label class="btn sm red" style="cursor:pointer">⬆ Escolher planilha<input type="file" id="adFile" accept=".xlsx,.xlsm,.xls,.csv" style="display:none"></label></div><div class="err" id="upErr">${esc(UPMSG)}</div>`;
+  h+=`</div>`;
+  h+=`<div class="panel"><div class="tl" style="font-family:var(--fh);font-weight:700;text-transform:uppercase;color:var(--mu)">Versões da planilha</div>`+
    (ADMP.versoes.length?'<div class="tw"><table><tr><th>Versão</th><th>Enviada em</th><th>Por</th><th>Arquivo</th><th>Clientes</th><th></th></tr>'+ADMP.versoes.map(v=>`<tr><td class="mono">#${v.id}${v.id==c.base_versao?' <span class="tag ok">em uso</span>':''}</td><td>${dhm(v.criado_em)}</td><td>${esc(v.criado_por||'')}</td><td style="white-space:normal">${esc(v.nome_arquivo||'')}</td><td>${v.linhas}</td>
     <td>${v.id==c.base_versao?'':`<button class="btn sm" data-rest="${v.id}">${RESTO==v.id?'Confirmar volta':'Voltar para esta'}</button>`}</td></tr>`).join('')+'</table></div>':'<div class="mu">Nenhuma planilha enviada ainda.</div>')+'</div>'}
  if(ATAB=='usuarios'){const u=USR||{id:'',nome:'',papel:'promotor',base:'b1',ativo:true,senha:''};
   h+=`<div class="panel"><div class="tl" style="font-family:var(--fh);font-weight:700;text-transform:uppercase;color:var(--mu)">${u.id?'Editar usuário':'Novo usuário'}</div><div class="filters" style="grid-template-columns:1fr 1fr;margin-top:8px">
-   <div><label class="f">Nome de acesso</label><input id="usNome" value="${esc(u.nome)}" placeholder="Ex.: Joao"></div><div><label class="f">${u.id?'Nova senha (vazio = manter)':'Senha'}</label><input id="usSenha" placeholder="mín. 4 caracteres"></div>
+   <div><label class="f">Nome de acesso</label><input id="usNome" value="${esc(u.nome)}" placeholder="Ex.: Joao"></div><div><label class="f">${u.id?'Novo código/senha (vazio = manter)':'Código / senha'}</label><input id="usSenha" placeholder="mín. 4 caracteres"></div>
    <div><label class="f">Papel</label><select id="usPapel">${Object.entries(PAPEL).map(([k,l])=>`<option value="${k}"${u.papel==k?' selected':''}>${l}</option>`).join('')}</select></div>
    <div><label class="f">Base (promotor)</label><select id="usBase" ${u.papel!='promotor'?'disabled':''}><option value="b1"${u.base=='b1'?' selected':''}>Base 1 · Spirits e ARTD</option><option value="b2"${u.base=='b2'?' selected':''}>Base 2 · Candies</option></select></div></div>
    <label style="display:flex;gap:8px;align-items:center"><input type="checkbox" id="usAtivo" style="width:auto" ${u.ativo?'checked':''}> Acesso ativo</label>
-   <div class="mu" style="font-size:12px;margin-top:6px">Administrador: tudo · Promotor: só a rota da base dele e registra visitas · Consulta: vê rotas e resumos, não registra.</div>
+   <div class="mu" style="font-size:12px;margin-top:6px">Administrador: tudo · Promotor: só a rota da base dele e registra visitas · Consulta: vê rotas e resumos, não registra.</div><div class="mu" style="font-size:12px;margin-top:4px">💡 Para o promotor entrar pela página da rota: <b>Nome de acesso</b> = nome da rota (ex.: RGYN A) e <b>Senha</b> = o código dele.</div>
    <div class="err" id="usErr"></div><div class="maps"><button class="btn red" id="usSalvar">${u.id?'Salvar alterações':'Cadastrar usuário'}</button>${u.id?'<button class="btn" id="usNovo">Novo usuário</button>':''}</div></div>
    <div class="panel tw"><table><tr><th>Nome</th><th>Papel</th><th>Base</th><th>Último acesso</th><th>Situação</th><th></th></tr>`+ADMP.usuarios.map(x=>`<tr${x.ativo?'':' style="opacity:.5"'}><td>${esc(x.nome)}</td><td>${PAPEL[x.papel]}</td><td>${x.base?BASES[x.base].nome:'–'}</td><td>${x.ultimo_acesso?dhm(x.ultimo_acesso):'nunca'}</td><td>${x.ativo?'Ativo':'Bloqueado'}</td><td><button class="btn sm" data-usr="${x.id}">Editar</button></td></tr>`).join('')+'</table></div>'}
  if(ATAB=='acessos'){h+='<div class="panel tw"><table><tr><th>Quando</th><th>Quem</th><th>O quê</th></tr>'+(ADMP.acessos.length?ADMP.acessos.map(a=>`<tr><td>${dhm(a.quando)}</td><td>${esc(a.nome||'')}</td><td style="white-space:normal;text-align:left">${esc(a.evento||'')}</td></tr>`).join(''):'<tr><td colspan="3" class="mu">Sem acessos ainda.</td></tr>')+'</table></div>'}
@@ -965,16 +1215,20 @@ function vAdmin(){
   <div style="grid-column:1/-1"><label class="f">Feriados / dias sem rota (AAAA-MM-DD, separados por vírgula)</label><input id="cfFer" value="${esc(c.feriados||'')}"></div>
   <div><label class="f">Nome da rota · Base 1 (Spirits/ARTD)</label><input id="cfR1" value="${esc(c.rota_b1||'Base 1')}" placeholder="ex.: RGYN A"></div><div><label class="f">Nome da rota · Base 2 (Candies)</label><input id="cfR2" value="${esc(c.rota_b2||'Base 2')}" placeholder="ex.: RGYN B"></div>
   <div><label class="f">Promotor · Base 1</label><input id="cfP1" value="${esc(c.promotor_b1||'')}"></div><div><label class="f">Promotor · Base 2</label><input id="cfP2" value="${esc(c.promotor_b2||'')}"></div></div>
-  <div class="box"><div class="tl">Página de cada rota</div>${['b1','b2'].map((x,i)=>{const u=location.origin+location.pathname.replace(/[^/]*$/,'')+'rota.html?r='+(i+1);return `<div style="display:flex;gap:8px;align-items:center;margin-top:8px"><b style="min-width:70px">${esc(i?c.rota_b2||'Base 2':c.rota_b1||'Base 1')}</b><input readonly value="${esc(u)}" style="height:40px;font-size:13px"><button class="btn sm" data-copylink="${esc(u)}">Copiar</button></div>`}).join('')}</div>
+  <div class="box"><div class="tl">🔗 Link das rotas (um só para todos)</div><div class="mu" style="font-size:13px">Mande este link para os promotores. Cada um entra com o <b>nome da rota</b> e o <b>código</b> dele.</div>
+  ${(()=>{const u=location.origin+location.pathname.replace(/[^/]*$/,'')+'rota.html';return `<div class="acc-row"><input readonly value="${esc(u)}" style="height:40px;font-size:13px;flex:1;min-width:200px"><button class="btn sm" data-copylink="${esc(u)}">Copiar link</button></div>`})()}
+  ${['b1','b2'].map((x,i)=>{const nm=i?c.rota_b2||'Base 2':c.rota_b1||'Base 1';const k=v=>String(v||'').toLowerCase().replace(/[\s\-_.]/g,'');const us=ADMP.usuarios.find(z=>k(z.nome)==k(nm)&&z.ativo);
+   return `<div class="acc-row"><b>${esc(nm)}</b>${us?`<span class="acc-ok">✓ acesso criado (${us.base?esc(BASES[us.base].foco):'sem base'})</span><button class="btn sm" data-usr="${us.id}">Trocar código</button>`:`<span class="mu" style="font-size:13px">sem acesso ainda</span><button class="btn sm red" data-mkacc="${x}" data-nm="${esc(nm)}">Criar acesso desta rota</button>`}</div>`}).join('')}</div>
   <div class="err" id="cfErr"></div><button class="btn red full" id="cfSalvar">Salvar configuração</button></div>`}
+ if(ATAB=='regras')h+=vRegras(c);
  if(ATAB=='visitas'){h+=`<div class="panel"><div class="mu" style="margin-bottom:10px">${ADMP.visitas} visitas registradas no banco.</div><button class="btn red" id="adVis">⬇ Baixar visitas em Excel</button></div>`}
  return h}
-function bindAdmin(){const A=$('app');const rt=$('adRetry');if(rt)rt.onclick=()=>{ADMP=null;render()};
+function bindAdmin(){const A=$('app');bindGerador();const rt=$('adRetry');if(rt)rt.onclick=()=>{ADMP=null;render()};
  A.querySelectorAll('[data-atab]').forEach(b=>b.onclick=()=>{ATAB=b.dataset.atab;RESTO=null;render()});
  const mo=$('adModelo');if(mo)mo.onclick=async()=>{try{const X=await loadXLSX();
    const rows=DADOS.slice().sort((a,b)=>a.b.localeCompare(b.b)||a.s-b.s||['Seg','Ter','Qua','Qui','Sex'].indexOf(a.d)-['Seg','Ter','Qua','Qui','Sex'].indexOf(b.d)||a.o-b.o).map(p=>[BASES[p.b].nome,p.c,p.s,p.d,p.o,p.n,p.rz,p.doc,p.seg,p.can,p.sub,p.ci,p.ba,p.en,p.cep,p.la,p.lo,p.t,p.p,p.va,p.pd,p.m.join(' | '),p.ult,p.dv,p.ro,p.st,p.gc,p.ngc,p.cv,p.tcv,p.sv,p.tsv,p.tc,p.pag]);
    const ws=X.utils.aoa_to_sheet([HEAD_MODELO].concat(rows));ws['!cols']=HEAD_MODELO.map(h=>({wch:Math.max(8,Math.min(40,h.length+4))}));const wb=X.utils.book_new();X.utils.book_append_sheet(wb,ws,'Base');X.writeFile(wb,'Base_NN_Field.xlsx')}catch(e){toast(e.message)}};
- const fi=$('adFile');if(fi)fi.onchange=async e=>{const f=e.target.files[0];if(!f)return;UPMSG='Lendo planilha…';UP=null;render(true);
+ const fi=$('adFile');if(fi)fi.onchange=async e=>{const f=e.target.files[0];if(!f)return;UPMSG='Lendo planilha…';UP=null;GER.res=null;GER.msg='';render(true);
   try{const X=await loadXLSX();const buf=await f.arrayBuffer();const wb=X.read(buf,{type:'array',cellDates:true});
    let res=null;for(const n of wb.SheetNames){const aoa=X.utils.sheet_to_json(wb.Sheets[n],{header:1,raw:true,defval:null});const r=parseRows(aoa);if(r.rows&&r.rows.length){res=r;break}if(!res)res=r}
    if(!res||res.erro||!res.rows.length){UPMSG=res&&res.erro?res.erro:'Nenhum cliente válido na planilha.';UP=null}else{UPMSG='';UP=Object.assign(res,{nome:f.name,recalc:res.semOrdem,conf:false})}}
@@ -983,11 +1237,12 @@ function bindAdmin(){const A=$('app');const rt=$('adRetry');if(rt)rt.onclick=()=
  const cc=$('adCanc');if(cc)cc.onclick=()=>{UP=null;UPMSG='';render(true)};
  const sb=$('adSubst');if(sb)sb.onclick=async()=>{if(!UP.conf){UP.conf=true;return render(true)}sb.textContent='Gravando…';sb.disabled=true;
   try{const rows=UP.rows.map(r=>Object.assign({},r));if(UP.recalc||UP.semOrdem)recalcOrder(rows);
-   const j=await rpc('nn_admin_substituir_clientes',{p_token:TOKEN,p_linhas:rows,p_arquivo:UP.nome});UP=null;UPMSG='';await Promise.all([loadAdm(),loadBase()]);toast(`Base atualizada: ${j.linhas} clientes ✓`);render(true)}
+   const j=await rpc('nn_admin_substituir_clientes',{p_token:TOKEN,p_linhas:rows,p_arquivo:UP.nome});UP=null;UPMSG='';GER={vend:null,cad:null,msg:'',busy:false,res:null};await Promise.all([loadAdm(),loadBase()]);toast(`Base atualizada: ${j.linhas} clientes ✓`);render(true)}
   catch(x){if(isAuth(x))return sair('Sua sessão expirou. Entre de novo.');UPMSG='Erro ao gravar: '+errTxt(x);UP.conf=false;render(true)}};
  A.querySelectorAll('[data-rest]').forEach(b=>b.onclick=async()=>{const id=+b.dataset.rest;if(RESTO!=id){RESTO=id;return render(true)}b.textContent='Voltando…';
   try{const j=await rpc('nn_admin_restaurar_versao',{p_token:TOKEN,p_id:id});RESTO=null;await Promise.all([loadAdm(),loadBase()]);toast(`Versão #${id} restaurada (${j.linhas} clientes) ✓`);render(true)}catch(x){toast('Erro: '+errTxt(x));RESTO=null;render(true)}});
- A.querySelectorAll('[data-usr]').forEach(b=>b.onclick=()=>{const x=ADMP.usuarios.find(u=>u.id==b.dataset.usr);USR=Object.assign({},x,{senha:''});render();window.scrollTo(0,0)});
+ A.querySelectorAll('[data-usr]').forEach(b=>b.onclick=()=>{const x=ADMP.usuarios.find(u=>u.id==b.dataset.usr);USR=Object.assign({},x,{senha:''});ATAB='usuarios';render();window.scrollTo(0,0)});
+ A.querySelectorAll('[data-mkacc]').forEach(b=>b.onclick=()=>{USR={id:'',nome:b.dataset.nm,papel:'promotor',base:b.dataset.mkacc,ativo:true,senha:''};ATAB='usuarios';render();window.scrollTo(0,0);setTimeout(()=>{const i=$('usSenha');if(i)i.focus()},80)});
  const up=$('usPapel');if(up)up.onchange=()=>{$('usBase').disabled=up.value!='promotor'};
  const un=$('usNovo');if(un)un.onclick=()=>{USR=null;render(true)};
  const us=$('usSalvar');if(us)us.onclick=async()=>{const p={id:USR&&USR.id?String(USR.id):'',nome:$('usNome').value.trim(),senha:$('usSenha').value,papel:$('usPapel').value,base:$('usBase').value,ativo:$('usAtivo').checked};
