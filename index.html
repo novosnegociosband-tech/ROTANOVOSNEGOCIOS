@@ -404,6 +404,42 @@ details summary{cursor:pointer;font-weight:600}
 .rg-l{margin:6px 0 0;padding-left:20px;font-size:14px;line-height:1.55;color:var(--ink-2)}.rg-l li{margin:6px 0}.rg-l b{color:var(--ink)}
 .acc-row{display:flex;gap:8px;align-items:center;margin-top:8px;flex-wrap:wrap}.acc-row b{min-width:70px}.acc-ok{color:var(--bon);font-weight:700;font-size:13px}
 @media (max-width:640px){.gen-fs,.gen-rs{grid-template-columns:1fr}.rg-flow i{display:none}}
+#side .btn,#side .opt{min-height:44px}
+/* ---------- carregamento cinematográfico ---------- */
+.gov{position:fixed;inset:0;z-index:400;display:grid;place-items:center;padding:24px;background:rgba(6,5,7,.0);backdrop-filter:blur(0);-webkit-backdrop-filter:blur(0);transition:background .5s,backdrop-filter .5s,opacity .6s;color:#f4f2f0}
+.gov.vem{background:rgba(6,5,7,.86);backdrop-filter:blur(14px) saturate(1.2);-webkit-backdrop-filter:blur(14px) saturate(1.2)}
+.gov.sai{opacity:0}
+.gov-glow{position:absolute;inset:0;pointer-events:none;background:radial-gradient(40% 35% at 50% 45%,rgba(200,30,45,.35),transparent 70%),radial-gradient(30% 25% at 70% 70%,rgba(255,170,60,.14),transparent 70%);animation:govPulse 3.2s ease-in-out infinite}
+.gov.fim .gov-glow{background:radial-gradient(45% 40% at 50% 45%,rgba(47,194,122,.35),transparent 70%)}
+.gov.erro .gov-glow{background:radial-gradient(45% 40% at 50% 45%,rgba(210,48,56,.45),transparent 70%);animation:none}
+@keyframes govPulse{0%,100%{opacity:.75;transform:scale(1)}50%{opacity:1;transform:scale(1.06)}}
+.gov-box{position:relative;width:min(620px,100%);text-align:center;transform:translateY(18px) scale(.98);opacity:0;transition:transform .7s cubic-bezier(.2,.8,.2,1),opacity .7s}
+.gov.vem .gov-box{transform:none;opacity:1}
+.gov-ey{font-size:12px;font-weight:800;letter-spacing:.22em;text-transform:uppercase;color:#ff6b6b;opacity:.9}
+.gov-tt{font-family:var(--display);font-weight:800;font-size:clamp(22px,4vw,30px);letter-spacing:-.02em;margin-top:6px}
+.gov-pct{margin:14px 0 6px;font-family:var(--display);font-weight:800;line-height:.9;letter-spacing:-.06em;font-variant-numeric:tabular-nums}
+.gov-pct b{font-size:clamp(84px,18vw,150px);background:linear-gradient(180deg,#fff,#ffd7c2 60%,#ff8a5c);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 10px 40px rgba(255,90,60,.35))}
+.gov-pct span{font-size:clamp(28px,5vw,44px);color:#ffb08a;margin-left:4px}
+.gov.fim .gov-pct span{color:#7ee2b0}
+.gov.fim .gov-pct b{background:linear-gradient(180deg,#fff,#b9f5d6 60%,#2fc27a);-webkit-background-clip:text;background-clip:text}
+.gov-bar{position:relative;height:12px;border-radius:99px;background:rgba(255,255,255,.08);overflow:hidden;box-shadow:inset 0 1px 0 rgba(255,255,255,.06)}
+.gov-bar i{position:absolute;inset:0 auto 0 0;width:0;border-radius:99px;background:linear-gradient(90deg,#7a0610,#e01e2c 45%,#ff8a3c 80%,#ffd166);box-shadow:0 0 18px rgba(255,80,60,.75),0 0 46px rgba(255,120,60,.35);transition:width .12s linear}
+.gov-bar i::after{content:"";position:absolute;inset:0;border-radius:99px;background:linear-gradient(100deg,transparent 0,rgba(255,255,255,.55) 45%,transparent 60%);background-size:220px 100%;animation:govShine 1.3s linear infinite}
+.gov-bar i::before{content:"";position:absolute;right:-6px;top:50%;width:22px;height:22px;transform:translateY(-50%);border-radius:50%;background:radial-gradient(circle,#fff 0,rgba(255,210,150,.9) 30%,transparent 70%)}
+.gov.fim .gov-bar i{background:linear-gradient(90deg,#0b7d58,#2fc27a 60%,#b9f5d6);box-shadow:0 0 22px rgba(47,194,122,.8)}
+.gov.erro .gov-bar i{background:#d23038;box-shadow:0 0 20px rgba(210,48,56,.8)}
+@keyframes govShine{from{background-position:-220px 0}to{background-position:calc(100% + 220px) 0}}
+.gov-msg{margin-top:14px;font-weight:700;font-size:15px;color:#e9e4e1;min-height:22px}
+.gov.erro .gov-msg{color:#ff8a8a}
+.gov-st{list-style:none;padding:0;margin:18px auto 0;display:flex;flex-wrap:wrap;justify-content:center;gap:8px}
+.gov-st li{display:flex;align-items:center;gap:7px;padding:7px 12px 7px 7px;border-radius:99px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.08);font-size:12.5px;font-weight:700;color:rgba(255,255,255,.45);transition:all .4s}
+.gov-st li i{font-style:normal;width:22px;height:22px;border-radius:50%;display:grid;place-items:center;background:rgba(255,255,255,.08);font-size:11px}
+.gov-st li.on{color:#fff;border-color:rgba(255,107,107,.6);background:rgba(224,30,44,.18);box-shadow:0 0 22px rgba(224,30,44,.3)}
+.gov-st li.on i{background:#e01e2c;animation:govDot 1s ease-in-out infinite}
+.gov-st li.ok{color:#b9f5d6;border-color:rgba(47,194,122,.35);background:rgba(47,194,122,.1)}.gov-st li.ok i{background:#2fc27a;color:#06140d}
+@keyframes govDot{50%{box-shadow:0 0 0 6px rgba(224,30,44,.25)}}
+.gov-t{margin-top:16px;font-size:12px;font-weight:700;letter-spacing:.06em;color:rgba(255,255,255,.45);font-variant-numeric:tabular-nums}
+@media (prefers-reduced-motion:reduce){.gov-glow,.gov-bar i::after,.gov-st li.on i{animation:none}.gov-box,.gov{transition:none}}
 /* ---------- aviso rápido ---------- */
 .toast{position:fixed;left:50%;bottom:calc(92px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);z-index:300;background:var(--ink);color:var(--bg);padding:11px 18px;border-radius:999px;font-size:13.5px;font-weight:700;box-shadow:0 12px 30px -12px rgba(0,0,0,.6);max-width:calc(100% - 32px);text-align:center;display:none}
 
@@ -954,7 +990,7 @@ function vRota(b){const B=BASES[b];document.documentElement.style.setProperty('-
  if(!SEL[b]||!ds.find(d=>d.iso==SEL[b]))SEL[b]=defDate(b);
  const U=unsent(b);
  let h=secHead(`${B.nome} · ${B.foco}`,esc(C.PROMOTORES[b]||B.nome),`${br(C.PERIODO_INICIO)} a ${br(C.PERIODO_FIM)} · ${tot} clientes · 20 por dia, quinzenal`);
- h+=`<div class="an-kpis">${kpi(tot,'Clientes')}${kpi(s.visitados+'<small style="display:inline;font-size:.5em;color:var(--ink-3)"> /'+tot+'</small>','Visitados')}${kpi(pct(s.positivados,s.realizados),'Positivação','g')}${kpi(Math.round(kmMes),'Km no período')}</div>`;
+ h+=`<div class="an-kpis">${kpi(tot,'Clientes')}${kpi(s.visitados+'<small style="display:inline;font-size:.5em;color:var(--ink-3)"> /'+tot+'</small>','Visitados')}${kpi(pct(s.positivados,s.realizados),'Positivação','g')}${kpi(Math.round(kmMes),'Km no período')}</div><div class="maps" style="margin:10px 0 0"><a class="btn sm" href="#resumo-${B.slug}">${ic('chart')}Resumo da rota</a></div>`;
  if(U.length){h+=`<div class="warnbox"><div class="t">${U.length} visita(s) registrada(s) e ainda não enviada(s) no WhatsApp</div>`+U.slice(0,8).map(r=>`<div class="it"><div><b>${esc((CLI[r.base+'|'+r.cod]||{}).n||r.cod)}</b><div class="mu" style="font-size:12px;font-weight:600">${dhmc(r.ts)} · ${r.realizou?(r.positivou?'Positivou':'Não positivou'):esc(r.motivo)}</div></div><button class="btn sm wa" data-wa="${esc(r.id)}">Abrir e enviar</button></div>`).join('')+'</div>'}
  const fd=FIL[b]?ds.filter(d=>d.dia==FIL[b]):ds;
  h+=`<div class="filters" style="grid-template-columns:1fr;margin:6px 0 0"><label class="fld"><span>Data</span><select id="fData">${fd.map(d=>`<option value="${d.iso}"${d.iso==SEL[b]?' selected':''}>${br(d.iso)} ${d.dia} · ${stopsOf(b,d).length} clientes</option>`).join('')}</select></label></div>`;
@@ -979,8 +1015,8 @@ function vResumo(b){const bs=b?[b]:['b1','b2'];if(b)document.documentElement.sty
  <div class="panels"><div class="panel"><h3>O que positivou</h3><p class="sub">SKUs marcados nas visitas</p>${bars(S.itens,12)}</div><div class="panel"><h3>Motivos de não atendimento</h3><p class="sub">Quando a visita não aconteceu</p>${bars(S.motivos)}</div>`;
  if(!b){h+=`<div class="panel wide"><h3>Por base</h3><div class="tw"><table><tr><th>Base</th><th>Clientes</th><th>Planejado até hoje</th><th>Visitados</th><th>Realizados</th><th>Positivados</th><th>Positivação</th><th>Km período</th></tr>`+
   ['b1','b2'].map((x,i)=>{const s=st[i];return `<tr><td><a href="#resumo-${BASES[x].slug}">${esc(C.PROMOTORES[x]||BASES[x].nome)}</a><div class="mu" style="font-size:11.5px;font-weight:600">${BASES[x].nome} · ${BASES[x].foco}</div></td><td>${new Set(DADOS.filter(p=>p.b==x).map(p=>p.c)).size}</td><td>${plannedUntil(x,TODAY)}</td><td>${s.visitados}</td><td>${s.realizados}</td><td>${s.positivados}</td><td>${pct(s.positivados,s.realizados)}</td><td>${Math.round(datesOf(x).reduce((k,d)=>k+kmOf(stopsOf(x,d)),0))}</td></tr>`}).join('')+'</table></div></div>';
-  h+=`<div class="panel wide"><h3>Mapa das bases</h3><p class="sub">Cada ponto é um PDV da rota</p>${mapSvg()}<div class="legend"><span><i style="background:${BASES.b1.hex}"></i>Base 1 · Spirits/ARTD</span><span><i style="background:${BASES.b2.hex}"></i>Base 2 · Candies</span></div></div>
-  <div class="panel wide"><h3>Premissas do planejamento</h3><div style="line-height:1.65;font-size:13.5px;color:var(--ink-2)">• Clientes ativos do cadastro nas GCs G1, G2, G3 e AP, em Goiânia, Trindade, Aparecida de Goiânia e Senador Canedo.<br>• Base 1: AS 1-4, Mercearia, Padarias, Adegas e Atacado Grossista · Base 2: AS 1-4, Mercearia, Padarias e Lj. Conveniências.<br>• 200 PDVs por base, 20 por dia, frequência quinzenal (Semana 1 / Semana 2), sempre no dia de visita do vendedor.<br>• Cada dia = um setor de rota; ordem de visita pelo menor percurso.<br>• Prioridade pelo potencial em R$/mês. Ações: Reativar, Ampliar, Positivar.<br>• Km = linha reta × ${String(C.KM_FATOR).replace('.',',')} · Período ${br(C.PERIODO_INICIO)} a ${br(C.PERIODO_FIM)}${C.FERIADOS.length?' · sem rota em '+C.FERIADOS.map(br).join(', '):''}.</div></div>`}
+  h+=`<div class="panel wide"><h3>Mapa das bases</h3><p class="sub">Cada ponto é um PDV da rota</p>${mapSvg()}<div class="legend"><span><i style="background:${BASES.b1.hex}"></i>${esc(BASES.b1.nome)} · Spirits/ARTD</span><span><i style="background:${BASES.b2.hex}"></i>${esc(BASES.b2.nome)} · Candies</span></div></div>
+  <div class="panel wide"><h3>Premissas do planejamento</h3><div style="line-height:1.65;font-size:13.5px;color:var(--ink-2)">• Clientes ativos do cadastro nas GCs G1, G2, G3 e AP, em Goiânia, Trindade, Aparecida de Goiânia e Senador Canedo.<br>• ${esc(BASES.b1.nome)} (Spirits e ARTD): AS 1-4, Mercearia, Padarias, Adegas e Atacado Grossista · ${esc(BASES.b2.nome)} (Candies): AS 1-4, Mercearia, Padarias e Lj. Conveniências.<br>• 200 PDVs por rota, 20 por dia, frequência quinzenal (Semana 1 / Semana 2), sempre no dia de visita do vendedor.<br>• Cada dia = um setor de rota; ordem de visita pelo menor percurso.<br>• Prioridade pelo potencial em R$/mês. Ações: Reativar, Ampliar, Positivar.<br>• Km = linha reta × ${String(C.KM_FATOR).replace('.',',')} · Período ${br(C.PERIODO_INICIO)} a ${br(C.PERIODO_FIM)}${C.FERIADOS.length?' · sem rota em '+C.FERIADOS.map(br).join(', '):''}.</div></div>`}
  else{h+=`<div class="panel wide"><h3>Por dia</h3><div class="tw"><table><tr><th>Data</th><th>Planejado</th><th>Visitados</th><th>Realizados</th><th>Positivados</th><th>Positivação</th><th>Km</th></tr>`+
   datesOf(b).map(d=>{const L=stopsOf(b,d);const rs=L.map(p=>visitRec(b,p.c,d.iso)).filter(Boolean);const re=rs.filter(r=>r.realizou),po=re.filter(r=>r.positivou);
    return `<tr${d.iso==TODAY?' style="background:var(--bg)"':''}><td>${d.dia} ${br(d.iso)} <span class="mu">S${d.sem}</span></td><td>${L.length}</td><td>${rs.length}</td><td>${re.length}</td><td>${po.length}</td><td>${pct(po.length,re.length)}</td><td>${kmOf(L).toFixed(1)}</td></tr>`}).join('')+'</table></div></div>'}
@@ -1155,14 +1191,36 @@ function bindGerador(){
   GER.msg=GER.vend&&GER.cad?'Arquivos prontos. Toque em Gerar.':'';render(true)});
  const pz=$('adFile');if(pz){const zona=pz.closest('.panel');soltar(zona,fs=>{const dt=new DataTransfer();dt.items.add(fs[0]);pz.files=dt.files;pz.dispatchEvent(new Event('change'))})}
  document.querySelectorAll('[data-regras]').forEach(a=>a.onclick=e=>{e.preventDefault();ATAB='regras';if(route()=='gestao')render();else location.hash='gestao'});
- const g=$('gGerar');if(g)g.onclick=async()=>{GER.busy=true;GER.res=null;GER.msg='Preparando…';UP=null;render(true);const t0=Date.now();
-  try{const r=await gerarBase(GER.vend,GER.cad,m=>{GER.msg=m;const e=$('gMsg');if(e)e.textContent=m});
+ const g=$('gGerar');if(g)g.onclick=async()=>{GER.busy=true;GER.res=null;GER.msg='Preparando…';UP=null;render(true);const t0=Date.now();GOV.start(GER.vend,GER.cad);let deu=false;
+  try{const r=await gerarBase(GER.vend,GER.cad,m=>{GER.msg=m;GOV.msg(m);const e=$('gMsg');if(e)e.textContent=m});
    if(!r.rows.length)throw new Error('Não saiu nenhum PDV. Confira se as planilhas são as certas.');
    GER.res=r;GER.msg=`Pronto em ${Math.round((Date.now()-t0)/1000)} s ✓`;
-   UP={rows:r.rows,errs:[],semOrdem:false,recalc:false,conf:false,nome:`Gerada · ${GER.vend.name} + ${GER.cad.name}`,ger:true}}
-  catch(x){GER.msg='Erro: '+(x.message||x)}finally{GER.busy=false;render(true)}};
+   UP={rows:r.rows,errs:[],semOrdem:false,recalc:false,conf:false,nome:`Gerada · ${GER.vend.name} + ${GER.cad.name}`,ger:true};deu=true}
+  catch(x){GER.msg='Erro: '+(x.message||x);GOV.erro(GER.msg.replace(/^Erro: /,''))}
+  if(deu)await GOV.ok();GER.busy=false;render(true);if(deu){const pp=$('prevPanel')||document.querySelector('.gen-rs');if(pp)setTimeout(()=>window.scrollTo({top:Math.max(0,pp.getBoundingClientRect().top+scrollY-160),behavior:'smooth'}),120)}};
  const b=$('gBaixar');if(b)b.onclick=async()=>{try{const X=await loadXLSX();const ws=X.utils.aoa_to_sheet(rowsAoa(GER.res.rows));ws['!cols']=HEAD_MODELO.map(h=>({wch:Math.max(8,Math.min(40,h.length+4))}));
   const wb=X.utils.book_new();X.utils.book_append_sheet(wb,ws,'Base');X.writeFile(wb,'Base_NN_Field_gerada.xlsx')}catch(e){toast(e.message)}}}
+/* ---------- carregamento cinematográfico do gerador ---------- */
+const GOV=(()=>{let el,raf,t0,st=0,stT0=0,pct=0,fim=null;
+ let ETAPAS=[];const etapas=()=>[{l:'Abrindo as vendas',a:2,b:58},{l:'Abrindo o cadastro',a:58,b:72},{l:'Cruzando vendas × clientes',a:72,b:88},{l:'Montando a '+BASES.b1.nome,a:88,b:94},{l:'Montando a '+BASES.b2.nome,a:94,b:98.5},{l:'Rotas prontas',a:98.5,b:100}];
+ let exp=[20,5,1.2,.6,.6,.3];
+ const etapaDe=m=>/Abrindo as vendas/.test(m)?0:/Abrindo o cadastro/.test(m)?1:/Lendo|Somando/.test(m)?2:/Base 1/.test(m)?3:/Base 2|Preparando/.test(m)?4:-1;
+ function desenha(){const box=el.querySelector('.gov-st');box.innerHTML=ETAPAS.map((e,i)=>`<li class="${i<st?'ok':i==st?'on':''}"><i>${i<st?'✓':i+1}</i><span>${esc(e.l)}</span></li>`).join('')}
+ function loop(){const now=performance.now();if(fim==null){const E=ETAPAS[st];const tau=Math.max(.25,exp[st]/2.6)*1000;const alvo=E.a+(E.b-E.a)*(1-Math.exp(-(now-stT0)/tau))*.97;pct=Math.max(pct,alvo)}
+  else pct=Math.min(100,pct+Math.max(.6,(100-pct)*.12));
+  el.querySelector('#govN').textContent=Math.floor(pct);el.querySelector('#govI').style.width=pct.toFixed(2)+'%';
+  const s=Math.floor((now-t0)/1000);el.querySelector('#govT').textContent=`${s} s${fim==null&&st<2?` · costuma levar ${Math.round(exp[0]+exp[1]+3)} s`:''}`;
+  if(fim!=null&&pct>=100){el.classList.add('fim');el.querySelector('#govM').textContent='✓ '+BASES.b1.nome+' e '+BASES.b2.nome+' prontas';st=ETAPAS.length;desenha();setTimeout(()=>{el.classList.add('sai');setTimeout(()=>{el.remove();el=null;fim&&fim()},650)},900);return}
+  raf=requestAnimationFrame(loop)}
+ return{start(fv,fc){const mbv=(fv&&fv.size||0)/1048576,mbc=(fc&&fc.size||0)/1048576;ETAPAS=etapas();exp=[Math.max(3,mbv*1),Math.max(1.5,mbc*.8),1.2,.6,.6,.3];
+   el=document.createElement('div');el.className='gov';el.setAttribute('role','progressbar');el.setAttribute('aria-label','Gerando as rotas');
+   el.innerHTML=`<div class="gov-glow"></div><div class="gov-box"><div class="gov-ey">⚡ NN Field · motor de bases</div><div class="gov-tt">Gerando ${esc(BASES.b1.nome)} e ${esc(BASES.b2.nome)}</div>
+    <div class="gov-pct"><b id="govN">0</b><span>%</span></div><div class="gov-bar"><i id="govI"></i></div><div class="gov-msg" id="govM">Preparando…</div><ol class="gov-st"></ol><div class="gov-t" id="govT">0 s</div></div>`;
+   document.body.appendChild(el);requestAnimationFrame(()=>el.classList.add('vem'));t0=stT0=performance.now();st=0;pct=0;fim=null;desenha();loop()},
+  msg(m){if(!el)return;el.querySelector('#govM').textContent=m;const e=etapaDe(m);if(e>st){pct=Math.max(pct,ETAPAS[e].a);st=e;stT0=performance.now();desenha()}},
+  ok(){return new Promise(r=>{if(!el)return r();fim=r})},
+  erro(m){if(!el)return;cancelAnimationFrame(raf);el.classList.add('erro');el.querySelector('#govM').textContent=m;el.querySelector('.gov-box').insertAdjacentHTML('beforeend','<button class="btn red" id="govX" style="margin-top:16px">Fechar e corrigir</button>');
+   el.querySelector('#govX').onclick=()=>{el.classList.add('sai');setTimeout(()=>{el&&el.remove();el=null},500)}}}})();
 /* ---------- COMO FUNCIONA (regras do gerador e do motor) ---------- */
 function vRegras(c){const G=nnGer();const K=G?G.CFG_PADRAO:{};const r1=esc(c.rota_b1||'Base 1'),r2=esc(c.rota_b2||'Base 2');
  const li=a=>'<ul class="rg-l">'+a.map(x=>`<li>${x}</li>`).join('')+'</ul>';
