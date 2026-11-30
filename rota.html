@@ -1,0 +1,357 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0e0e11">
+<meta name="robots" content="noindex">
+<title>Minha rota · NN Field</title>
+<script>
+/* =====================================================================
+   CONFIGURAÇÃO – as mesmas duas linhas do index.html
+   ===================================================================== */
+window.NN_CONFIG = {
+  SUPABASE_URL:      'https://qenkaiybtjrpmzsmxukg.supabase.co',
+  SUPABASE_ANON_KEY: 'sb_publishable_mkO664cCI8h2oxOni-JosQ_XUhlWmk4'
+};
+</script>
+<script>try{var T=localStorage.getItem("nnfield-tema")||"system";document.documentElement.dataset.theme=T=="system"?(matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light"):T}catch(e){}</script>
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="favicon.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500..800&family=Figtree:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--bg:#f6f6f3;--card:#fff;--card2:#f1f0ec;--ink:#18191d;--ink-2:#55575e;--ink-3:#9a9ca2;--line:#eaeae6;
+ --bon:#0b7d58;--bon-soft:#dcf3e9;--pag:#a35f00;--pag-soft:#ffefd2;--bad:#d23b3b;--bad-soft:#fde5e3;--blue:#1f5fc4;--blue-soft:#e6efff;
+ --acc:#c8101e;--g1:#e01e2c;--g2:#7a0610;--display:"Bricolage Grotesque","Avenir Next","Segoe UI",system-ui,sans-serif;--body:"Figtree",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+ --shadow:0 1px 2px rgba(24,25,29,.04),0 8px 24px -12px rgba(24,25,29,.14)}
+:root[data-theme="dark"]{color-scheme:dark;--bg:#0b0b0e;--card:#16161b;--card2:#1e1f25;--ink:#f3f3f1;--ink-2:#b9bbc2;--ink-3:#80838b;--line:#2b2c33;
+ --bon:#35c493;--bon-soft:#10382b;--pag:#f0a93a;--pag-soft:#3d2a08;--bad:#ff6b6b;--bad-soft:#431a1a;--blue:#7cb0ff;--blue-soft:#14223d;--shadow:0 1px 2px rgba(0,0,0,.5),0 10px 26px -12px rgba(0,0,0,.7)}
+.r2{--acc:#1f6feb;--g1:#2f7bff;--g2:#0a2a66}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}[hidden]{display:none!important}
+html,body{background:var(--bg)}body{margin:0;color:var(--ink);font-family:var(--body);font-size:15px;-webkit-font-smoothing:antialiased;overflow-x:hidden}
+button,input,select{font:inherit;color:inherit}a{color:inherit}
+.brilho{position:fixed;inset:-20% -20% auto;height:70vh;z-index:-1;pointer-events:none;background:radial-gradient(50% 50% at 25% 30%,color-mix(in srgb,var(--acc) 22%,transparent),transparent 70%),radial-gradient(40% 40% at 85% 10%,color-mix(in srgb,var(--acc) 14%,transparent),transparent 70%)}
+.wrap{max-width:560px;margin:0 auto;padding:0 max(16px,env(safe-area-inset-left)) calc(30px + env(safe-area-inset-bottom))}
+.topo{display:flex;align-items:center;gap:8px;padding:max(14px,env(safe-area-inset-top)) 0 6px}
+.marca{font-family:var(--display);font-weight:800;font-size:22px;letter-spacing:-.03em;line-height:1}
+.marca small{display:block;font-family:var(--body);font-size:11px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:var(--acc);margin-top:3px}
+.esp{flex:1}
+.bt{height:40px;padding:0 14px;border-radius:14px;border:1px solid var(--line);background:var(--card);box-shadow:var(--shadow);font-weight:700;font-size:14px;cursor:pointer;color:var(--ink);text-decoration:none;display:inline-flex;align-items:center;justify-content:center;gap:6px}
+.bt.ic{width:40px;padding:0;font-size:17px}
+.bt.pri{background:var(--ink);color:var(--bg);border:0;box-shadow:none;height:52px;width:100%;font-size:15.5px}
+[data-theme="dark"] .bt.pri{background:#f3f3f1;color:#15161a}
+.bt.acc{background:var(--acc);color:#fff;border:0;box-shadow:0 12px 26px -14px var(--acc)}
+.bt.wa{background:#1f9d55;color:#fff;border:0}
+.ola{margin:18px 0 0;color:var(--ink-2);font-weight:600}
+.nome{margin:2px 0 0;font-family:var(--display);font-weight:800;font-size:38px;letter-spacing:-.04em;line-height:1.02}
+.nome em{font-style:normal;background:linear-gradient(90deg,var(--g1),var(--acc));-webkit-background-clip:text;background-clip:text;color:transparent}
+.rank{display:inline-flex;align-items:center;gap:8px;margin-top:12px;padding:8px 14px;border-radius:999px;background:var(--pag-soft);color:var(--ink);border:1px solid color-mix(in srgb,var(--pag) 35%,transparent);font-weight:700;font-size:13.5px}
+.troca{display:flex;gap:8px;margin-top:12px;overflow-x:auto}
+.troca a{flex:none;padding:8px 14px;border-radius:999px;background:var(--card);box-shadow:var(--shadow);font-weight:700;font-size:13px;text-decoration:none}
+.troca a.on{background:var(--ink);color:var(--bg)}
+.hero{position:relative;overflow:hidden;margin-top:16px;border-radius:28px;padding:22px 22px 20px;color:#fff;
+ background:radial-gradient(70% 80% at 100% 0%,rgba(255,255,255,.28),rgba(255,255,255,0) 60%),linear-gradient(135deg,var(--g1),var(--g2));box-shadow:0 26px 50px -26px var(--acc)}
+.hero .ey{font-size:12px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;opacity:.9}
+.hero .big{font-family:var(--display);font-weight:800;font-size:58px;letter-spacing:-.05em;line-height:1;margin-top:6px}
+.hero .big small{font-size:.38em;letter-spacing:-.01em;font-weight:700;opacity:.9}
+.hero .ln{font-size:14.5px;font-weight:600;margin-top:6px;opacity:.95}
+.hero .emo{position:absolute;right:18px;top:14px;font-size:54px;filter:drop-shadow(0 10px 14px rgba(0,0,0,.3))}
+.hero .bar{height:8px;background:rgba(255,255,255,.25);border-radius:5px;margin-top:14px;overflow:hidden}.hero .bar i{display:block;height:100%;background:#fff;border-radius:5px}
+.kp{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
+.kc{background:var(--card);border-radius:22px;padding:16px;box-shadow:var(--shadow);border:1px solid var(--line)}
+.kc .e{font-size:22px}.kc b{display:block;font-family:var(--display);font-weight:800;font-size:28px;letter-spacing:-.03em;margin-top:8px;line-height:1}
+.kc span{display:block;font-size:13px;color:var(--ink-3);font-weight:600;margin-top:6px}
+.card{background:var(--card);border-radius:26px;padding:18px;margin-top:14px;box-shadow:var(--shadow);border:1px solid var(--line)}
+.card h2{margin:0 0 10px;font-family:var(--display);font-weight:800;font-size:21px;letter-spacing:-.02em;display:flex;align-items:center;gap:8px}
+.card h2 small{font-family:var(--body);font-size:13px;color:var(--ink-3);font-weight:700}
+.sub{color:var(--ink-3);font-size:13px;font-weight:600;margin:-4px 0 10px}
+.wx{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none}.wx::-webkit-scrollbar{display:none}
+.wxh{flex:0 0 auto;width:50px;text-align:center;background:var(--card2);border-radius:14px;padding:7px 2px}
+.wxh small{display:block;font-size:11px;font-weight:700;color:var(--ink-3)}.wxh span{display:block;font-size:19px;line-height:1.3}.wxh b{display:block;font-size:13px}
+.wxh em{display:block;font-style:normal;font-size:11px;font-weight:700;color:var(--ink-3)}.wxh.ch{background:var(--blue-soft)}.wxh.ch em{color:var(--blue)}
+.plano{display:flex;align-items:center;gap:14px;margin:14px 0 8px}
+.plano small{display:block;font-size:12px;font-weight:700;color:var(--ink-3)}.plano b{font-family:var(--display);font-weight:800;font-size:32px;letter-spacing:-.04em}.plano>span{font-size:22px;color:var(--ink-3)}
+.pills{display:flex;flex-wrap:wrap;gap:6px}.pills span{font-size:12.5px;font-weight:700;background:var(--card2);padding:6px 10px;border-radius:999px}
+.why{margin:12px 0 0;padding:12px 14px 12px 30px;background:var(--card2);border-radius:18px;font-size:13.5px;line-height:1.5;color:var(--ink-2)}
+.why li{margin:3px 0}
+.acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}.acts .bt{flex:1 1 160px;height:46px}
+.st{display:flex;gap:12px;align-items:flex-start;padding:12px;border-radius:20px;background:var(--card2);margin-top:8px;text-decoration:none}
+.st .h{flex:none;width:52px;text-align:center}.st .h b{display:block;font-family:var(--display);font-weight:800;font-size:16px}.st .h small{font-size:11px;font-weight:700;color:var(--ink-3)}
+.st .n{font-weight:800;font-size:15px}.st .a{font-size:12.5px;color:var(--ink-3);font-weight:600;margin-top:2px}
+.st .go{margin-left:auto;align-self:center;font-weight:800;font-size:13px;color:var(--acc);white-space:nowrap}
+.st.ok{opacity:.6}.st.ok .go{color:var(--bon)}
+.tags{display:flex;flex-wrap:wrap;gap:4px;margin-top:6px}.tag{font-size:11px;font-weight:800;padding:3px 8px;border-radius:999px;background:var(--card);color:var(--ink-2)}
+.tag.Reativar{background:var(--bad-soft);color:var(--bad)}.tag.Ampliar{background:var(--bon-soft);color:var(--bon)}.tag.Positivar{background:var(--blue-soft);color:var(--blue)}.tag.rain{background:var(--blue-soft);color:var(--blue)}
+.mis{display:flex;flex-wrap:wrap;gap:8px}.mis span{display:inline-flex;gap:8px;align-items:center;padding:9px 12px;border-radius:14px;background:var(--card2);font-weight:700;font-size:13px}
+.mis b{background:var(--acc);color:#fff;border-radius:8px;padding:2px 7px;font-size:12px}
+.como{display:grid;gap:12px}.como div{display:grid;grid-template-columns:40px 1fr;gap:10px;align-items:start}
+.como i{font-style:normal;width:40px;height:40px;border-radius:13px;background:var(--card2);display:grid;place-items:center;font-size:19px}
+.como b{display:block;font-size:15px}.como span{font-size:13.5px;color:var(--ink-2);line-height:1.45}
+.fil{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:6px}.fil button{border:0;border-radius:999px;padding:8px 13px;background:var(--card2);font-weight:700;font-size:13px;cursor:pointer}
+.fil button.on{background:linear-gradient(90deg,var(--g1),var(--acc));color:#fff}
+.vi{display:grid;grid-template-columns:40px 1fr auto;gap:10px;align-items:center;padding:12px;border-radius:18px;background:var(--card2);margin-top:8px}
+.vi i{font-style:normal;width:40px;height:40px;border-radius:12px;background:var(--card);display:grid;place-items:center;font-size:18px}
+.vi b{display:block;font-size:14.5px}.vi small{display:block;font-size:12.5px;color:var(--ink-3);font-weight:600;margin-top:2px}
+.vi em{font-style:normal;font-size:12px;font-weight:800;text-align:right}.vi em.p{color:var(--bon)}.vi em.n{color:var(--pag)}.vi em.x{color:var(--bad)}
+.vazio{color:var(--ink-3);font-weight:600;text-align:center;padding:18px 0}
+.rodape{text-align:center;color:var(--ink-3);font-size:12.5px;font-weight:600;margin:26px 0 0}
+.carr{text-align:center;color:var(--ink-3);font-weight:700;padding:40px 0}
+/* login */
+.lg{display:grid;place-items:center;min-height:80vh}
+.lg-box{width:min(380px,100%);background:var(--card);border:1px solid var(--line);border-radius:28px;padding:28px 22px 22px;box-shadow:0 30px 70px -30px rgba(0,0,0,.45);display:flex;flex-direction:column;gap:12px}
+.lg-ic{font-size:40px}.lg-box h1{margin:0;font-family:var(--display);font-weight:800;font-size:30px;letter-spacing:-.03em}.lg-box p{margin:0;color:var(--ink-2);line-height:1.45}
+.lg-box label{font-size:12.5px;font-weight:700;color:var(--ink-2);margin-bottom:-6px}
+.inp{width:100%;height:50px;border-radius:14px;border:1.5px solid var(--line);background:var(--bg);padding:0 14px;font-size:15px;outline:none}
+.inp:focus{border-color:var(--ink-3)}
+.msg{color:var(--bad);font-weight:700;min-height:18px;font-size:13.5px}
+.toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom));transform:translateX(-50%) translateY(150%);background:var(--ink);color:var(--bg);padding:11px 18px;border-radius:999px;font-weight:700;font-size:13.5px;transition:transform .3s;z-index:99}
+.toast.vem{transform:translateX(-50%)}
+@media (prefers-reduced-motion:reduce){.toast{transition:none}}
+</style>
+</head>
+<body>
+<div class="brilho" aria-hidden="true"></div>
+<main class="wrap">
+ <header class="topo"><div class="marca">NN Field<small id="mRota">Minha rota</small></div><span class="esp"></span><button class="bt ic" id="btTema" type="button" aria-label="Trocar o tema">🌙</button><a class="bt" id="btApp" href="index.html" hidden>App</a><button class="bt" id="btSair" type="button" hidden>Sair</button></header>
+ <section id="vLogin" class="lg" hidden><form class="lg-box" id="fLogin" autocomplete="on">
+  <div class="lg-ic">🧭</div><h1>Minha rota</h1><p>A sua rota do dia, a previsão do tempo e o seu resultado no mês.</p>
+  <label for="lNome">Nome</label><input class="inp" id="lNome" autocomplete="username" placeholder="ex.: Gabriel">
+  <label for="lSenha">Senha</label><input class="inp" id="lSenha" type="password" autocomplete="current-password">
+  <div class="msg" id="lMsg" role="alert"></div><button class="bt pri" id="lBtn" type="submit">Entrar</button>
+  <p style="font-size:12.5px;color:var(--ink-3);text-align:center">É o mesmo nome e senha do app NN Field.</p></form></section>
+ <section id="vPainel" hidden></section>
+ <p class="rodape">NN Field · Novos Negócios · você vê aqui só a sua rota.</p>
+</main>
+<div class="toast" id="toast" role="status"></div>
+<script>
+/* =====================================================================
+   MOTOR DE ROTEIRIZAÇÃO NN FIELD
+   Olha: ruas de verdade (OSRM), previsão do tempo hora a hora (Open-Meteo),
+   trânsito por horário de Goiânia, ponto de partida e de chegada, tempo por
+   visita (aprendido com o histórico), almoço e fim do expediente.
+   Gera 4 opções, simula cada uma minuto a minuto e recomenda a melhor.
+   Regras do escopo mantidas: caminho aberto, vizinho mais próximo + 2-opt
+   testando todos os pontos de partida, km em linha reta x 1,35 quando não
+   há rota por ruas.
+   ===================================================================== */
+const NNMotor=(()=>{
+ const RAD=x=>x*Math.PI/180;
+ const hv=(a,b)=>{const dl=RAD(b[0]-a[0]),dn=RAD(b[1]-a[1]);const h=Math.sin(dl/2)**2+Math.cos(RAD(a[0]))*Math.cos(RAD(b[0]))*Math.sin(dn/2)**2;return 12742*Math.asin(Math.sqrt(h))};
+ const hhmm=m=>{m=Math.round(m);return String(Math.floor(m/60)%24).padStart(2,'0')+':'+String(m%60).padStart(2,'0')};
+ const parseHM=s=>{const[a,b]=String(s||'08:00').split(':').map(Number);return (a||0)*60+(b||0)};
+ const cacheGet=k=>{try{const o=JSON.parse(localStorage.getItem('nnmotor:'+k)||'null');if(o&&Date.now()-o.t<o.ttl)return o.v}catch(e){}return null};
+ const cacheSet=(k,v,ttl)=>{try{localStorage.setItem('nnmotor:'+k,JSON.stringify({t:Date.now(),ttl,v}))}catch(e){}};
+
+ /* ---------- trânsito: perfil horário de Goiânia (fator sobre o tempo de rua livre) ---------- */
+ const PERFIL=[[0,6.5,1.00],[6.5,7,1.15],[7,8.75,1.45],[8.75,9.5,1.20],[9.5,11.5,1.05],[11.5,12.25,1.25],[12.25,13.75,1.30],[13.75,14.25,1.15],[14.25,16.75,1.05],[16.75,17.25,1.35],[17.25,19,1.60],[19,19.75,1.25],[19.75,24,1.00]];
+ function trafego(h,dow){let f=1;for(const[a,b,v]of PERFIL)if(h>=a&&h<b){f=v;break}
+  if(dow==5&&h>=15)f*=1.10;if(dow==1&&h<10)f*=1.05;return f}
+ const nivelTraf=f=>f>=1.45?'pesado':f>=1.2?'moderado':'livre';
+
+ /* ---------- clima: previsão hora a hora (Open-Meteo, sem chave) ---------- */
+ const WMO={0:['☀️','céu limpo'],1:['🌤️','poucas nuvens'],2:['⛅','parcialmente nublado'],3:['☁️','nublado'],45:['🌫️','neblina'],48:['🌫️','neblina'],51:['🌦️','garoa'],53:['🌦️','garoa'],55:['🌦️','garoa'],61:['🌧️','chuva fraca'],63:['🌧️','chuva'],65:['🌧️','chuva forte'],80:['🌦️','pancadas'],81:['🌧️','pancadas fortes'],82:['⛈️','temporal'],95:['⛈️','trovoadas'],96:['⛈️','trovoadas'],99:['⛈️','trovoadas']};
+ async function clima(lat,lon,iso){const k=`clima:${lat.toFixed(2)},${lon.toFixed(2)},${iso}`;const c=cacheGet(k);if(c)return c;
+  try{const r=await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${lat.toFixed(4)}&longitude=${lon.toFixed(4)}&hourly=temperature_2m,precipitation_probability,precipitation,weather_code&timezone=America%2FSao_Paulo&start_date=${iso}&end_date=${iso}`);
+   if(!r.ok)throw 0;const j=await r.json();const H={};(j.hourly.time||[]).forEach((t,i)=>{const h=+t.slice(11,13);H[h]={t:j.hourly.temperature_2m[i],pp:j.hourly.precipitation_probability[i]??0,mm:j.hourly.precipitation[i]??0,code:j.hourly.weather_code[i]??0}});
+   const v={ok:true,H};cacheSet(k,v,60*60e3);return v}catch(e){return {ok:false,H:{}}}}
+ const chuvaH=(C,h)=>{const x=C.H[Math.floor(h)];if(!x)return 0;if(x.mm>=2||(x.pp>=70&&x.mm>=.5)||x.code>=81)return 2;if(x.mm>=.3||x.pp>=50||(x.code>=51&&x.code<=67))return 1;return 0};
+ const fatorChuva=n=>n==2?1.25:n==1?1.10:1;
+
+ /* ---------- ruas: tempo e distância reais (OSRM público); sem internet = linha reta x 1,35 ---------- */
+ async function matriz(pts){const k='osrm:'+pts.map(p=>p[0].toFixed(5)+','+p[1].toFixed(5)).join('|');const c=cacheGet(k);if(c)return c;
+  const n=pts.length;
+  try{const ctl=new AbortController();const to=setTimeout(()=>ctl.abort(),9000);
+   const r=await fetch(`https://router.project-osrm.org/table/v1/driving/${pts.map(p=>p[1].toFixed(6)+','+p[0].toFixed(6)).join(';')}?annotations=duration,distance`,{signal:ctl.signal});clearTimeout(to);
+   if(!r.ok)throw 0;const j=await r.json();if(j.code!='Ok')throw 0;
+   const v={fonte:'ruas',dur:j.durations.map(l=>l.map(s=>s==null?null:s/60)),km:j.distances.map(l=>l.map(m=>m==null?null:m/1000))};
+   for(let i=0;i<n;i++)for(let j2=0;j2<n;j2++)if(v.dur[i][j2]==null){const d=hv(pts[i],pts[j2])*1.35;v.km[i][j2]=d;v.dur[i][j2]=d/24*60}
+   cacheSet(k,v,7*24*3600e3);return v}
+  catch(e){const km=pts.map(a=>pts.map(b=>hv(a,b)*1.35));return {fonte:'linha reta × 1,35',dur:km.map(l=>l.map(d=>d/24*60)),km}}}
+
+ /* ---------- simulação minuto a minuto ---------- */
+ function simula(ordem,ctx){const{M,C,ini,serv,dow,fimExp,almoco,start,end,pot}=ctx;let t=ini,km=0,drive=0,extra=0,chuvaStops=0,chuvaMin=0,almocou=!almoco,prev=start;const etas=[];
+  for(let k=0;k<ordem.length;k++){const j=ordem[k];
+   if(prev!=null){const h=t/60;const chv=chuvaH(C,h);const ft=trafego(h,dow),fc=fatorChuva(chv);const base=M.dur[prev][j];const leg=base*ft*fc;extra+=leg-base;if(chv)chuvaMin+=leg;t+=leg;drive+=leg;km+=M.km[prev][j]}
+   if(!almocou&&t>=12*60){t=Math.max(t,12*60)+60;almocou=true}
+   const ch=chuvaH(C,t/60);if(ch)chuvaStops++;
+   etas.push({i:j,chega:t,chuva:ch,traf:trafego(t/60,dow),leg:prev==null?0:M.dur[prev][j]});t+=serv;prev=j}
+  if(end!=null&&prev!=null){const h=t/60;const base=M.dur[prev][end];const leg=base*trafego(h,dow)*fatorChuva(chuvaH(C,h));t+=leg;drive+=leg;km+=M.km[prev][end];extra+=leg-base}
+  const atraso=Math.max(0,t-fimExp);let potPeso=0;if(pot){const tot=etas.reduce((s,e)=>s+(pot[e.i]||0),0)||1;potPeso=etas.reduce((s,e)=>s+(pot[e.i]||0)*(e.chega-ini),0)/tot}
+  return {fim:t,km,drive,extra,chuvaStops,chuvaMin,atraso,etas,potPeso}}
+
+ /* ---------- busca: vizinho mais próximo + 2-opt + Or-opt avaliando a simulação ---------- */
+ function nn(nodes,first,M){const rest=nodes.filter(x=>x!==first);const r=[first];while(rest.length){const a=r[r.length-1];let bi=0,bd=1e18;rest.forEach((x,i)=>{if(M.dur[a][x]<bd){bd=M.dur[a][x];bi=i}});r.push(rest.splice(bi,1)[0])}return r}
+ function melhora(r,custo){let best=custo(r),imp=true,it=0;
+  while(imp&&it++<40){imp=false;
+   for(let i=0;i<r.length-1;i++)for(let k=i+1;k<r.length;k++){const c=r.slice(0,i).concat(r.slice(i,k+1).reverse(),r.slice(k+1));const v=custo(c);if(v<best-1e-6){r=c;best=v;imp=true}}
+   for(let i=0;i<r.length;i++)for(let L=1;L<=3&&i+L<=r.length;L++){const seg=r.slice(i,i+L),rest=r.slice(0,i).concat(r.slice(i+L));for(let p=0;p<=rest.length;p++){if(p==i)continue;const c=rest.slice(0,p).concat(seg,rest.slice(p));const v=custo(c);if(v<best-1e-6){r=c;best=v;imp=true}}}}
+  return {r,best}}
+ function resolve(nodes,ctx,custo){const firsts=ctx.start==null?nodes:[null];let best=null;
+  for(const f of firsts){let r0;if(f==null){const a=ctx.start;const rest=nodes.slice();r0=[];let cur=a;while(rest.length){let bi=0,bd=1e18;rest.forEach((x,i)=>{if(ctx.M.dur[cur][x]<bd){bd=ctx.M.dur[cur][x];bi=i}});cur=rest.splice(bi,1)[0];r0.push(cur)}}else r0=nn(nodes,f,ctx.M);
+   const o=melhora(r0,custo);if(!best||o.best<best.best)best=o}
+  return best.r}
+
+ /* ---------- tempo por visita aprendido com o histórico ---------- */
+ function aprendeServico(regs){const porDia={};regs.forEach(r=>{if(!r.ts)return;const d=r.ts.slice(0,10);(porDia[d]=porDia[d]||[]).push(new Date(r.ts).getTime())});
+  const gaps=[];Object.values(porDia).forEach(l=>{l.sort((a,b)=>a-b);for(let i=1;i<l.length;i++){const g=(l[i]-l[i-1])/60000;if(g>=3&&g<=90)gaps.push(g)}});
+  if(gaps.length<5)return null;gaps.sort((a,b)=>a-b);const med=gaps[Math.floor(gaps.length/2)];return Math.max(8,Math.min(40,Math.round(med-7)))}
+
+ /* ---------- plano completo ---------- */
+ async function planeja(o){
+  // o: {stops:[{c,n,la,lo,p}], iso, dow, inicio:'08:00', serv:15, almoco:true, fimExp:'17:30', partida:{tipo:'auto'|'gps'|'casa',ll}, chegada:{tipo:'livre'|'volta'|'casa',ll}}
+  const S=o.stops;if(!S.length)return null;
+  const pts=S.map(s=>[s.la,s.lo]);let start=null,end=null;
+  if(o.partida&&o.partida.ll){pts.push(o.partida.ll);start=pts.length-1}
+  if(o.chegada&&o.chegada.tipo=='volta'&&start!=null)end=start;
+  else if(o.chegada&&o.chegada.ll){pts.push(o.chegada.ll);end=pts.length-1}
+  const cx=[S.reduce((a,s)=>a+s.la,0)/S.length,S.reduce((a,s)=>a+s.lo,0)/S.length];
+  const[M,C]=await Promise.all([matriz(pts),clima(cx[0],cx[1],o.iso)]);
+  const ini=parseHM(o.inicio),fimExp=parseHM(o.fimExp||'17:30');const nodes=S.map((_,i)=>i);
+  const pot=S.map(s=>s.p||0);
+  const ctx={M,C,ini,serv:o.serv||15,dow:o.dow,fimExp,almoco:o.almoco!==false,start,end,pot};
+  const sim=r=>simula(r,ctx);
+  const OP=[
+   {k:'rapida',nome:'Mais rápida',ic:'⚡',desc:'Termina mais cedo considerando trânsito, chuva e almoço.',custo:r=>{const s=sim(r);return s.fim+2*s.atraso}},
+   {k:'curta',nome:'Menos km',ic:'🛣️',desc:'Roda o mínimo de quilômetros (economia de combustível).',custo:r=>{const s=sim(r);return s.km*10+s.fim*.01}},
+   {k:'chuva',nome:'Foge da chuva',ic:'☂️',desc:'Deixa os PDVs mais próximos uns dos outros para as horas de chuva: menos tempo rodando molhado.',custo:r=>{const s=sim(r);return s.fim+2*s.atraso+4*s.chuvaMin+6*s.chuvaStops}},
+   {k:'potencial',nome:'Potencial primeiro',ic:'🎯',desc:'Visita antes os PDVs de maior potencial em R$.',custo:r=>{const s=sim(r);return s.fim+2*s.atraso+.6*s.potPeso}}];
+  OP.forEach(op=>{op.ordem=resolve(nodes,ctx,op.custo);op.sim=sim(op.ordem)});
+  // regra do escopo como referência: caminho aberto por distância, sem trânsito
+  const ref=resolve(nodes,Object.assign({},ctx),r=>{let k=0,p=ctx.start;r.forEach(j=>{if(p!=null)k+=M.km[p][j];p=j});return k});
+  const refSim=sim(ref);
+  // nota de cada opção: tempo total + chuva + passar do expediente
+  OP.forEach(op=>op.nota=op.sim.fim-ini+1.5*op.sim.chuvaMin+4*op.sim.chuvaStops+3*op.sim.atraso);
+  const rec=OP.reduce((a,b)=>b.nota<a.nota-1?b:a,OP[0]);rec.recomendada=true;
+  // melhor horário de saída para a rota recomendada
+  const saidas=[];for(let m=7*60;m<=9.5*60;m+=30){const s=simula(rec.ordem,Object.assign({},ctx,{ini:m}));saidas.push({ini:m,dur:s.fim-m,chuva:s.chuvaStops,chuvaMin:s.chuvaMin,fim:s.fim,nota:s.fim-m+1.5*s.chuvaMin+4*s.chuvaStops+3*s.atraso})}
+  const atual=saidas.find(x=>x.ini==ini)||{dur:rec.sim.fim-ini,chuva:rec.sim.chuvaStops,chuvaMin:rec.sim.chuvaMin,fim:rec.sim.fim,nota:rec.nota};
+  const melhorSaida=saidas.reduce((a,b)=>b.nota<a.nota-1?b:a,saidas[0]);
+  // explicações (caixa "Por que essa rota?")
+  const por=[];const s=rec.sim;
+  por.push(`${M.fonte=='ruas'?'Tempos e distâncias calculados pelas ruas de verdade (OSRM).':'Sem acesso ao serviço de ruas agora: distância em linha reta × 1,35 e 24 km/h de média.'}`);
+  if(C.ok){const horas=Object.keys(C.H).map(Number).filter(h=>h>=7&&h<=18&&chuvaH(C,h)>=1);por.push(horas.length?`Chuva prevista ${faixas(horas)}. ${s.chuvaStops?`Nesse horário a rota deixa ${s.chuvaStops} PDV(s) próximos entre si: só ${Math.round(s.chuvaMin)} min rodando na chuva.`:'A rota termina antes da chuva.'}`:'Sem chuva prevista no horário da rota.')}else por.push('Previsão do tempo indisponível agora; a rota considera tempo seco.');
+  por.push(`Trânsito estimado pelo horário de Goiânia (picos 7h–8h45, 12h–14h e 17h–19h): ${Math.round(s.extra)} min a mais do que com rua livre.`);
+  por.push(`Tempo por visita: ${ctx.serv} min${o.servAprendido?' (aprendido com as suas visitas)':''}${ctx.almoco?'; almoço de 1h a partir das 12h':''}.`);
+  const ganho=Math.round((refSim.fim-ini)-(s.fim-ini));if(ganho>=3)por.push(`Comparada à ordem só por distância (regra antiga), esta termina ${ganho} min mais cedo.`);
+  if(s.atraso>0)por.push(`⚠️ Passa ${Math.round(s.atraso)} min do fim do expediente (${hhmm(fimExp)}). Os últimos PDVs podem ficar para a próxima visita.`);
+  if(melhorSaida.ini!=ini&&atual.nota-melhorSaida.nota>=10){const dd=Math.round(atual.dur-melhorSaida.dur);por.push(`💡 Saindo às ${hhmm(melhorSaida.ini)} você termina às ${hhmm(melhorSaida.fim)}${dd>=3?`, ${dd} min a menos de rua`:''}${melhorSaida.chuvaMin<atual.chuvaMin-2?`, e roda ${Math.round(atual.chuvaMin-melhorSaida.chuvaMin)} min a menos na chuva`:''}.`)}
+  return {OP,rec,ref,refSim,M,C,ctx,saidas,melhorSaida,por,stops:S,start,end,pts}}
+ function faixas(hs){hs.sort((a,b)=>a-b);const f=[];let a=hs[0],b=hs[0];for(let i=1;i<=hs.length;i++){if(hs[i]==b+1)b=hs[i];else{f.push(a==b?`às ${a}h`:`das ${a}h às ${b+1}h`);a=hs[i];b=hs[i]}}return f.join(' e ')}
+ function climaDia(C){if(!C.ok)return [];return Object.keys(C.H).map(Number).filter(h=>h>=7&&h<=18).map(h=>{const x=C.H[h];const w=WMO[x.code]||['🌡️',''];return {h,ic:w[0],txt:w[1],t:Math.round(x.t),pp:x.pp,ch:chuvaH(C,h)}})}
+ return {planeja,simula,trafego,nivelTraf,climaDia,aprendeServico,hhmm,parseHM,hv,WMO}
+})();
+
+(function(){'use strict';
+const CFG=window.NN_CONFIG||{};CFG.SUPABASE_URL=String(CFG.SUPABASE_URL||'').replace(/\/+$/,'');
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const pad=n=>String(n).padStart(2,'0');const iso=d=>`${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;const pd=s=>{const[a,b,c]=s.split('-').map(Number);return new Date(a,b-1,c)};
+const WD=['Dom','Seg','Ter','Qua','Qui','Sex','Sáb'],WDL=['Domingo','Segunda','Terça','Quarta','Quinta','Sexta','Sábado'];
+const br=s=>{const d=pd(s);return `${pad(d.getDate())}/${pad(d.getMonth()+1)}`};const brl=s=>{const d=pd(s);return `${WDL[d.getDay()]}, ${br(s)}`};
+const dhm=t=>{const d=new Date(t);return `${pad(d.getDate())}/${pad(d.getMonth()+1)} ${pad(d.getHours())}:${pad(d.getMinutes())}`};
+const pct=(a,b)=>b?Math.round(a/b*100)+'%':'–';const TODAY=iso(new Date());
+function toast(t){const e=$('#toast');e.textContent=t;e.classList.add('vem');clearTimeout(toast.t);toast.t=setTimeout(()=>e.classList.remove('vem'),2300)}
+/* tema: mesmo do app (sistema → claro → escuro) */
+const TEMAS=['system','light','dark'],ICT={system:'🖥️',light:'☀️',dark:'🌙'};let TEMA='system';try{TEMA=localStorage.getItem('nnfield-tema')||'system'}catch(e){}
+const aplica=()=>{document.documentElement.dataset.theme=TEMA=='system'?(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'):TEMA;$('#btTema').textContent=ICT[TEMA]};aplica();
+$('#btTema').onclick=()=>{TEMA=TEMAS[(TEMAS.indexOf(TEMA)+1)%3];try{localStorage.setItem('nnfield-tema',TEMA)}catch(e){}aplica();toast(TEMA=='system'?'Tema do sistema':TEMA=='light'?'Tema claro':'Tema escuro')};
+/* sessão: a mesma do app (entrou aqui, já entra no app e vice-versa) */
+let TOKEN='',ME=null;try{TOKEN=localStorage.getItem('nnfield-token')||'';ME=JSON.parse(localStorage.getItem('nnfield-me')||'null')}catch(e){}
+async function rpc(fn,args){const r=await fetch(`${CFG.SUPABASE_URL}/rest/v1/rpc/${fn}`,{method:'POST',headers:Object.assign({apikey:CFG.SUPABASE_ANON_KEY,'Content-Type':'application/json'},/^eyJ/.test(CFG.SUPABASE_ANON_KEY)?{Authorization:'Bearer '+CFG.SUPABASE_ANON_KEY}:{}),body:JSON.stringify(args)});
+ let j=null;try{j=await r.json()}catch(e){}if(!r.ok){const e=new Error((j&&j.message)||'HTTP '+r.status);e.code=j&&j.code;throw e}return j}
+const isAuth=e=>e&&(e.code=='28P01'||/sessao|senha/i.test(e.message||''));
+function sair(){if(TOKEN)rpc('nn_logout',{p_token:TOKEN}).catch(()=>{});TOKEN='';ME=null;try{['nnfield-token','nnfield-me','nnfield-base-v1'].forEach(k=>localStorage.removeItem(k))}catch(e){}mostraLogin('')}
+$('#btSair').onclick=sair;
+function mostraLogin(msg){$('#vPainel').hidden=true;$('#vLogin').hidden=false;$('#btSair').hidden=true;$('#btApp').hidden=true;$('#lMsg').textContent=msg||'';setTimeout(()=>$('#lNome').focus(),50)}
+try{const u=new URLSearchParams(location.search).get('u');if(u)$('#lNome').value=u}catch(e){}
+$('#fLogin').onsubmit=async e=>{e.preventDefault();const n=$('#lNome').value.trim(),s=$('#lSenha').value;if(!n||!s){$('#lMsg').textContent='Preencha nome e senha.';return}
+ $('#lBtn').disabled=true;$('#lBtn').textContent='Entrando…';
+ try{const j=await rpc('nn_login',{p_nome:n,p_senha:s});if(j.erro){$('#lMsg').textContent='Nome ou senha incorretos.';return}
+  TOKEN=j.token;ME=j.me;try{localStorage.setItem('nnfield-token',TOKEN);localStorage.setItem('nnfield-me',JSON.stringify(ME))}catch(x){}carrega()}
+ catch(x){$('#lMsg').textContent=/fetch|network/i.test(x.message)?'Sem internet. Tente de novo.':x.message}finally{$('#lBtn').disabled=false;$('#lBtn').textContent='Entrar'}};
+/* dados */
+let C,DADOS=[],REC=[],RANK=[],B='b1',FIL='todas';
+function calendario(cfg){const out=[];const a=pd(String(cfg.periodo_inicio).slice(0,10)),b=pd(String(cfg.periodo_fim).slice(0,10)),s1=pd(String(cfg.semana1_segunda).slice(0,10)),fer=new Set(String(cfg.feriados||'').split(/[,;\s]+/).filter(Boolean));
+ for(let d=new Date(a);d<=b;d.setDate(d.getDate()+1)){const w=d.getDay();if(w<1||w>5||fer.has(iso(d)))continue;const mon=new Date(d);mon.setDate(d.getDate()-(w-1));const wk=Math.round((mon-s1)/(7*864e5));out.push({iso:iso(d),dia:WD[w],sem:((wk%2)+2)%2==0?1:2})}return out}
+async function carrega(){$('#vLogin').hidden=true;$('#vPainel').hidden=false;$('#vPainel').innerHTML='<div class="carr">Carregando a sua rota…</div>';$('#btSair').hidden=false;
+ try{const[d,v,r]=await Promise.all([rpc('nn_dados',{p_token:TOKEN}),rpc('nn_visitas_listar',{p_token:TOKEN}),rpc('nn_ranking',{p_token:TOKEN}).catch(()=>[])]);
+  ME=d.me;C=d.config||{};DADOS=(d.clientes||[]).map(x=>Object.assign({},x,{lat:+x.lat,lng:+x.lng,missao:String(x.missao||'').split('|').map(s=>s.trim()).filter(Boolean)}));
+  REC=(v||[]).map(x=>Object.assign({},x,{data_planejada:String(x.data_planejada||'').slice(0,10)}));RANK=r||[];
+  const q=new URLSearchParams(location.search).get('r');const pedida=q=='2'||q=='b2'?'b2':q=='1'||q=='b1'?'b1':null;
+  B=ME.papel=='promotor'&&ME.base?ME.base:(pedida||'b1');
+  if(ME.papel=='promotor'&&pedida&&pedida!=ME.base)toast('Este link é de outra rota. Abrimos a sua.');
+  desenha()}catch(e){if(isAuth(e))return sair();$('#vPainel').innerHTML=`<div class="carr">Não consegui carregar agora.<br><small>${esc(e.message)}</small><br><br><button class="bt" onclick="location.reload()">Tentar de novo</button></div>`}}
+const rotaNome=b=>(b=='b1'?C.rota_b1:C.rota_b2)||(b=='b1'?'Base 1':'Base 2');
+const promNome=b=>(b=='b1'?C.promotor_b1:C.promotor_b2)||'Promotor';
+const foco=b=>b=='b1'?'Spirits e ARTD':'Candies';
+function ultimo(cod,dt){let r=null;REC.forEach(x=>{if(x.base==B&&x.cod==cod&&x.data_planejada==dt&&(!r||x.ts>r.ts))r=x});return r}
+async function desenha(){document.body.classList.toggle('r2',B=='b2');document.title=rotaNome(B)+' · NN Field';$('#mRota').textContent='Rota '+rotaNome(B);$('#btApp').hidden=false;$('#btApp').href='index.html#base'+(B=='b1'?1:2);
+ const DATES=calendario(C);const lista=DADOS.filter(x=>x.base==B);const dHoje=DATES.find(x=>x.iso==TODAY);const prox=dHoje||DATES.find(x=>x.iso>TODAY);
+ const doDia=d=>lista.filter(x=>x.semana==d.sem&&x.dia==d.dia).sort((a,b)=>a.ordem-b.ordem);
+ const hoje=prox?doDia(prox):[];const feitos=hoje.filter(x=>ultimo(x.cod,prox.iso));const posH=feitos.filter(x=>{const r=ultimo(x.cod,prox.iso);return r.realizou&&r.positivou});
+ // mês
+ const last={};REC.filter(x=>x.base==B).forEach(r=>{const k=r.cod+'|'+r.data_planejada;if(!last[k]||r.ts>last[k].ts)last[k]=r});const L=Object.values(last);
+ const vis=new Set(L.map(r=>r.cod)).size,rea=L.filter(r=>r.realizou).length,pos=L.filter(r=>r.realizou&&r.positivou);
+ const reat=pos.filter(r=>r.acao=='Reativar').length;
+ const kmMes=DATES.reduce((k,d)=>{const s=doDia(d);for(let i=1;i<s.length;i++)k+=NNMotor.hv([s[i-1].lat,s[i-1].lng],[s[i].lat,s[i].lng])*(+C.km_fator||1.35);return k},0);
+ // ranking
+ const rk=RANK.map(r=>Object.assign({},r,{pp:r.realizados?r.positivados/r.realizados:-1})).sort((a,b)=>b.pp-a.pp||b.visitados-a.visitados);const pos1=rk.findIndex(r=>r.base==B)+1;
+ const h=new Date().getHours();const sau=h<12?'Bom dia,':h<18?'Boa tarde,':'Boa noite,';
+ let o=`<p class="ola">${sau}</p><h1 class="nome"><em>${esc(ME.papel=='promotor'?ME.nome:promNome(B))}</em> 👋</h1>`;
+ if(rk.length>1&&rk.some(r=>r.realizados))o+=`<div class="rank">🏆 ${esc(rotaNome(B))} está em ${pos1}º lugar em positivação entre ${rk.length} rotas</div>`;
+ if(ME.papel!='promotor')o+=`<div class="troca">${['b1','b2'].map(b=>`<a href="?r=${b=='b1'?1:2}" class="${b==B?'on':''}">${esc(rotaNome(b))} · ${foco(b)}</a>`).join('')}</div>`;
+ if(prox)o+=`<section class="hero"><div class="emo">${B=='b1'?'🍹':'🍬'}</div><div class="ey">${dHoje?'Rota de hoje':'Próxima rota'} · ${brl(prox.iso)}</div><div class="big">${hoje.length} <small>PDVs</small></div>
+  <div class="ln">⏳ ${hoje.length-feitos.length} para visitar · ✅ ${feitos.length} feitas · 🎯 ${posH.length} positivaram</div><div class="bar"><i style="width:${hoje.length?feitos.length/hoje.length*100:0}%"></i></div></section>`;
+ else o+=`<section class="hero"><div class="ey">Rota</div><div class="big">Sem rota</div><div class="ln">Não há datas no período configurado.</div></section>`;
+ o+=`<div class="kp"><div class="kc"><div class="e">📍</div><b>${vis}<small style="font-size:.5em;color:var(--ink-3)"> /${lista.length}</small></b><span>clientes visitados no mês</span></div>
+ <div class="kc"><div class="e">🎯</div><b>${pct(pos.length,rea)}</b><span>positivação (${pos.length} de ${rea})</span></div>
+ <div class="kc"><div class="e">🔁</div><b>${reat}</b><span>clientes reativados</span></div><div class="kc"><div class="e">🛣️</div><b>${Math.round(kmMes)}</b><span>km planejados no mês</span></div></div>`;
+ o+=`<section class="card" id="cDia"><h2>⚡ Seu dia</h2><div class="sub">Calculando trânsito, chuva e a melhor ordem…</div></section>`;
+ // missão
+ const pend=hoje.filter(x=>!ultimo(x.cod,prox.iso));const mc={};pend.forEach(x=>x.missao.forEach(m=>mc[m]=(mc[m]||0)+1));const me=Object.entries(mc).sort((a,b)=>b[1]-a[1]).slice(0,8);
+ o+=`<section class="card"><h2>🎯 Missão do dia</h2><div class="sub">SKUs para positivar nos PDVs que faltam</div>${me.length?`<div class="mis">${me.map(([k,v])=>`<span>${esc(k)}<b>${v} PDV${v>1?'s':''}</b></span>`).join('')}</div>`:'<div class="vazio">Missão cumprida por hoje 🎉</div>'}</section>`;
+ o+=`<section class="card" id="cParadas"><h2>📍 Paradas ${dHoje?'de hoje':'da próxima rota'} <small>${hoje.length}</small></h2><div id="lParadas"></div></section>`;
+ o+=`<section class="card"><h2>💡 Como funciona</h2><div class="como">
+ <div><i>🗓️</i><span><b>20 PDVs por dia, a cada 15 dias</b>Semana 1 e Semana 2 se alternam. Cada PDV entra no dia em que o vendedor também passa.</span></div>
+ <div><i>🎯</i><span><b>Cada PDV tem uma missão</b>São os produtos mais vendidos no segmento que aquele cliente ainda não comprou.</span></div>
+ <div><i>⚡</i><span><b>A ordem pensa por você</b>O motor olha ruas de verdade, chuva prevista e trânsito por horário, e escolhe entre 4 opções.</span></div>
+ <div><i>✅</i><span><b>Registrou, mandou</b>Toque em "Registrar" na parada: o app abre a ficha do cliente e manda o resumo no WhatsApp do consultor.</span></div></div></section>`;
+ o+=`<section class="card"><h2>🧾 Minhas visitas <small>${L.length}</small></h2><div class="fil">${[['todas','Todas'],['p','✅ Positivou'],['n','⏳ Não positivou'],['x','✕ Não atendido']].map(([k,l])=>`<button data-f="${k}" class="${FIL==k?'on':''}">${l}</button>`).join('')}</div><div id="lVis"></div></section>`;
+ $('#vPainel').innerHTML=o;
+ const desVis=()=>{const cli={};lista.forEach(x=>cli[x.cod]=x);let V=REC.filter(x=>x.base==B).sort((a,b)=>b.ts.localeCompare(a.ts));
+  if(FIL=='p')V=V.filter(r=>r.realizou&&r.positivou);if(FIL=='n')V=V.filter(r=>r.realizou&&!r.positivou);if(FIL=='x')V=V.filter(r=>!r.realizou);
+  $('#lVis').innerHTML=V.length?V.slice(0,40).map(r=>{const c=cli[r.cod]||{};const t=r.realizou?(r.positivou?['🎯','p','positivou']:['🤝','n','sem venda']):['🚪','x',esc(r.motivo||'não atendido').toLowerCase()];
+   return `<div class="vi"><i>${t[0]}</i><div><b>${esc(c.nome||r.cliente||r.cod)}</b><small>${dhm(r.ts)}${r.realizou&&r.positivou&&r.itens&&r.itens.length?' · '+esc(r.itens.join(', ')):''}</small></div><em class="${t[1]}">${t[2]}</em></div>`}).join(''):'<div class="vazio">Nenhuma visita aqui ainda.</div>'};
+ desVis();document.querySelectorAll('.fil button').forEach(x=>x.onclick=()=>{FIL=x.dataset.f;document.querySelectorAll('.fil button').forEach(y=>y.classList.toggle('on',y==x));desVis()});
+ const paradas=(ordem,etas)=>{$('#lParadas').innerHTML=(ordem||hoje).map((x,k)=>{const r=prox?ultimo(x.cod,prox.iso):null;const e=etas&&etas[k];
+  const href=`index.html#base${B=='b1'?1:2}?cli=${encodeURIComponent(x.cod)}&dt=${prox.iso}`;
+  return `<a class="st${r?' ok':''}" href="${href}"><div class="h"><b>${e?NNMotor.hhmm(e.chega):k+1}</b><small>${e?'#'+(k+1):'ordem'}</small></div><div style="min-width:0"><div class="n">${esc(x.nome)}</div><div class="a">${esc(x.endereco)}${x.bairro?' · '+esc(x.bairro):''}</div>
+  <div class="tags"><span class="tag ${esc(x.acao)}">${esc(x.acao)}</span>${e&&e.chuva?'<span class="tag rain">☔ chuva</span>':''}${r?`<span class="tag">${r.realizou?(r.positivou?'✅ positivou':'feito'):'✕ '+esc(r.motivo||'')}</span>`:''}</div></div><span class="go">${r?'✓':'Registrar ›'}</span></a>`}).join('')||'<div class="vazio">Sem paradas.</div>'};
+ paradas();
+ if(!prox||!hoje.length){$('#cDia').hidden=true;return}
+ // motor
+ const S=(pend.length>=2?pend:hoje);let casa=null;try{casa=JSON.parse(localStorage.getItem('nnfield-casa')||'null')}catch(e){}
+ let mc0={};try{mc0=JSON.parse(localStorage.getItem('nnfield-motor-cfg')||'{}')}catch(e){}
+ const serv=+mc0.serv||NNMotor.aprendeServico(REC.filter(x=>x.base==B).map(x=>({ts:x.ts})))||15;
+ let ini=mc0.inicio||'08:00';if(prox.iso==TODAY){const n=new Date();const m=n.getHours()*60+n.getMinutes();if(m>NNMotor.parseHM(ini))ini=NNMotor.hhmm(Math.ceil(m/5)*5)}
+ const partida=mc0.partida=='casa'&&casa?{tipo:'casa',ll:casa}:{tipo:'auto'};const chegada=mc0.chegada=='casa'&&casa?{tipo:'casa',ll:casa}:mc0.chegada=='volta'&&partida.ll?{tipo:'volta'}:{tipo:'livre'};
+ let P;try{P=await NNMotor.planeja({stops:S.map(x=>({c:x.cod,n:x.nome,la:x.lat,lo:x.lng,p:+x.potencial||0})),iso:prox.iso,dow:pd(prox.iso).getDay(),inicio:ini,serv,almoco:mc0.almoco!==false,fimExp:mc0.fimExp||'17:30',partida,chegada})}catch(e){$('#cDia .sub').textContent='Não consegui calcular agora.';return}
+ const o2=P.rec,s=o2.sim,H=NNMotor.hhmm,cl=NNMotor.climaDia(P.C);
+ const ord=s.etas.map(e=>S.find(x=>x.cod==P.stops[e.i].c));const feitosAntes=hoje.filter(x=>!S.includes(x));
+ paradas(feitosAntes.concat(ord),feitosAntes.map(()=>null).concat(s.etas));
+ const pts=[];if(P.start!=null)pts.push(P.pts[P.start]);o2.ordem.forEach(i=>pts.push(P.pts[i]));if(P.end!=null)pts.push(P.pts[P.end]);
+ let mp='',i=0;const ss=pts.map(p=>p[0].toFixed(6)+','+p[1].toFixed(6));while(i<ss.length){const seg=ss.slice(i,i+10);if(seg.length<2)break;mp+=`<a class="bt acc" target="_blank" rel="noopener" href="https://www.google.com/maps/dir/${seg.join('/')}">🧭 ${i?'Continuar':'Começar'} no Maps${ss.length>10?` · ${i+1}–${i+seg.length}`:''}</a>`;i+=9}
+ $('#cDia').innerHTML=`<h2>⚡ Seu dia <small>${o2.ic} ${o2.nome}</small></h2>${cl.length?`<div class="wx">${cl.map(x=>`<div class="wxh${x.ch?' ch':''}"><small>${x.h}h</small><span>${x.ic}</span><b>${x.t}°</b><em>${x.pp}%</em></div>`).join('')}</div>`:''}
+ <div class="plano"><div><small>Saída</small><b>${H(P.ctx.ini)}</b></div><span>→</span><div><small>Término previsto</small><b>${H(s.fim)}</b></div></div>
+ <div class="pills"><span>🛣️ ${s.km.toFixed(1)} km</span><span>🚦 +${Math.round(s.extra)} min trânsito</span><span>☔ ${Math.round(s.chuvaMin)} min na chuva</span><span>⏱️ ${P.ctx.serv} min/visita</span></div>
+ <ul class="why">${P.por.slice(0,4).map(x=>`<li>${esc(x)}</li>`).join('')}</ul>
+ <div class="acts">${mp}<a class="bt" href="index.html#base${B=='b1'?1:2}?plano=${prox.iso}">Ver as 4 opções</a></div>`}
+/* início */
+if(!CFG.SUPABASE_URL||!CFG.SUPABASE_ANON_KEY){$('#vLogin').hidden=false;$('#lMsg').textContent='Banco não configurado no topo do arquivo.'}
+else if(TOKEN)carrega();else mostraLogin('');
+})();
+</script>
+</body>
+</html>
