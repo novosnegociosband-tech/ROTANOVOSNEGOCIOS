@@ -569,6 +569,19 @@ details summary{cursor:pointer;font-weight:600}
 .wa-txt{display:block;margin:6px auto 0;border:0;background:none;color:var(--ink-3);font-weight:700;font-size:12.5px;text-decoration:underline;cursor:pointer;min-height:32px}
 @media (max-width:900px){.wa-g{grid-template-columns:minmax(0,1fr)}.wa-prev{position:static;order:-1}.wa-cks,.wa-2{grid-template-columns:1fr}}
 
+/* ---------- prestação de contas ---------- */
+.pc-btn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;margin-top:8px;min-height:46px;border-radius:16px;border:1.5px solid #25d366;background:color-mix(in srgb,#25d366 10%,var(--card));color:var(--ink);font-weight:800;font-size:14.5px;cursor:pointer}
+.pc-ov{position:fixed;inset:0;z-index:450;background:rgba(0,0,0,0);display:flex;align-items:flex-end;justify-content:center;transition:background .25s}
+.pc-ov.on{background:rgba(0,0,0,.55)}
+.pc-sh{width:min(520px,100%);max-height:92vh;display:flex;flex-direction:column;background:var(--card);border-radius:26px 26px 0 0;padding:14px 14px calc(14px + env(safe-area-inset-bottom));transform:translateY(100%);transition:transform .3s cubic-bezier(.2,.9,.2,1)}
+.pc-ov.on .pc-sh{transform:none}
+@media (min-width:700px){.pc-ov{align-items:center}.pc-sh{border-radius:26px}}
+.pc-hd{display:flex;align-items:center;gap:10px;margin-bottom:10px}.pc-hd b{display:block;font-family:var(--display);font-weight:800;font-size:19px}.pc-hd small{display:block;font-size:12.5px;color:var(--ink-3);font-weight:600}
+.pc-x{margin-left:auto;width:40px;height:40px;border-radius:50%;border:0;background:var(--bg);font-size:16px;cursor:pointer;color:var(--ink)}
+.pc-chat{flex:1;overflow:auto;border-radius:18px;padding:12px;background:#0b141a radial-gradient(rgba(255,255,255,.035) 1px,transparent 1.5px) 0 0/18px 18px;min-height:200px}
+.pc-chat .wa-msg{max-width:96%}
+.pc-av{margin-top:10px;font-size:12.5px;font-weight:600;color:var(--ink-2);background:color-mix(in srgb,var(--pag) 12%,var(--card));padding:8px 12px;border-radius:12px}
+.pc-bt{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}.pc-bt .btn{min-height:48px}.pc-bt .btn.wa{grid-column:1/-1}
 /* ---------- aviso rápido ---------- */
 .toast{position:fixed;left:50%;bottom:calc(92px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);z-index:300;background:var(--ink);color:var(--bg);padding:11px 18px;border-radius:999px;font-size:13.5px;font-weight:700;box-shadow:0 12px 30px -12px rgba(0,0,0,.6);max-width:calc(100% - 32px);text-align:center;display:none}
 
@@ -906,8 +919,8 @@ function editorFoto(entrada,pronto){
  const i=new Image();i.onload=()=>{img=i;requestAnimationFrame(monta)};i.onerror=()=>{fecha();toast('Não consegui abrir essa foto')};i.src=typeof entrada=='string'?entrada:URL.createObjectURL(entrada)}
 /* ---------- WHATSAPP: destinos, grupo e modelo da mensagem (Gestão › WhatsApp) ---------- */
 const WA_PADRAO={consultor:true,grupo:true,contato:true,principal:'consultor',grupo_nome:'',grupo_link:'',titulo:'VISITA NN FIELD',rotulo:'Promotor',
- campos:{endereco:true,promotor:true,acao:true,data:true,obs:true,historico:true,gps:false},rodape:'',auto:false};
-const waCfg=v=>{const w=Object.assign({},WA_PADRAO,v||{});w.campos=Object.assign({},WA_PADRAO.campos,(v||{}).campos||{});return w};
+ campos:{endereco:true,promotor:true,acao:true,data:true,obs:true,historico:true,gps:false},rodape:'',auto:false,prest:{produtos:true,sequencia:true,obs:true,faltaram:true}};
+const waCfg=v=>{const w=Object.assign({},WA_PADRAO,v||{});w.campos=Object.assign({},WA_PADRAO.campos,(v||{}).campos||{});w.prest=Object.assign({},WA_PADRAO.prest,(v||{}).prest||{});return w};
 const WA=()=>C.WA||waCfg();
 const waHtml=t=>esc(t).replace(/\*([^*\n]+)\*/g,'<b>$1</b>').replace(/_([^_\n]+)_/g,'<i>$1</i>').replace(/~([^~\n]+)~/g,'<s>$1</s>').replace(/(https?:\/\/[^\s<]+)/g,'<u>$1</u>').replace(/\n/g,'<br>');
 function waDestinos(r,p){const W=WA(),L=[];
@@ -947,6 +960,37 @@ function msg(r){const p=CLI[r.base+'|'+r.cod]||{};const B=BASES[r.base];const W=
  if(F.historico){const h=histOf(r.base,r.cod).filter(x=>x.id!=r.id&&x.ts<r.ts);if(h.length){t+=`\n*Histórico do cliente:*\n`;h.slice(0,5).forEach(x=>t+=`• ${dhmc(x.ts)} - ${x.realizou?(x.positivou?'Positivou: '+(x.itens||[]).join(', '):'Atendido, não positivou'):'Não atendido · '+x.motivo}\n`)}}
  if(W.rodape&&W.rodape.trim())t+=`\n${W.rodape.trim()}`;
  return t}
+/* ---------- PRESTAÇÃO DE CONTAS DO DIA (vai para o grupo) ---------- */
+function prestacao(b,dt){const W=WA(),P=W.prest,B=BASES[b];const L=stopsDay(b,dt);
+ const V=L.map(p=>({p,r:visitRec(b,p.c,dt.iso)}));const vis=V.filter(x=>x.r),rea=vis.filter(x=>x.r.realizou),pos=rea.filter(x=>x.r.positivou),na=vis.filter(x=>!x.r.realizou),falt=V.filter(x=>!x.r);
+ const mot={};na.forEach(x=>{const k=(x.r.motivo||'não atendido').toLowerCase();mot[k]=(mot[k]||0)+1});
+ const prod={};pos.forEach(x=>(x.r.itens||[]).forEach(i=>prod[i]=(prod[i]||0)+1));
+ const misT=L.reduce((n,p)=>n+(p.m||[]).length,0),misOk=pos.reduce((n,x)=>n+(x.r.itens||[]).filter(i=>(x.p.m||[]).includes(i)).length,0);
+ const prom=C.PROMOTORES[b]&&!/^Promotor Base/.test(C.PROMOTORES[b])?C.PROMOTORES[b]:(ME&&ME.papel=='promotor'?ME.nome:B.nome);
+ const pc=(a,c)=>c?Math.round(a/c*100)+'%':'–';
+ let t=`*📊 PRESTAÇÃO DE CONTAS · ${B.nome}*\n*${W.rotulo||'Promotor'}:* ${prom}\n*Data:* ${brl(dt.iso)} · Semana ${dt.sem}${L[0]&&L[0].st?' · setor '+L[0].st:''}\n*Rota:* ${L.length} PDVs · ${kmOf(L).toFixed(1).replace('.',',')} km\n\n`;
+ t+=`✅ *Visitados:* ${vis.length} de ${L.length} (${pc(vis.length,L.length)})\n🎯 *Positivados:* ${pos.length} (${pc(pos.length,rea.length)} dos atendidos)\n`;
+ if(rea.length-pos.length)t+=`🤝 *Atendidos sem venda:* ${rea.length-pos.length}\n`;
+ if(na.length)t+=`🚪 *Não atendidos:* ${na.length} (${Object.entries(mot).map(([k,v])=>k+(v>1?' ×'+v:'')).join(', ')})\n`;
+ if(falt.length)t+=`⏳ *Faltaram:* ${falt.length}${P.faltaram?': '+falt.map(x=>x.p.n).join(', '):''}\n`;
+ if(misT)t+=`🏁 *Missão do dia:* ${misOk} de ${misT} SKUs da missão positivados\n`;
+ const pe=Object.entries(prod).sort((a,c)=>c[1]-a[1]);
+ if(P.produtos&&pe.length)t+=`\n📦 *Produtos vendidos:*\n${pe.map(([k,v])=>`• ${k} — ${v} PDV${v>1?'s':''}`).join('\n')}\n`;
+ if(P.sequencia&&vis.length){t+=`\n🧭 *Sequência do dia:*\n`;vis.slice().sort((a,c)=>a.r.ts.localeCompare(c.r.ts)).forEach((x,k)=>{const r=x.r;
+  t+=`${k+1}. ${hm(r.ts)} ${x.p.n} — ${r.realizou?(r.positivou?'✅ '+(r.itens||[]).join(', '):'🤝 sem venda'):'🚪 '+(r.motivo||'').toLowerCase()}${P.obs&&r.obs?' · _'+r.obs.replace(/[_*]/g,'')+'_':''}${r.temFoto?' 📷':''}\n`})}
+ if(W.rodape&&W.rodape.trim())t+=`\n${W.rodape.trim()}`;
+ return {t,vis:vis.length,tot:L.length}}
+function abrePrest(b,iso){const dt=DATES.find(x=>x.iso==iso);if(!dt)return;const W=WA();const{t,vis,tot}=prestacao(b,dt);
+ const ov=document.createElement('div');ov.className='pc-ov';ov.innerHTML=`<div class="pc-sh" role="dialog" aria-label="Prestação de contas do dia"><div class="pc-hd"><div><b>📊 Prestação de contas</b><small>${esc(BASES[b].nome)} · ${brl(iso)} · ${vis} de ${tot} visitados</small></div><button class="pc-x" aria-label="Fechar">✕</button></div>
+ <div class="pc-chat"><div class="wa-msg"><div class="wa-txt2">${waHtml(t)}</div><span class="wa-h2">${hm(Date.now())} ✓✓</span></div></div>
+ ${vis<tot?`<div class="pc-av">⏳ Ainda faltam ${tot-vis} PDV${tot-vis>1?'s':''}. Dá para enviar agora e mandar de novo no fim do dia.</div>`:''}
+ <div class="pc-bt">${W.grupo?`<button class="btn wa" data-pc="grupo">👥 Enviar no grupo${W.grupo_nome?' · '+esc(W.grupo_nome):''}</button>`:''}<button class="btn" data-pc="contato">📇 Outro contato</button><button class="btn" data-pc="copiar">📋 Copiar</button></div></div>`;
+ document.body.appendChild(ov);requestAnimationFrame(()=>ov.classList.add('on'));const fecha=()=>{ov.classList.remove('on');setTimeout(()=>ov.remove(),250)};
+ ov.onclick=e=>{if(e.target==ov||e.target.closest('.pc-x'))fecha()};
+ ov.querySelectorAll('[data-pc]').forEach(x=>x.onclick=()=>{const k=x.dataset.pc;
+  if(k=='copiar'){(navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(()=>toast('Copiado ✓ é só colar no WhatsApp'),()=>toast('Não deu para copiar'));return}
+  if(k=='grupo'&&W.grupo_link){try{navigator.clipboard.writeText(t)}catch(e){}window.open(W.grupo_link,'_blank');toast('Mensagem copiada: no grupo, é só colar e enviar');return fecha()}
+  window.open(`https://wa.me/?text=${encodeURIComponent(t)}`,'_blank');if(k=='grupo')toast(`Escolha o grupo "${W.grupo_nome||'da equipe'}" na lista`);fecha()})}
 /* tela Gestão › WhatsApp */
 let WAED=null;
 function vWhats(){const W=WAED||(WAED=JSON.parse(JSON.stringify(WA())));
@@ -969,6 +1013,10 @@ function vWhats(){const W=WAED||(WAED=JSON.parse(JSON.stringify(WA())));
   <div class="wa-cks">${ck('endereco','Endereço')}${ck('promotor','Nome de quem visitou')}${ck('acao','Ação planejada','Reativar, Ampliar ou Positivar')}${ck('data','Data e hora')}${ck('obs','Observação')}${ck('historico','Histórico do cliente','Últimas 5 visitas')}${ck('gps','📍 Link da localização','Abre no Google Maps')}</div>
   <div class="mu" style="font-size:12px;margin:6px 0 0">Cliente, se realizou o atendimento e o resultado (ou o motivo) sempre vão na mensagem.</div>
   <label class="f" style="margin-top:10px">Rodapé <span class="mu">(opcional · *negrito* _itálico_)</span></label><textarea id="waRd" rows="2" placeholder="Ex.: _Enviado pelo NN Field_">${esc(W.rodape)}</textarea></div>
+ <div class="panel"><div class="wa-h"><span>📊</span><div><b>Prestação de contas do dia</b><small>Botão no fim de cada rota: resume o dia inteiro para mandar no grupo</small></div></div>
+  <div class="mu" style="font-size:12.5px;margin-bottom:6px">Sempre vai: rota, data, setor, km, visitados, positivados, não atendidos com o motivo, faltantes e a missão do dia.</div>
+  <div class="wa-cks">${[['produtos','📦 Produtos vendidos','Quantos PDVs compraram cada um'],['sequencia','🧭 Sequência do dia','Horário e resultado de cada PDV'],['obs','✍️ Observações','Dentro da sequência'],['faltaram','⏳ Nomes dos que faltaram','']].map(([k,l,sb])=>`<label class="wa-ck"><input type="checkbox" data-wpr="${k}" ${W.prest[k]?'checked':''}><span><b>${l}</b>${sb?`<small>${sb}</small>`:''}</span></label>`).join('')}</div>
+  <button class="btn sm" type="button" id="waPrestEx" style="margin-top:8px">👀 Ver exemplo com a rota de hoje</button></div>
  <div class="err" id="waErr"></div><div class="wa-save"><button class="btn" id="waPadrao" type="button">Voltar ao padrão</button><button class="btn red" id="waSalvar" type="button">Salvar WhatsApp</button></div></div>
  <div class="wa-prev"><div class="wa-phone"><div class="wa-top"><span class="wa-av">${W.principal=='grupo'?'👥':'👤'}</span><div><b>${esc(W.principal=='grupo'?(W.grupo_nome||'Grupo da equipe'):W.principal=='consultor'?'Consultor do cliente':'Contato escolhido')}</b><small>prévia ao vivo</small></div></div>
   <div class="wa-chat"><div class="wa-msg"><div class="wa-foto"><span>📷 foto da fachada<br><small>vai junto quando o promotor tira</small></span></div><div class="wa-txt2">${waHtml(texto)}</div><span class="wa-h2">${hm(Date.now())} ✓✓</span></div></div>
@@ -978,6 +1026,8 @@ function bindWhats(){const A=$('app');if(!$('waSalvar'))return;
  const W=WAED;const upd=()=>{const y=scrollY;render(true);window.scrollTo(0,y)};let tm;const deb=()=>{clearTimeout(tm);tm=setTimeout(upd,350)};
  A.querySelectorAll('[data-wd]').forEach(i=>i.onchange=()=>{W[i.dataset.wd]=i.checked;upd()});
  A.querySelectorAll('[data-wck]').forEach(i=>i.onchange=()=>{W.campos[i.dataset.wck]=i.checked;upd()});
+ A.querySelectorAll('[data-wpr]').forEach(i=>i.onchange=()=>{W.prest[i.dataset.wpr]=i.checked});
+ const pe=$('waPrestEx');if(pe)pe.onclick=()=>{const keep=C.WA;C.WA=W;const b=myBases()[0];const d=diaDe(b);if(d)abrePrest(b,d.d.iso);else toast('Sem rota no período');C.WA=keep};
  $('waPri').onchange=e=>{W.principal=e.target.value;upd()};$('waAuto').onchange=e=>{W.auto=e.target.checked;upd()};
  [['waGN','grupo_nome'],['waGL','grupo_link'],['waTi','titulo'],['waRo','rotulo'],['waRd','rodape']].forEach(([id,k])=>{const i=$(id);i.oninput=()=>{W[k]=i.value;deb()}});
  $('waPadrao').onclick=()=>{WAED=waCfg({grupo_nome:W.grupo_nome,grupo_link:W.grupo_link});upd();toast('Modelo padrão restaurado (falta salvar)')};
@@ -1293,7 +1343,7 @@ function vRota(b){const B=BASES[b];document.documentElement.style.setProperty('-
  const dt=ds.find(d=>d.iso==SEL[b]);if(!dt)return h+'<div class="empty">Sem rota no período.</div>';
  const L=stopsDay(b,dt);const ov=ORD[b+'|'+dt.iso];
  h+=`<div class="dayblk"><div class="tt">${brl(dt.iso)}</div><div class="mu">Semana ${dt.sem} · ${L.length} visitas · ${kmOf(L).toFixed(1)} km · setor ${esc(L[0].st)}${ov?` · <span style="color:var(--acc)">ordem do motor: ${esc(ov.op)}</span>`:''}</div>
- <button class="motor-cta" data-plano="${dt.iso}"><span class="mc-ic">⚡</span><span><b>Planejar o dia</b><small>Trânsito, chuva, partida e chegada · 4 opções</small></span><span class="mc-go">›</span></button><div class="maps">${mapsLinks(L)}</div></div>`;
+ <button class="motor-cta" data-plano="${dt.iso}"><span class="mc-ic">⚡</span><span><b>Planejar o dia</b><small>Trânsito, chuva, partida e chegada · 4 opções</small></span><span class="mc-go">›</span></button><div class="maps">${mapsLinks(L)}</div><button class="pc-btn" data-prest="${b}|${dt.iso}">📊 Prestação de contas do dia <span class="mu" style="font-weight:700">· ${L.filter(p=>visitRec(b,p.c,dt.iso)).length}/${L.length}</span></button></div>`;
  h+=L.map((p,i)=>{const r=visitRec(b,p.c,dt.iso);const cls=!r?'':!r.realizou?' na':r.positivou?' dn':' np';
   return `<div class="stop${cls}" data-cli="${esc(p.c)}" data-dt="${dt.iso}"><div class="n">${r?(r.realizou?(r.positivou?'✓':'–'):'✕'):i+1}</div><div style="flex:1;min-width:0"><div class="nm">${esc(p.n)}</div><div class="ad">${esc(p.en)}${p.ba?' · '+esc(p.ba):''}</div>
   <div class="tags">${stTags(r)}<span class="tag ${p.t}">${p.t}</span><span class="tag">Pedido: ${esc(p.dv)}</span></div></div></div>`}).join('');
@@ -1612,6 +1662,7 @@ function vAdmin(){
    <div class="vr-a">${botoesEnvio(r,p)}<button class="btn sm" data-fv="${esc(r.base+'|'+r.cod+'|'+r.dataPlanejada)}">Ver</button></div></div>`}).join('')}</div>${V.length>80?'<div class="mu" style="margin-top:8px">Mostrando as 80 mais recentes. Baixe o Excel para ver todas.</div>':''}`
   :'<div class="mu" style="padding:16px 0">Nenhuma visita aqui ainda.</div>'}</div>`}
  return h}
+document.addEventListener('click',e=>{const pr=e.target.closest('[data-prest]');if(pr){e.preventDefault();const[b,iso]=pr.dataset.prest.split('|');abrePrest(b,iso)}});
 document.addEventListener('click',e=>{const ev=e.target.closest('[data-env]');if(!ev)return;e.preventDefault();e.stopPropagation();const i=ev.dataset.env.lastIndexOf('|');envia(ev.dataset.env.slice(0,i),ev.dataset.env.slice(i+1))},true);
 document.addEventListener('click',e=>{const vf=e.target.closest('[data-ver-foto]');if(vf){e.preventDefault();return verFoto(vf.dataset.verFoto)}});
 document.addEventListener('click',e=>{const t=e.target.closest('[data-fv]');if(!t||e.target.closest('[data-wa],[data-wa2]'))return;const[b,cod,dt]=t.dataset.fv.split('|');if(!CLI[b+'|'+cod])return toast('Cliente não está mais na base');if(!DATES.find(x=>x.iso==dt))return toast('Essa data está fora do período configurado');openSide(b,cod,dt)});

@@ -117,6 +117,18 @@ button,input,select{font:inherit;color:inherit}a{color:inherit}
 [data-theme="dark"] .leaflet-control-zoom a{background:#1e1f25;color:#f3f3f1;border-color:#2b2c33}
 .leaflet-control-attribution{font-size:9.5px!important;opacity:.75}
 @media (prefers-reduced-motion:reduce){.mk.pop,.carro.ronda{animation:none}}
+.pc-btn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;margin-top:12px;min-height:52px;border-radius:18px;border:1.5px solid #25d366;background:color-mix(in srgb,#25d366 12%,var(--card));color:var(--ink);font-weight:800;font-size:15px;cursor:pointer;box-shadow:var(--shadow)}
+.pc-btn small{color:var(--ink-3);font-weight:700}
+.bt.wa{background:#1f9d55;color:#fff;border:0}
+.pc-ov{position:fixed;inset:0;z-index:120;background:rgba(0,0,0,0);display:flex;align-items:flex-end;justify-content:center;transition:background .25s}.pc-ov.on{background:rgba(0,0,0,.55)}
+.pc-sh{width:min(520px,100%);max-height:92vh;display:flex;flex-direction:column;background:var(--card);border-radius:26px 26px 0 0;padding:14px 14px calc(14px + env(safe-area-inset-bottom));transform:translateY(100%);transition:transform .3s cubic-bezier(.2,.9,.2,1)}
+.pc-ov.on .pc-sh{transform:none}@media (min-width:700px){.pc-ov{align-items:center}.pc-sh{border-radius:26px}}
+.pc-hd{display:flex;align-items:center;gap:10px;margin-bottom:10px}.pc-hd b{display:block;font-family:var(--display);font-weight:800;font-size:19px}.pc-hd small{display:block;font-size:12.5px;color:var(--ink-3);font-weight:600}
+.pc-x{margin-left:auto;width:40px;height:40px;border-radius:50%;border:0;background:var(--card2);font-size:16px;color:var(--ink)}
+.pc-chat{flex:1;overflow:auto;border-radius:18px;padding:12px;background:#0b141a radial-gradient(rgba(255,255,255,.035) 1px,transparent 1.5px) 0 0/18px 18px;min-height:200px}
+.wa-msg{max-width:96%;margin-left:auto;background:#005c4b;color:#e9edef;border-radius:12px 4px 12px 12px;padding:4px}.wa-txt2{padding:6px 8px 10px;font-size:13.5px;line-height:1.45;word-break:break-word}.wa-txt2 u{color:#53bdeb;text-decoration:none}
+.pc-av{margin-top:10px;font-size:12.5px;font-weight:600;color:var(--ink-2);background:var(--pag-soft);padding:8px 12px;border-radius:12px}
+.pc-bt{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}.pc-bt .bt{height:50px;width:100%}.pc-bt .bt.wa{grid-column:1/-1}
 /* ---------- celular ---------- */
 body.tem-prox .wrap{padding-bottom:calc(104px + env(safe-area-inset-bottom))}
 .prox{position:fixed;left:0;right:0;bottom:0;z-index:60;padding:10px max(12px,env(safe-area-inset-left)) calc(10px + env(safe-area-inset-bottom));background:color-mix(in srgb,var(--card) 92%,transparent);backdrop-filter:blur(14px) saturate(1.3);-webkit-backdrop-filter:blur(14px) saturate(1.3);border-top:1px solid var(--line);box-shadow:0 -10px 30px -18px rgba(0,0,0,.35);transform:translateY(110%);transition:transform .45s cubic-bezier(.2,.9,.2,1)}
@@ -357,6 +369,7 @@ async function desenha(){document.body.classList.toggle('r2',B=='b2');document.t
  if(ME.papel!='promotor')o+=`<div class="troca">${['b1','b2'].map(b=>`<a href="?r=${b=='b1'?1:2}" class="${b==B?'on':''}">${esc(rotaNome(b))} · ${foco(b)}</a>`).join('')}</div>`;
  if(prox)o+=`<section class="hero"><div class="emo">${B=='b1'?'🍹':'🍬'}</div><div class="ey">${dHoje?'Rota de hoje':'Próxima rota'} · ${brl(prox.iso)}</div><div class="big">${hoje.length} <small>PDVs</small></div>
   <div class="ln">⏳ ${hoje.length-feitos.length} para visitar · ✅ ${feitos.length} feitas · 🎯 ${posH.length} positivaram</div><div class="bar"><i style="width:${hoje.length?feitos.length/hoje.length*100:0}%"></i></div></section>`;
+ if(prox&&hoje.length)o+=`<button class="pc-btn" id="btPrest" type="button">📊 Prestação de contas do dia <small>· ${feitos.length}/${hoje.length}</small></button>`;
  else o+=`<section class="hero"><div class="ey">Rota</div><div class="big">Sem rota</div><div class="ln">Não há datas no período configurado.</div></section>`;
  o+=`<div class="kp"><div class="kc"><div class="e">📍</div><b>${vis}<small style="font-size:.5em;color:var(--ink-3)"> /${lista.length}</small></b><span>clientes visitados no mês</span></div>
  <div class="kc"><div class="e">🎯</div><b>${pct(pos.length,rea)}</b><span>positivação (${pos.length} de ${rea})</span></div>
@@ -373,6 +386,7 @@ async function desenha(){document.body.classList.toggle('r2',B=='b2');document.t
  <div><i>✅</i><span><b>Registrou, mandou</b>Toque em "Registrar" na parada: o app abre a ficha do cliente e manda o resumo no WhatsApp do consultor.</span></div></div></section>`;
  o+=`<section class="card"><h2>🧾 Minhas visitas <small>${L.length}</small></h2><div class="fil">${[['todas','Todas'],['p','✅ Positivou'],['n','⏳ Não positivou'],['x','✕ Não atendido']].map(([k,l])=>`<button data-f="${k}" class="${FIL==k?'on':''}">${l}</button>`).join('')}</div><div id="lVis"></div></section>`;
  $('#vPainel').innerHTML=o;
+ const bp=$('#btPrest');if(bp)bp.onclick=()=>{let k=0;for(let i=1;i<hoje.length;i++)k+=NNMotor.hv([hoje[i-1].lat,hoje[i-1].lng],[hoje[i].lat,hoje[i].lng])*(+C.km_fator||1.35);prestRota(hoje,prox,k)};
  const desVis=()=>{const cli={};lista.forEach(x=>cli[x.cod]=x);let V=REC.filter(x=>x.base==B).sort((a,b)=>b.ts.localeCompare(a.ts));
   if(FIL=='p')V=V.filter(r=>r.realizou&&r.positivou);if(FIL=='n')V=V.filter(r=>r.realizou&&!r.positivou);if(FIL=='x')V=V.filter(r=>!r.realizou);
   $('#lVis').innerHTML=V.length?V.slice(0,40).map(r=>{const c=cli[r.cod]||{};const t=r.realizou?(r.positivou?['🎯','p','positivou']:['🤝','n','sem venda']):['🚪','x',esc(r.motivo||'não atendido').toLowerCase()];
@@ -409,6 +423,32 @@ async function desenha(){document.body.classList.toggle('r2',B=='b2');document.t
  s.etas.forEach((e,k)=>{const x=ord[k];pinos.push({la:x.lat,lo:x.lng,n:x.nome,h:H(e.chega),tipo:'pdv',href:lin(x)})});
  if(P.end!=null)pinos.push({la:P.pts[P.end][0],lo:P.pts[P.end][1],n:'Chegada (casa)',tipo:'casa'});
  const feitasM=feitosAntes.map(x=>({la:x.lat,lo:x.lng,n:x.nome}));mapaRota('#mapaRota',pinos,feitasM);window.__redesenha=()=>mapaRota('#mapaRota',pinos,feitasM)}
+/* ---------- prestação de contas do dia (mesmo modelo do app) ---------- */
+const waHtml=t=>esc(t).replace(/\*([^*\n]+)\*/g,'<b>$1</b>').replace(/_([^_\n]+)_/g,'<i>$1</i>').replace(/(https?:\/\/[^\s<]+)/g,'<u>$1</u>').replace(/\n/g,'<br>');
+const hmT=t=>{const d=new Date(t);return `${pad(d.getHours())}:${pad(d.getMinutes())}`};
+function prestRota(lista,dt,kmDia){const W=Object.assign({rotulo:'Promotor',grupo:true,grupo_nome:'',grupo_link:'',rodape:''},C.whatsapp||{});const P=Object.assign({produtos:true,sequencia:true,obs:true,faltaram:true},(C.whatsapp||{}).prest||{});
+ const V=lista.map(p=>({p,r:ultimo(p.cod,dt.iso)}));const vis=V.filter(x=>x.r),rea=vis.filter(x=>x.r.realizou),pos=rea.filter(x=>x.r.positivou),na=vis.filter(x=>!x.r.realizou),falt=V.filter(x=>!x.r);
+ const mot={};na.forEach(x=>{const k=(x.r.motivo||'não atendido').toLowerCase();mot[k]=(mot[k]||0)+1});const prod={};pos.forEach(x=>(x.r.itens||[]).forEach(i=>prod[i]=(prod[i]||0)+1));
+ const misT=lista.reduce((n,p)=>n+p.missao.length,0),misOk=pos.reduce((n,x)=>n+(x.r.itens||[]).filter(i=>x.p.missao.includes(i)).length,0);const pc=(a,c)=>c?Math.round(a/c*100)+'%':'–';
+ const pn=promNome(B);const prom=pn&&!/^Promotor/.test(pn)?pn:ME.nome;
+ let t=`*📊 PRESTAÇÃO DE CONTAS · ${rotaNome(B)}*\n*${W.rotulo||'Promotor'}:* ${prom}\n*Data:* ${brl(dt.iso)} · Semana ${dt.sem}${lista[0]&&lista[0].setor?' · setor '+lista[0].setor:''}\n*Rota:* ${lista.length} PDVs · ${kmDia.toFixed(1).replace('.',',')} km\n\n`;
+ t+=`✅ *Visitados:* ${vis.length} de ${lista.length} (${pc(vis.length,lista.length)})\n🎯 *Positivados:* ${pos.length} (${pc(pos.length,rea.length)} dos atendidos)\n`;
+ if(rea.length-pos.length)t+=`🤝 *Atendidos sem venda:* ${rea.length-pos.length}\n`;
+ if(na.length)t+=`🚪 *Não atendidos:* ${na.length} (${Object.entries(mot).map(([k,v])=>k+(v>1?' ×'+v:'')).join(', ')})\n`;
+ if(falt.length)t+=`⏳ *Faltaram:* ${falt.length}${P.faltaram?': '+falt.map(x=>x.p.nome).join(', '):''}\n`;
+ if(misT)t+=`🏁 *Missão do dia:* ${misOk} de ${misT} SKUs da missão positivados\n`;
+ const pe=Object.entries(prod).sort((a,c)=>c[1]-a[1]);if(P.produtos&&pe.length)t+=`\n📦 *Produtos vendidos:*\n${pe.map(([k,v])=>`• ${k} — ${v} PDV${v>1?'s':''}`).join('\n')}\n`;
+ if(P.sequencia&&vis.length){t+=`\n🧭 *Sequência do dia:*\n`;vis.slice().sort((a,c)=>a.r.ts.localeCompare(c.r.ts)).forEach((x,k)=>{const r=x.r;t+=`${k+1}. ${hmT(r.ts)} ${x.p.nome} — ${r.realizou?(r.positivou?'✅ '+(r.itens||[]).join(', '):'🤝 sem venda'):'🚪 '+(r.motivo||'').toLowerCase()}${P.obs&&r.obs?' · _'+r.obs.replace(/[_*]/g,'')+'_':''}${r.tem_foto?' 📷':''}\n`})}
+ if(W.rodape&&W.rodape.trim())t+=`\n${W.rodape.trim()}`;
+ const ov=document.createElement('div');ov.className='pc-ov';ov.innerHTML=`<div class="pc-sh" role="dialog" aria-label="Prestação de contas"><div class="pc-hd"><div><b>📊 Prestação de contas</b><small>${esc(rotaNome(B))} · ${brl(dt.iso)} · ${vis.length} de ${lista.length} visitados</small></div><button class="pc-x" aria-label="Fechar">✕</button></div>
+ <div class="pc-chat"><div class="wa-msg"><div class="wa-txt2">${waHtml(t)}</div></div></div>${falt.length?`<div class="pc-av">⏳ Ainda faltam ${falt.length}. Dá para mandar agora e de novo no fim do dia.</div>`:''}
+ <div class="pc-bt">${W.grupo!==false?`<button class="bt wa" data-pc="grupo">👥 Enviar no grupo${W.grupo_nome?' · '+esc(W.grupo_nome):''}</button>`:''}<button class="bt" data-pc="contato">📇 Outro contato</button><button class="bt" data-pc="copiar">📋 Copiar</button></div></div>`;
+ document.body.appendChild(ov);requestAnimationFrame(()=>ov.classList.add('on'));const fecha=()=>{ov.classList.remove('on');setTimeout(()=>ov.remove(),250)};
+ ov.onclick=e=>{if(e.target==ov||e.target.closest('.pc-x'))fecha()};
+ ov.querySelectorAll('[data-pc]').forEach(x=>x.onclick=()=>{const k=x.dataset.pc;
+  if(k=='copiar'){(navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(()=>toast('Copiado ✓'),()=>toast('Não deu para copiar'));return}
+  if(k=='grupo'&&W.grupo_link){try{navigator.clipboard.writeText(t)}catch(e){}window.open(W.grupo_link,'_blank');toast('Mensagem copiada: no grupo, é só colar');return fecha()}
+  window.open('https://wa.me/?text='+encodeURIComponent(t),'_blank');if(k=='grupo')toast('Escolha o grupo '+(W.grupo_nome||'da equipe'));fecha()})}
 /* ---------- barra fixa: próxima parada ---------- */
 function proxBar(lista,dt){let el=$('#prox');if(!el){el=document.createElement('div');el.id='prox';el.className='prox';document.body.appendChild(el)}
  const b=B=='b1'?1:2;
