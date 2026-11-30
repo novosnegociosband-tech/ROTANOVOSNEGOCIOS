@@ -386,6 +386,9 @@ details summary{cursor:pointer;font-weight:600}
 .gen-f .gi{font-size:24px;flex:none}.gen-f b{display:block;font-size:14.5px}.gen-f small{display:block;font-size:12px;color:var(--ink-3);font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .gen-f>span:nth-of-type(2){min-width:0;flex:1}.gen-f em{font-style:normal;font-weight:800;font-size:12.5px;color:var(--wine);flex:none}
 .gen-f.ok{border-style:solid;border-color:var(--bon);background:color-mix(in srgb,var(--bon) 8%,var(--bg))}.gen-f.ok em{color:var(--bon);font-size:18px}
+.gen-drop.drag{outline:2.5px dashed var(--wine);outline-offset:-6px;background:color-mix(in srgb,var(--wine) 5%,var(--card))}
+.gen-f.drag{border-color:var(--wine);border-style:solid;background:color-mix(in srgb,var(--wine) 8%,var(--bg));transform:scale(1.01)}
+.panel.drag{outline:2.5px dashed var(--wine);outline-offset:-6px}
 .gen-rs{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .gen-r{background:var(--card);border-radius:18px;padding:14px;border-top:4px solid #c8101e}.gen-r.b2{border-top-color:#1f6feb}
 .gen-rh{display:flex;align-items:baseline;gap:8px;margin-bottom:8px}.gen-rh b{font-family:var(--display);font-weight:800;font-size:20px}.gen-rh span{font-size:12.5px;color:var(--ink-3);font-weight:700}
@@ -488,8 +491,12 @@ function ordem(pts){const n=pts.length;if(n<3)return pts.map((_,i)=>i);const M=p
 function gera(vendas,cad,opt){opt=opt||{};const C=Object.assign({},CFG_PADRAO,opt.cfg||{});const prog=opt.progresso||(()=>{});const avisos=[];
  /* ---- 1. vendas ---- */
  prog('Lendo as vendas…');
+ const ehV=a=>!!cabecalho(a,['Cod. Cliente','Faturamento','Produto']),ehC=a=>!!cabecalho(a,['Cod. Cliente','Latitude','Longitude']);
+ if(!ehV(vendas)&&ehV(cad)&&ehC(vendas)){const t=vendas;vendas=cad;cad=t;avisos.push('Os arquivos estavam trocados (vendas no lugar do cadastro). Eu destroquei sozinho.')}
+ if(ehV(vendas)&&ehV(cad)&&!ehC(cad))throw new Error('Você colocou a planilha de VENDAS nos dois quadros. No quadro 2 vai o CADASTRO de clientes (a "Base de Clientes", que tem Latitude e Longitude).');
+ if(ehC(vendas)&&ehC(cad)&&!ehV(vendas))throw new Error('Você colocou o CADASTRO nos dois quadros. No quadro 1 vai a planilha de VENDAS (a "CONSULTA VOLUME", que tem Produto e Faturamento).');
  const hV=cabecalho(vendas,['Cod. Cliente','Faturamento','Produto','Grupo Espécie']);
- if(!hV)throw new Error('Na planilha de VENDAS não achei as colunas Cod. Cliente, Grupo Espécie, Produto e Faturamento.');
+ if(!hV)throw new Error('O arquivo do quadro 1 não é a planilha de VENDAS: não achei as colunas Cod. Cliente, Grupo Espécie, Produto e Faturamento. Use a CONSULTA VOLUME do sistema.');
  const iDt=['data emissao gerencial','data emissao','data'].map(k=>hV.m[k]).find(x=>x!=null);if(iDt==null)throw new Error('Na planilha de VENDAS não achei a coluna de data (Data Emissão Gerencial).');
  const iC=hV.m['cod. cliente'],iG=hV.m['grupo especie'],iP=hV.m['produto'],iF=hV.m['faturamento'];
  const V=[];let dMin=Infinity,dMax=-Infinity;
@@ -502,7 +509,7 @@ function gera(vendas,cad,opt){opt=opt||{};const C=Object.assign({},CFG_PADRAO,op
  /* ---- 2. cadastro ---- */
  prog('Lendo o cadastro de clientes…');
  const hC=cabecalho(cad,['Cod. Cliente','Segmento','Latitude','Longitude']);
- if(!hC)throw new Error('Na planilha de CADASTRO não achei as colunas Cod. Cliente, Segmento, Latitude e Longitude.');
+ if(!hC)throw new Error('O arquivo do quadro 2 não é o CADASTRO de clientes: não achei as colunas Cod. Cliente, Segmento, Latitude e Longitude. Use a Base de Clientes do sistema.');
  const col=n=>hC.m[nrm(n)];const g=(row,n)=>{const i=col(n);return i==null?null:row[i]};
  const A=[],seen=new Set();let semSeg=0;
  for(let r=hC.linha+1;r<cad.length;r++){const row=cad[r];if(!row)continue;const c=codN(g(row,'Cod. Cliente'));if(!c||c=='NaN'||seen.has(c))continue;seen.add(c);
@@ -1112,12 +1119,12 @@ const mb=f=>f?(f.size/1048576).toFixed(1).replace('.',',')+' MB':'';
 function rowsAoa(rows){const nomeB=b=>BASES[b].nome;return [HEAD_MODELO].concat(rows.slice().sort((a,b)=>a.base.localeCompare(b.base)||a.semana-b.semana||['Seg','Ter','Qua','Qui','Sex'].indexOf(a.dia)-['Seg','Ter','Qua','Qui','Sex'].indexOf(b.dia)||a.ordem-b.ordem)
  .map(r=>[nomeB(r.base),r.cod,r.semana,r.dia,r.ordem,r.nome,r.razao_social,r.cpf_cnpj,r.segmento,r.canal,r.subcanal,r.cidade,r.bairro,r.endereco,r.cep,r.lat,r.lng,r.acao,r.potencial,r.venda_atual,r.padrao,r.missao,r.ultima_compra,r.dia_visita,r.rota,r.setor,r.gc,r.nome_gc,r.consultor,r.tel_consultor,r.supervisor,r.tel_supervisor,r.tel_cliente,r.forma_pagamento]))}
 function vGerador(){const R=GER.res;
- let h=`<div class="panel"><div class="tl" style="font-family:var(--fh);font-weight:700;text-transform:uppercase;color:var(--mu)">⚡ Gerar as rotas automaticamente</div>
+ let h=`<div class="panel gen-drop" id="gDrop"><div class="tl" style="font-family:var(--fh);font-weight:700;text-transform:uppercase;color:var(--mu)">⚡ Gerar as rotas automaticamente</div>
  <div class="mu" style="font-size:13px;margin:6px 0 12px">Suba as <b>duas planilhas do sistema</b>, do jeito que saem. O app escolhe os 200 PDVs de cada rota, monta os 10 dias (20 por dia, 1 setor por dia, no dia do vendedor), a ordem e a missão de cada cliente. <a href="#gestao" data-regras style="color:var(--wine);font-weight:700">Ver as regras ›</a></div>
- <div class="gen-fs"><label class="gen-f${GER.vend?' ok':''}"><input type="file" id="gVend" accept=".xlsx,.xlsm,.xls" hidden><span class="gi">📈</span><span><b>1 · Vendas</b><small>${GER.vend?esc(GER.vend.name)+' · '+mb(GER.vend):'CONSULTA VOLUME (.xlsx)'}</small></span><em>${GER.vend?'✓':'Escolher'}</em></label>
- <label class="gen-f${GER.cad?' ok':''}"><input type="file" id="gCad" accept=".xlsx,.xlsm,.xls" hidden><span class="gi">🗂️</span><span><b>2 · Cadastro de clientes</b><small>${GER.cad?esc(GER.cad.name)+' · '+mb(GER.cad):'Base de Clientes (.xlsx)'}</small></span><em>${GER.cad?'✓':'Escolher'}</em></label></div>
+ <div class="gen-fs"><label class="gen-f${GER.vend?' ok':''}"><input type="file" id="gVend" accept=".xlsx,.xlsm,.xls" hidden><span class="gi">📈</span><span><b>1 · Vendas</b><small>${GER.vend?esc(GER.vend.name)+' · '+mb(GER.vend):'CONSULTA VOLUME (.xlsx) · arraste aqui ou toque'}</small></span><em>${GER.vend?'✓':'Escolher'}</em></label>
+ <label class="gen-f${GER.cad?' ok':''}"><input type="file" id="gCad" accept=".xlsx,.xlsm,.xls" hidden><span class="gi">🗂️</span><span><b>2 · Cadastro de clientes</b><small>${GER.cad?esc(GER.cad.name)+' · '+mb(GER.cad):'Base de Clientes (.xlsx) · arraste aqui ou toque'}</small></span><em>${GER.cad?'✓':'Escolher'}</em></label></div><div class="mu" style="font-size:12px;margin-top:6px">💡 Pode arrastar os dois arquivos juntos para este quadro: o app descobre qual é qual.</div>
  <button class="btn red full" id="gGerar" style="margin-top:12px" ${!(GER.vend&&GER.cad)||GER.busy?'disabled':''}>${GER.busy?'⏳ Gerando…':`⚡ Gerar ${esc(BASES.b1.nome)} e ${esc(BASES.b2.nome)}`}</button>
- <div class="mu" id="gMsg" style="font-size:13px;font-weight:600;margin-top:8px;min-height:18px${/^Erro|^Não/.test(GER.msg)?';color:var(--bad)':''}">${esc(GER.msg)}</div>`;
+ <div class="mu" id="gMsg" style="font-size:13px;font-weight:600;margin-top:8px;min-height:18px${/^Erro|^Não|já está/.test(GER.msg)?';color:var(--bad)':/^Esse arquivo é/.test(GER.msg)?';color:var(--pag)':''}">${esc(GER.msg)}</div>`;
  if(R){const r=R.resumo;const bx=(b,x)=>`<div class="gen-r ${b}"><div class="gen-rh"><b>${esc(BASES[b].nome)}</b><span>${BASES[b].foco}</span></div>
   <div class="gen-k"><div><b>${x.pdvs}</b><small>PDVs</small></div><div><b>${x.dias}</b><small>dias</small></div><div><b>R$ ${x.pot.toLocaleString('pt-BR')}</b><small>potencial/mês</small></div><div><b>${x.km}</b><small>km em 10 dias</small></div></div>
   <div class="gen-a"><span class="a-r">🔁 ${x.reativar} Reativar</span><span class="a-a">📈 ${x.ampliar} Ampliar</span><span class="a-p">✨ ${x.positivar} Positivar</span></div>
@@ -1127,8 +1134,26 @@ function vGerador(){const R=GER.res;
   <div class="gen-rs">${bx('b1',r.b1)}${bx('b2',r.b2)}</div>${R.avisos.length?`<div class="gen-av">${R.avisos.map(a=>'⚠️ '+esc(a)).join('<br>')}</div>`:''}
   <div class="maps"><button class="btn sm" id="gBaixar">⬇ Baixar a base gerada (Excel)</button></div><div class="mu" style="font-size:12.5px;margin-top:6px">Confira e grave logo abaixo em <b>Prévia</b>. A base antiga fica guardada em Versões, dá para voltar.</div></div>`}
  return h+'</div>'}
+function tipoArq(f){const n=nrm(f.name);if(/consulta|volume|venda|fatur/.test(n))return 'vend';if(/cliente|cadastro|base de/.test(n))return 'cad';return null}
+function soltar(zona,fn){if(!zona)return;let n=0;
+ zona.addEventListener('dragenter',e=>{e.preventDefault();n++;zona.classList.add('drag')});
+ zona.addEventListener('dragover',e=>{e.preventDefault();e.dataTransfer.dropEffect='copy'});
+ zona.addEventListener('dragleave',()=>{if(--n<=0){n=0;zona.classList.remove('drag')}});
+ zona.addEventListener('drop',e=>{e.preventDefault();e.stopPropagation();n=0;zona.classList.remove('drag');const fs=[...(e.dataTransfer.files||[])].filter(f=>/\.(xlsx|xlsm|xls|csv)$/i.test(f.name));if(!fs.length)return toast('Solte um arquivo Excel (.xlsx)');fn(fs)})}
+const mesmoArq=(a,b)=>a&&b&&a.name==b.name&&a.size==b.size&&a.lastModified==b.lastModified;
+const NOMEQ={vend:'1 · Vendas',cad:'2 · Cadastro'},NOMEP={vend:'de VENDAS (CONSULTA VOLUME)',cad:'o CADASTRO de clientes (Base de Clientes)'};
+function poeArq(k,f){const o=k=='vend'?'cad':'vend';const t=tipoArq(f);
+ if(t&&t!=k){if(mesmoArq(GER[o],f)){GER.msg=`Esse arquivo já está no quadro ${NOMEQ[o]}. Aqui vai ${NOMEP[k]}.`;return}GER[t]=f;if(mesmoArq(GER[k],f))GER[k]=null;GER.msg=`Esse arquivo é ${NOMEP[t]}: coloquei no quadro ${NOMEQ[t]}.${GER[k]?'':' Falta '+NOMEP[k]+'.'}`;return}
+ if(mesmoArq(GER[o],f)){GER.msg=`Erro: esse mesmo arquivo já está no quadro ${NOMEQ[o]}. Aqui vai ${NOMEP[k]}.`;return}
+ GER[k]=f;GER.msg=GER.vend&&GER.cad?'Arquivos prontos. Toque em Gerar.':''}
 function bindGerador(){
- const pick=(id,k)=>{const i=$(id);if(i)i.onchange=e=>{const f=e.target.files[0];if(!f)return;GER[k]=f;GER.msg='';render(true)}};pick('gVend','vend');pick('gCad','cad');
+ const pick=(id,k)=>{const i=$(id);if(i)i.onchange=e=>{const f=e.target.files[0];if(!f)return;poeArq(k,f);render(true)}};pick('gVend','vend');pick('gCad','cad');
+ document.querySelectorAll('.gen-f').forEach(z=>{const k=z.querySelector('#gVend')?'vend':'cad';soltar(z,fs=>{if(fs.length==1)poeArq(k,fs[0]);else{fs.forEach(f=>{const t=tipoArq(f);if(t)GER[t]=f});GER.msg=GER.vend&&GER.cad?'Arquivos prontos. Toque em Gerar.':''}render(true)})});
+ soltar($('gDrop'),fs=>{const sem=[];fs.forEach(f=>{const t=tipoArq(f);if(t)GER[t]=f;else sem.push(f)});
+  if(sem.length){if(fs.length==2&&sem.length<=2){const[a,b]=fs.slice().sort((x,y)=>y.size-x.size);if(!GER.vend||sem.includes(a))GER.vend=a;if(!GER.cad||sem.includes(b))GER.cad=b}
+   else if(sem.length==1){sem[0]&&(!GER.vend?GER.vend=sem[0]:GER.cad=sem[0])}}
+  GER.msg=GER.vend&&GER.cad?'Arquivos prontos. Toque em Gerar.':'';render(true)});
+ const pz=$('adFile');if(pz){const zona=pz.closest('.panel');soltar(zona,fs=>{const dt=new DataTransfer();dt.items.add(fs[0]);pz.files=dt.files;pz.dispatchEvent(new Event('change'))})}
  document.querySelectorAll('[data-regras]').forEach(a=>a.onclick=e=>{e.preventDefault();ATAB='regras';if(route()=='gestao')render();else location.hash='gestao'});
  const g=$('gGerar');if(g)g.onclick=async()=>{GER.busy=true;GER.res=null;GER.msg='Preparando…';UP=null;render(true);const t0=Date.now();
   try{const r=await gerarBase(GER.vend,GER.cad,m=>{GER.msg=m;const e=$('gMsg');if(e)e.textContent=m});
@@ -1223,6 +1248,7 @@ function vAdmin(){
  if(ATAB=='regras')h+=vRegras(c);
  if(ATAB=='visitas'){h+=`<div class="panel"><div class="mu" style="margin-bottom:10px">${ADMP.visitas} visitas registradas no banco.</div><button class="btn red" id="adVis">⬇ Baixar visitas em Excel</button></div>`}
  return h}
+if(!window.__semAbrirArq){window.__semAbrirArq=1;['dragover','drop'].forEach(ev=>window.addEventListener(ev,e=>{if(e.dataTransfer&&[...e.dataTransfer.types].includes('Files'))e.preventDefault()}))}
 function bindAdmin(){const A=$('app');bindGerador();const rt=$('adRetry');if(rt)rt.onclick=()=>{ADMP=null;render()};
  A.querySelectorAll('[data-atab]').forEach(b=>b.onclick=()=>{ATAB=b.dataset.atab;RESTO=null;render()});
  const mo=$('adModelo');if(mo)mo.onclick=async()=>{try{const X=await loadXLSX();
