@@ -435,8 +435,11 @@ async function mapaRota(alvo,paradas,feitas){
  const escuro=document.documentElement.dataset.theme=='dark';const cor=getComputedStyle(document.body).getPropertyValue('--acc').trim()||'#c8101e';
  const toque=matchMedia('(pointer:coarse)').matches;
  const map=MAPA=L.map(box,{zoomControl:false,attributionControl:true,scrollWheelZoom:false,dragging:!toque,touchZoom:!toque,doubleClickZoom:!toque,tap:false});L.control.zoom({position:'bottomleft'}).addTo(map);
- const tl=L.tileLayer(`https://{s}.basemaps.cartocdn.com/${escuro?'dark_all':'light_all'}/{z}/{x}/{y}{r}.png`,{subdomains:'abcd',maxZoom:19,attribution:'© OpenStreetMap · © CARTO'}).addTo(map);
- let falhas=0;tl.on('tileerror',()=>{if(++falhas==4){map.removeLayer(tl);L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}',{maxZoom:19,attribution:'© Esri'}).addTo(map)}});
+ // fundo do mapa: Esri (cinza claro/escuro, sem chave) + nomes das ruas; se falhar, OpenStreetMap
+ const ESRI='https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/';
+ const tl=L.tileLayer(ESRI+(escuro?'World_Dark_Gray_Base':'World_Light_Gray_Base')+'/MapServer/tile/{z}/{y}/{x}',{maxZoom:16,maxNativeZoom:16,attribution:'© Esri, HERE, OpenStreetMap'}).addTo(map);
+ const rot=L.tileLayer(ESRI+(escuro?'World_Dark_Gray_Reference':'World_Light_Gray_Reference')+'/MapServer/tile/{z}/{y}/{x}',{maxZoom:16,maxNativeZoom:16,pane:'overlayPane',opacity:.9}).addTo(map);
+ let falhas=0;tl.on('tileerror',()=>{if(++falhas==4){map.removeLayer(tl);map.removeLayer(rot);L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'© OpenStreetMap'}).addTo(map)}});
  const todos=paradas.concat(feitas);const limites=L.latLngBounds(todos.map(p=>[p.la,p.lo]));const enquadra=()=>{map.invalidateSize();map.fitBounds(limites.pad(.12),{maxZoom:16,animate:false})};
  map.setView(limites.getCenter(),13);requestAnimationFrame(enquadra);setTimeout(enquadra,120);
  const W=$('#mapaW'),bf=$('#mpFull'),dica=$('#mpDica');
