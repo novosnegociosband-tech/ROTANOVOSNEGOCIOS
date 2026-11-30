@@ -440,6 +440,73 @@ details summary{cursor:pointer;font-weight:600}
 @keyframes govDot{50%{box-shadow:0 0 0 6px rgba(224,30,44,.25)}}
 .gov-t{margin-top:16px;font-size:12px;font-weight:700;letter-spacing:.06em;color:rgba(255,255,255,.45);font-variant-numeric:tabular-nums}
 @media (prefers-reduced-motion:reduce){.gov-glow,.gov-bar i::after,.gov-st li.on i{animation:none}.gov-box,.gov{transition:none}}
+/* ---------- início: central ao vivo ---------- */
+.cv{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.9fr);gap:14px;padding-block:18px 4px}
+.cv-main{position:relative;overflow:hidden;border-radius:32px;isolation:isolate;border:1px solid rgba(160,20,30,.10);background:radial-gradient(90% 70% at 0% 0%,rgba(224,30,44,.10),transparent 60%),linear-gradient(170deg,rgba(255,255,255,.92),rgba(250,244,242,.86));backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);box-shadow:0 24px 50px -30px rgba(80,10,20,.35)}
+[data-theme="dark"] .cv-main{border-color:rgba(255,255,255,.07);background:radial-gradient(90% 70% at 0% 0%,rgba(224,30,44,.22),transparent 60%),linear-gradient(170deg,rgba(26,18,20,.92),rgba(14,12,14,.9))}
+.cv-in{height:100%;display:flex;flex-direction:column;gap:10px;padding:26px 26px 22px}
+.cv-ey{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.cv-word{font-family:var(--display);font-weight:800;font-size:40px;letter-spacing:-.06em;line-height:.8;color:#d01826}.cv-word span{color:var(--ink)}
+.cv-ola{margin:18px 0 0;font-weight:700;color:var(--ink-2);font-size:15px}
+.cv-h{margin:0;font-family:var(--display);font-weight:800;font-size:clamp(28px,2.6vw,36px);line-height:1;letter-spacing:-.04em}
+.cv-cd{display:flex;align-items:baseline;gap:4px;margin:6px 0 2px;font-family:var(--display);font-variant-numeric:tabular-nums;min-height:70px}
+.cv-cd b{font-weight:800;font-size:clamp(46px,4.6vw,64px);letter-spacing:-.05em;line-height:1;background:linear-gradient(180deg,#e01e2c,#8a0c16);-webkit-background-clip:text;background-clip:text;color:transparent}
+[data-theme="dark"] .cv-cd b{background:linear-gradient(180deg,#ff6b6b,#e01e2c);-webkit-background-clip:text;background-clip:text}
+.cv-cd small{font-weight:700;font-size:14px;color:var(--ink-3);margin-right:8px}
+.cv-sub{margin:0;color:var(--ink-2);font-size:14.5px}
+.cv-big{display:flex;align-items:baseline;gap:10px;margin-top:6px}.cv-big b{font-family:var(--display);font-weight:800;font-size:64px;letter-spacing:-.05em;line-height:1;color:#d01826}.cv-big span{font-weight:600;color:var(--ink-2)}
+.cv-bar,.kq-bar{height:8px;border-radius:9px;background:color-mix(in srgb,var(--ink) 8%,transparent);overflow:hidden}.cv-bar i,.kq-bar i{display:block;height:100%;border-radius:9px;background:linear-gradient(90deg,#8a0c16,#e01e2c,#ff8a3c)}
+.cv-pe{margin-top:auto;padding-top:14px}
+.cv-rotas{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:14px}
+.hv{--g1:#c8101e;--g2:#3a0307;--glow:rgba(255,80,80,.45);position:relative;overflow:hidden;isolation:isolate;border-radius:28px;padding:16px 16px 14px;color:#fff;display:flex;flex-direction:column;gap:10px;min-height:400px;
+ background:radial-gradient(70% 55% at 75% 30%,var(--glow),transparent 70%),linear-gradient(160deg,var(--g1),var(--g2));box-shadow:0 26px 44px -26px rgba(0,0,0,.6),inset 0 1px 0 rgba(255,255,255,.18)}
+.hv::before{content:"";position:absolute;inset:0;background:radial-gradient(60% 40% at 15% 0%,rgba(255,255,255,.22),transparent 70%);pointer-events:none;z-index:-1}
+.hv.b2{--g1:#1f6feb;--g2:#061a3a;--glow:rgba(110,170,255,.45)}
+.hv-n{position:absolute;right:10px;bottom:-26px;font-family:var(--display);font-weight:800;font-size:190px;line-height:1;letter-spacing:-.08em;color:rgba(255,255,255,.07);z-index:-1;pointer-events:none}
+.hv-top{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.hv-tag{font-family:var(--display);font-weight:800;font-size:22px;letter-spacing:-.02em}
+.hv-dia{margin-left:auto;display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:700;background:rgba(0,0,0,.22);border:1px solid rgba(255,255,255,.16);padding:5px 10px;border-radius:999px}
+.ao-vivo{display:inline-block;width:8px;height:8px;border-radius:50%;background:#35e08f;box-shadow:0 0 0 0 rgba(53,224,143,.6);animation:aoVivo 1.6s infinite}
+@keyframes aoVivo{70%{box-shadow:0 0 0 8px rgba(53,224,143,0)}100%{box-shadow:0 0 0 0 rgba(53,224,143,0)}}
+.hv-map{position:relative;flex:1;min-height:170px;border-radius:20px;background:rgba(0,0,0,.16);border:1px solid rgba(255,255,255,.1);display:grid;place-items:center;overflow:hidden;
+ background-image:linear-gradient(rgba(255,255,255,.05) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.05) 1px,transparent 1px);background-size:22px 22px}
+.hv-svg{width:100%;height:100%;max-height:230px}
+.hv-sh{fill:none;stroke:rgba(255,255,255,.12);stroke-width:7;stroke-linecap:round;stroke-linejoin:round}
+.hv-ln{fill:none;stroke:#fff;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:1;stroke-dashoffset:1;animation:hvDraw 2.6s cubic-bezier(.6,.05,.3,1) .25s forwards;filter:drop-shadow(0 0 4px rgba(255,255,255,.7))}
+@keyframes hvDraw{to{stroke-dashoffset:0}}
+.hv-pt{fill:var(--g2);stroke:#fff;stroke-width:1.8;opacity:0;animation:hvPt .4s ease-out forwards;animation-delay:calc(.3s + var(--i)*.11s)}
+.hv-pt.ok{fill:#35e08f;stroke:#eafff4}.hv-pt.nx{fill:#fff}
+@keyframes hvPt{from{opacity:0;transform:scale(0);transform-box:fill-box;transform-origin:center}to{opacity:1;transform:scale(1);transform-box:fill-box;transform-origin:center}}
+.hv-pulse{fill:none;stroke:#fff;stroke-width:2;transform-box:fill-box;transform-origin:center;animation:hvPulse 1.8s ease-out 2.8s infinite;opacity:0}
+@keyframes hvPulse{0%{opacity:.9;transform:scale(1)}100%{opacity:0;transform:scale(3.2)}}
+.hv-vazio{font-size:13px;font-weight:600;opacity:.7}
+.hv-pe{display:flex;align-items:center;gap:10px}
+.hv-who{display:flex;align-items:center;gap:10px;min-width:0;flex:1}
+.hv-av{flex:none;width:40px;height:40px;border-radius:14px;display:grid;place-items:center;font-family:var(--display);font-weight:800;font-size:18px;background:rgba(255,255,255,.18);border:1px solid rgba(255,255,255,.28)}
+.hv-who b{display:block;font-size:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.hv-who small{display:block;font-size:12px;opacity:.8;font-weight:600}
+.hv-ring{position:relative;flex:none;width:62px;height:62px}.hv-ring svg{width:100%;height:100%;transform:rotate(-90deg)}
+.rg-bg{fill:none;stroke:rgba(255,255,255,.16);stroke-width:6}.rg-fg{fill:none;stroke:#fff;stroke-width:6;stroke-linecap:round;transition:stroke-dasharray .8s}
+.hv-ring b{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;font-family:var(--display);font-weight:800;font-size:19px;line-height:1}.hv-ring b small{font-family:var(--body);font-size:9.5px;font-weight:700;opacity:.75;margin-top:2px}
+.hv-info{display:flex;flex-wrap:wrap;gap:6px}.hv-info span{font-size:12px;font-weight:700;background:rgba(0,0,0,.24);padding:5px 9px;border-radius:999px;max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hv-acts{display:flex;gap:8px}.hv-b{flex:1;height:42px;border-radius:14px;display:grid;place-items:center;text-decoration:none;font-weight:800;font-size:13.5px;color:#fff;background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.22)}
+.hv-b.pri{background:#fff;color:var(--g2);border-color:#fff}.hv-b:hover{filter:brightness(1.08)}
+.cv-baixo{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:14px;margin-top:14px}
+.fv{background:var(--card);border:1px solid var(--line);border-radius:26px;padding:16px 18px;box-shadow:var(--shadow)}
+.fv-h{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;margin-bottom:6px}.fv-h b{display:inline-flex;align-items:center;gap:8px;font-family:var(--display);font-weight:800;font-size:19px}.fv-h span{font-size:12.5px;color:var(--ink-3);font-weight:600}
+.fv ul{list-style:none;margin:0;padding:0}.fv li{display:grid;grid-template-columns:12px 1fr auto;gap:10px;align-items:center;padding:10px 0;border-top:1px solid var(--line);animation:fvIn .5s both}
+.fv li:first-child{border-top:0}.fv li b{display:block;font-size:14px}.fv li em{font-style:normal;font-size:12.5px;font-weight:600}
+.fv li em.fp{color:var(--bon)}.fv li em.fn{color:var(--pag)}.fv li em.fx{color:var(--bad)}
+.fv li>span{text-align:right;font-size:12px;font-weight:700;color:var(--ink-3)}.fv li>span small{display:block;font-size:11px;font-weight:600}
+.fd{width:10px;height:10px;border-radius:50%;background:#e01e2c}.fd.b2{background:#2f7bff}
+@keyframes fvIn{from{opacity:0;transform:translateY(6px)}}
+.fv-0{display:grid;justify-items:center;text-align:center;gap:4px;padding:22px 10px}.fv-0 span{font-size:30px}.fv-0 b{font-size:15px}.fv-0 small{color:var(--ink-3);font-weight:600;max-width:36ch}
+.cv-kp{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.kq{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:14px 16px;box-shadow:var(--shadow);display:flex;flex-direction:column;gap:6px}
+.kq small{font-size:12.5px;font-weight:700;color:var(--ink-3)}.kq b{font-family:var(--display);font-weight:800;font-size:32px;letter-spacing:-.03em;line-height:1}.kq b em{font-style:normal;font-size:15px;color:var(--ink-3)}
+.kq span{font-size:12.5px;color:var(--ink-3);font-weight:600}.kq.g b{color:var(--bon)}.kq.o b{color:var(--pag)}
+@media (max-width:1000px){.cv,.cv-baixo{grid-template-columns:minmax(0,1fr)}.hv{min-height:360px}}
+@media (max-width:600px){.cv-in{padding:20px 18px 18px}.hv{border-radius:24px;min-height:340px}.hv-n{font-size:150px}.cv-cd small{margin-right:4px}.cv-kp{grid-template-columns:1fr 1fr}}
+@media (prefers-reduced-motion:reduce){.hv-ln{animation:none;stroke-dashoffset:0}.hv-pt{animation:none;opacity:1}.hv-pulse,.ao-vivo,.fv li{animation:none}}
 /* ---------- aviso rápido ---------- */
 .toast{position:fixed;left:50%;bottom:calc(92px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);z-index:300;background:var(--ink);color:var(--bg);padding:11px 18px;border-radius:999px;font-size:13.5px;font-weight:700;box-shadow:0 12px 30px -12px rgba(0,0,0,.6);max-width:calc(100% - 32px);text-align:center;display:none}
 
@@ -684,7 +751,7 @@ const unsent=b=>recs().filter(r=>(!b||r.base==b)&&!r.waAt).sort((a,c)=>c.ts.loca
 /* ---------- Supabase: login, sessão e sincronização ---------- */
 const LS_TOK='nnfield-token',LS_ME='nnfield-me',LS_BASE='nnfield-base-v1';
 let TOKEN='',ME=null;try{TOKEN=localStorage.getItem(LS_TOK)||'';ME=JSON.parse(localStorage.getItem(LS_ME)||'null')}catch(e){}
-const PAPEL={adm:'Administrador',promotor:'Promotor',consulta:'Consulta'};
+const PAPEL={adm:'Administrador',promotor:'Promotor',consulta:'Usuário (só visualiza)'};const PAPEL_DESC={adm:'faz tudo: base, usuários e configuração',promotor:'vê e registra visitas só da rota dele',consulta:'vê rotas, resumos e visitas; não altera nada'};
 const isAdm=()=>ME&&ME.papel=='adm',canReg=()=>ME&&ME.papel!='consulta';
 const myBases=()=>ME&&ME.papel=='promotor'&&ME.base?[ME.base]:['b1','b2'];
 async function rpc(fn,args){const res=await fetch(`${CFG.SUPABASE_URL}/rest/v1/rpc/${fn}`,{method:'POST',headers:Object.assign({'apikey':CFG.SUPABASE_ANON_KEY,'Content-Type':'application/json'},/^eyJ/.test(CFG.SUPABASE_ANON_KEY)?{'Authorization':'Bearer '+CFG.SUPABASE_ANON_KEY}:{}),body:JSON.stringify(args)});
@@ -967,19 +1034,62 @@ function render(keep){const h=route(),app=$('app');const y=window.scrollY;
 function baseCard(b){const B=BASES[b];const n=new Set(DADOS.filter(p=>p.b==b).map(p=>p.c)).size;const s=statsBase(b);
  return `<a class="bt ${b}" href="#${B.slug}"><span class="bt-tag">${B.nome}</span><span class="bt-n">${b=='b1'?'1':'2'}</span><div class="bt-t"><b>${esc(C.PROMOTORES[b]||B.nome)}</b><span>${B.foco} · ${n} clientes</span>
  <div class="bt-st"><em>${s.visitados} visitado${s.visitados==1?'':'s'}</em><em>${pct(s.positivados,s.realizados)} positivação</em></div></div></a>`}
+/* ---------- INÍCIO: central ao vivo ---------- */
+function forma(L,done,w,h){// desenho do trajeto do dia, encaixado no cartão
+ if(L.length<2)return'';const lat0=L.reduce((a,p)=>a+p.la,0)/L.length,k=Math.cos(lat0*Math.PI/180);
+ const X=L.map(p=>p.lo*k),Y=L.map(p=>-p.la);const x0=Math.min(...X),x1=Math.max(...X),y0=Math.min(...Y),y1=Math.max(...Y);
+ const pad=14,sc=Math.min((w-2*pad)/((x1-x0)||1e-6),(h-2*pad)/((y1-y0)||1e-6));const ox=(w-(x1-x0)*sc)/2,oy=(h-(y1-y0)*sc)/2;
+ const P=L.map((p,i)=>[ox+(X[i]-x0)*sc,oy+(Y[i]-y0)*sc]);const d='M'+P.map(q=>q[0].toFixed(1)+' '+q[1].toFixed(1)).join(' L');
+ const nx=L.findIndex(p=>!done.has(p.c));
+ return `<svg class="hv-svg" viewBox="0 0 ${w} ${h}" preserveAspectRatio="xMidYMid meet" aria-hidden="true"><path class="hv-sh" d="${d}"/><path class="hv-ln" pathLength="1" d="${d}"/>
+ ${P.map((q,i)=>`<circle class="hv-pt${done.has(L[i].c)?' ok':''}${i==nx?' nx':''}" style="--i:${i}" cx="${q[0].toFixed(1)}" cy="${q[1].toFixed(1)}" r="${i==0?5.5:4}"/>`).join('')}
+ ${nx>=0?`<circle class="hv-pulse" cx="${P[nx][0].toFixed(1)}" cy="${P[nx][1].toFixed(1)}" r="5"/>`:''}</svg>`}
+function diaDe(b){const t=DATES.find(x=>x.iso==TODAY&&stopsOf(b,x).length);return t?{d:t,hoje:true}:(()=>{const p=DATES.find(x=>x.iso>TODAY&&stopsOf(b,x).length);return p?{d:p,hoje:false}:null})()}
+function rotaViva(b){const B=BASES[b];const s=statsBase(b);const n=new Set(DADOS.filter(p=>p.b==b).map(p=>p.c)).size;const dd=diaDe(b);
+ const prom=C.PROMOTORES[b]&&!/^Promotor Base/.test(C.PROMOTORES[b])?C.PROMOTORES[b]:'Promotor '+B.nome;
+ let corpo='',feitos=0,tot=0,km=0,prox=null,setor='';
+ if(dd){const L=stopsDay(b,dd.d);tot=L.length;const done=new Set(L.filter(p=>visitRec(b,p.c,dd.d.iso)).map(p=>p.c));feitos=done.size;prox=L.find(p=>!done.has(p.c));setor=L[0]&&L[0].st||'';
+  for(let i=1;i<L.length;i++)km+=hv([L[i-1].la,L[i-1].lo],[L[i].la,L[i].lo])*C.KM_FATOR;corpo=forma(L,done,320,170)}
+ const pc=tot?feitos/tot:0,R=26,CC=2*Math.PI*R;
+ return `<article class="hv ${b}"><span class="hv-n">${b=='b1'?'A':'B'}</span>
+ <div class="hv-top"><span class="hv-tag">${esc(B.nome)}</span><span class="hv-dia">${dd?(dd.hoje?'<i class="ao-vivo"></i>Hoje':'Próxima · '+brl(dd.d.iso)):'Sem rota'}${setor?' · setor '+esc(setor):''}</span></div>
+ <a class="hv-map" href="#${B.slug}" aria-label="Abrir a rota ${esc(B.nome)}">${corpo||'<span class="hv-vazio">Sem paradas no período</span>'}</a>
+ <div class="hv-pe"><div class="hv-who"><span class="hv-av">${esc(prom.trim()[0]||'P')}</span><span><b>${esc(prom)}</b><small>${B.foco} · ${n} clientes</small></span></div>
+  <div class="hv-ring" title="${feitos} de ${tot} visitados"><svg viewBox="0 0 64 64"><circle cx="32" cy="32" r="${R}" class="rg-bg"/><circle cx="32" cy="32" r="${R}" class="rg-fg" style="stroke-dasharray:${(CC*pc).toFixed(1)} ${CC.toFixed(1)}"/></svg><b>${feitos}<small>de ${tot}</small></b></div></div>
+ <div class="hv-info">${prox?`<span>➜ <b>${esc(prox.n)}</b></span>`:tot?'<span>✅ Rota do dia concluída</span>':''}${tot?`<span>${Math.round(km)} km</span>`:''}<span>${pct(s.positivados,s.realizados)} positivação no mês</span></div>
+ <div class="hv-acts"><a class="hv-b pri" href="#${B.slug}">Abrir rota</a><a class="hv-b" href="rota.html?r=${b=='b1'?1:2}" target="_blank" rel="noopener">Página do promotor ↗</a></div></article>`}
+function feedVivo(bs){const L=recs().filter(r=>bs.includes(r.base)).sort((a,c)=>c.ts.localeCompare(a.ts)).slice(0,7);
+ const rel=t=>{const m=Math.round((Date.now()-new Date(t))/6e4);return m<1?'agora':m<60?`há ${m} min`:m<1440?`há ${Math.round(m/60)} h`:new Date(t).toLocaleDateString('pt-BR',{day:'2-digit',month:'2-digit'})};
+ const it=r=>{const p=CLI[r.base+'|'+r.cod]||{};const res=r.realizou?(r.positivou?`<em class="fp">✅ positivou${r.itens&&r.itens.length?' · '+esc(r.itens.slice(0,2).join(', '))+(r.itens.length>2?' +'+(r.itens.length-2):''):''}</em>`:'<em class="fn">🤝 visitou, sem venda</em>'):`<em class="fx">🚪 ${esc((r.motivo||'não atendido').toLowerCase())}</em>`;
+  return `<li><i class="fd ${r.base}"></i><div><b>${esc(p.n||r.cod)}</b>${res}</div><span>${rel(r.ts)}<small>${esc(BASES[r.base].nome)}</small></span></li>`};
+ return `<section class="fv"><div class="fv-h"><b><i class="ao-vivo"></i>Ao vivo</b><span>As visitas aparecem aqui assim que o promotor finaliza</span></div>${L.length?`<ul>${L.map(it).join('')}</ul>`:`<div class="fv-0"><span>📡</span><b>Nenhuma visita ainda</b><small>Quando a rota começar, cada visita registrada aparece aqui em segundos.</small></div>`}</section>`}
+function relogio(){const el=$('cdV');if(!el)return;const alvo=+el.dataset.alvo;let s=Math.max(0,Math.round((alvo-Date.now())/1000));
+ if(!s){el.innerHTML='<b>Em campo</b>';return}const hh=Math.floor(s/3600),mm=Math.floor(s%3600/60),ss=s%60;const P=n=>String(n).padStart(2,'0');
+ el.innerHTML=`${hh>=24?`<b>${Math.floor(hh/24)}</b><small>d</small>`:''}<b>${P(hh%24)}</b><small>h</small><b>${P(mm)}</b><small>min</small><b>${P(ss)}</b><small>s</small>`}
+setInterval(relogio,1000);
 function vInicio(){const bs=myBases();
- if(!DADOS.length)return secHead('Novos Negócios','Rotas','')+'<div class="warnbox"><div class="t">A base de clientes está vazia</div>'+(isAdm()?'Vá em <a href="#planilha">Planilha</a> e suba a planilha da base.':'Peça ao administrador para subir a planilha da base.')+'</div>';
- const dHoje=DATES.find(x=>x.iso==TODAY);let hoje=dHoje?bs.reduce((n,b)=>n+stopsOf(b,dHoje).length,0):0;let prox=null;
- if(!hoje){prox=DATES.find(x=>x.iso>TODAY&&bs.some(b=>stopsOf(b,x).length));}
- const nProx=prox?bs.reduce((n,b)=>n+stopsOf(b,prox).length,0):0;
+ if(!DADOS.length)return secHead('Novos Negócios','Rotas','')+'<div class="warnbox"><div class="t">A base de clientes está vazia</div>'+(isAdm()?'Vá em <a href="#planilha">Planilha</a> e gere a base com as planilhas do sistema.':'Peça ao administrador para subir a planilha da base.')+'</div>';
  const S=bs.map(b=>statsBase(b));const tot=bs.reduce((n,b)=>n+new Set(DADOS.filter(p=>p.b==b).map(p=>p.c)).size,0);
- const vis=S.reduce((n,s)=>n+s.visitados,0),rea=S.reduce((n,s)=>n+s.realizados,0),pos=S.reduce((n,s)=>n+s.positivados,0),vs=S.reduce((n,s)=>n+s.visitas,0),U=unsent().length;
- let h=`<header class="bento"><div class="bt-main"><div class="bm-in"><span class="eyebrow"><i></i>Novos Negócios</span><div class="bm-word">NN<span>.</span></div>
- <h1>A rota do dia começa aqui.</h1><p class="bm-sub">Cada PDV com a missão certa, na ordem certa, e o resultado na palma da mão.</p>
- <div class="bm-num"><b>${hoje||nProx}</b><span>${hoje?'visitas planejadas para hoje':prox?'visitas na próxima rota · '+brl(prox.iso):'visitas planejadas'}</span></div>${selo()}</div></div>
- <div class="bt-grid">${bs.map(baseCard).join('')}</div></header>
- <div class="an-kpis">${kpi(tot,'Clientes na rota','',br(C.PERIODO_INICIO)+' a '+br(C.PERIODO_FIM))}${kpi(vis,'Clientes visitados','',pct(vis,tot)+' da base')}${kpi(pct(pos,rea),'Positivação','g',pos+' de '+rea+' atendidos')}${kpi(U,'Aguardando envio',U?'o':'','visitas sem WhatsApp')}</div>`;
- return h}
+ const vis=S.reduce((n,s)=>n+s.visitados,0),rea=S.reduce((n,s)=>n+s.realizados,0),pos=S.reduce((n,s)=>n+s.positivados,0),U=unsent().length;
+ const dds=bs.map(diaDe).filter(Boolean);const hoje=dds.some(x=>x.hoje);const d0=dds.length?dds.map(x=>x.d).sort((a,b)=>a.iso.localeCompare(b.iso))[0]:null;
+ const nDia=d0?bs.reduce((n,b)=>n+stopsOf(b,d0).length,0):0;const feitosDia=d0?bs.reduce((n,b)=>n+stopsOf(b,d0).filter(p=>visitRec(b,p.c,d0.iso)).length,0):0;
+ const hr=new Date().getHours(),sau=hr<12?'Bom dia':hr<18?'Boa tarde':'Boa noite';const nome=(ME&&ME.nome||'').split(' ')[0];
+ const alvo=d0?(()=>{const[a,m,d]=d0.iso.split('-').map(Number);return new Date(a,m-1,d,8,0,0).getTime()})():0;const emCampo=hoje&&Date.now()>=alvo;
+ const mes=d0?DATES.filter(x=>x.iso.slice(0,7)==TODAY.slice(0,7)):[];
+ let h=`<header class="cv"><div class="cv-main"><div class="cv-in"><div class="cv-ey"><span class="eyebrow"><i></i>Central de rotas</span><span class="cv-word">NN<span>.</span></span></div>
+ <p class="cv-ola">${sau}${nome?', '+esc(nome):''}.</p>
+ ${!d0?`<h1 class="cv-h">Sem rota no período.</h1><p class="cv-sub">Confira as datas em Gestão › Configuração.</p>`:emCampo?`<h1 class="cv-h">Equipe em campo.</h1>
+  <div class="cv-big"><b>${feitosDia}</b><span>de ${nDia} visitas de hoje</span></div><div class="cv-bar"><i style="width:${nDia?feitosDia/nDia*100:0}%"></i></div>`
+ :`<h1 class="cv-h">${hoje?'A rota começa em':'Próxima rota em'}</h1><div class="cv-cd" id="cdV" data-alvo="${alvo}"></div>
+  <p class="cv-sub">${brl(d0.iso)} · 08:00 · <b>${nDia} PDVs</b> em ${bs.length} rota${bs.length>1?'s':''}</p>`}
+ <div class="cv-pe">${selo()}</div></div></div>
+ <div class="cv-rotas">${bs.map(rotaViva).join('')}</div></header>
+ <div class="cv-baixo">${feedVivo(bs)}<div class="cv-kp">
+  <div class="kq"><small>Clientes na carteira</small><b>${tot}</b><span>${br(C.PERIODO_INICIO)} a ${br(C.PERIODO_FIM)}</span></div>
+  <div class="kq"><small>Visitados no período</small><b>${vis}<em>/${tot}</em></b><div class="kq-bar"><i style="width:${tot?vis/tot*100:0}%"></i></div></div>
+  <div class="kq g"><small>Positivação</small><b>${pct(pos,rea)}</b><span>${pos} de ${rea} atendidos</span></div>
+  <div class="kq${U?' o':''}"><small>Aguardando envio</small><b>${U}</b><span>${U?'visitas sem WhatsApp':'tudo enviado ✓'}</span></div></div></div>`;
+ setTimeout(relogio,0);return h}
 function defDate(b){const ds=datesOf(b);if(!ds.length)return null;const f=FIL[b]?ds.filter(d=>d.dia==FIL[b]):ds;const L=f.length?f:ds;return (L.find(d=>d.iso>=TODAY)||L[L.length-1]).iso}
 function mapsLinks(l){const P=l.map(p=>`${p.la},${p.lo}`);let h='',i=0;while(i<P.length){const seg=P.slice(i,i+10);if(seg.length<2&&i>0)break;
   h+=`<a class="btn sm dark" target="_blank" rel="noopener" href="https://www.google.com/maps/dir/${seg.join('/')}">${ic('nav')}Google Maps${P.length>10?` · paradas ${i+1}–${i+seg.length}`:''}</a>`;i+=9}return h}
@@ -1051,7 +1161,7 @@ function renderSide(){if(!CUR)return;const{b,cod,dt}=CUR;const p=CLI[b+'|'+cod];
  if(last&&!FORM.novo){h+=`<div class="res"><div style="font-weight:600">Visita registrada às ${hm(last.ts)}</div><div style="margin-top:4px">${last.realizou?(last.positivou?'Positivou: '+esc((last.itens||[]).join(', ')):'Atendido, não positivou'):'Não atendido · '+esc(last.motivo)}</div>${last.obs?`<div class="mu" style="margin-top:4px">Obs.: ${esc(last.obs)}</div>`:''}
   <div class="row3" style="grid-template-columns:1fr 1fr"><button class="btn sm wa" data-wa="${esc(last.id)}" ${p.tcv?'':'disabled'}>Enviar ao consultor</button><button class="btn sm" data-wa2="${esc(last.id)}">Escolher contato</button></div></div>
   ${canReg()?'<button class="btn full" style="margin-top:10px" id="novo">+ Registrar outra visita</button>':''}`}
- else if(!canReg()){h+=`<div class="box mu">Usuário de consulta: pode ver a rota e o histórico, mas não registra visitas.</div>`}
+ else if(!canReg()){h+=`<div class="box mu">👁️ Seu acesso é só de visualização: você vê a rota e o histórico, mas não registra visitas.</div>`}
  else{const it=p.m.concat(B.outros);h+=`<div class="box"><div class="tl">Registrar visita</div>
   <div class="q">Realizou o atendimento?</div><div class="opts"><button class="opt${FORM.realizou===true?' on':''}" data-f="realizou" data-v="1">SIM</button><button class="opt${FORM.realizou===false?' on':''}" data-f="realizou" data-v="0">NÃO</button></div>`;
   if(FORM.realizou===true){h+=`<div class="q">Positivou?</div><div class="opts"><button class="opt${FORM.positivou===true?' on':''}" data-f="positivou" data-v="1">SIM</button><button class="opt${FORM.positivou===false?' on':''}" data-f="positivou" data-v="0">NÃO</button></div>`;
@@ -1285,10 +1395,10 @@ function vAdmin(){
  if(ATAB=='usuarios'){const u=USR||{id:'',nome:'',papel:'promotor',base:'b1',ativo:true,senha:''};
   h+=`<div class="panel"><div class="tl" style="font-family:var(--fh);font-weight:700;text-transform:uppercase;color:var(--mu)">${u.id?'Editar usuário':'Novo usuário'}</div><div class="filters" style="grid-template-columns:1fr 1fr;margin-top:8px">
    <div><label class="f">Nome de acesso</label><input id="usNome" value="${esc(u.nome)}" placeholder="Ex.: Joao"></div><div><label class="f">${u.id?'Novo código/senha (vazio = manter)':'Código / senha'}</label><input id="usSenha" placeholder="mín. 4 caracteres"></div>
-   <div><label class="f">Papel</label><select id="usPapel">${Object.entries(PAPEL).map(([k,l])=>`<option value="${k}"${u.papel==k?' selected':''}>${l}</option>`).join('')}</select></div>
-   <div><label class="f">Base (promotor)</label><select id="usBase" ${u.papel!='promotor'?'disabled':''}><option value="b1"${u.base=='b1'?' selected':''}>Base 1 · Spirits e ARTD</option><option value="b2"${u.base=='b2'?' selected':''}>Base 2 · Candies</option></select></div></div>
+   <div><label class="f">Papel</label><select id="usPapel">${['consulta','promotor','adm'].map(k=>`<option value="${k}"${u.papel==k?' selected':''}>${PAPEL[k]} — ${PAPEL_DESC[k]}</option>`).join('')}</select></div>
+   <div><label class="f">Base (promotor)</label><select id="usBase" ${u.papel!='promotor'?'disabled':''}><option value="b1"${u.base=='b1'?' selected':''}>${esc(BASES.b1.nome)} · Spirits e ARTD</option><option value="b2"${u.base=='b2'?' selected':''}>${esc(BASES.b2.nome)} · Candies</option></select></div></div>
    <label style="display:flex;gap:8px;align-items:center"><input type="checkbox" id="usAtivo" style="width:auto" ${u.ativo?'checked':''}> Acesso ativo</label>
-   <div class="mu" style="font-size:12px;margin-top:6px">Administrador: tudo · Promotor: só a rota da base dele e registra visitas · Consulta: vê rotas e resumos, não registra.</div><div class="mu" style="font-size:12px;margin-top:4px">💡 Para o promotor entrar pela página da rota: <b>Nome de acesso</b> = nome da rota (ex.: RGYN A) e <b>Senha</b> = o código dele.</div>
+   <div class="mu" style="font-size:12px;margin-top:6px;line-height:1.6">👑 <b>Administrador</b>: faz tudo · 🧭 <b>Promotor</b>: vê e registra só a rota dele · 👁️ <b>Usuário (só visualiza)</b>: vê rotas, resumos e visitas, mas não registra, não sobe planilha e não mexe em usuários.</div><div class="mu" style="font-size:12px;margin-top:4px">💡 Para o promotor entrar pela página da rota: <b>Nome de acesso</b> = nome da rota (ex.: RGYN A) e <b>Senha</b> = o código dele.</div>
    <div class="err" id="usErr"></div><div class="maps"><button class="btn red" id="usSalvar">${u.id?'Salvar alterações':'Cadastrar usuário'}</button>${u.id?'<button class="btn" id="usNovo">Novo usuário</button>':''}</div></div>
    <div class="panel tw"><table><tr><th>Nome</th><th>Papel</th><th>Base</th><th>Último acesso</th><th>Situação</th><th></th></tr>`+ADMP.usuarios.map(x=>`<tr${x.ativo?'':' style="opacity:.5"'}><td>${esc(x.nome)}</td><td>${PAPEL[x.papel]}</td><td>${x.base?BASES[x.base].nome:'–'}</td><td>${x.ultimo_acesso?dhm(x.ultimo_acesso):'nunca'}</td><td>${x.ativo?'Ativo':'Bloqueado'}</td><td><button class="btn sm" data-usr="${x.id}">Editar</button></td></tr>`).join('')+'</table></div>'}
  if(ATAB=='acessos'){h+='<div class="panel tw"><table><tr><th>Quando</th><th>Quem</th><th>O quê</th></tr>'+(ADMP.acessos.length?ADMP.acessos.map(a=>`<tr><td>${dhm(a.quando)}</td><td>${esc(a.nome||'')}</td><td style="white-space:normal;text-align:left">${esc(a.evento||'')}</td></tr>`).join(''):'<tr><td colspan="3" class="mu">Sem acessos ainda.</td></tr>')+'</table></div>'}
