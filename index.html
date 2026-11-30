@@ -405,6 +405,7 @@ details summary{cursor:pointer;font-weight:600}
 .acc-row{display:flex;gap:8px;align-items:center;margin-top:8px;flex-wrap:wrap}.acc-row b{min-width:70px}.acc-ok{color:var(--bon);font-weight:700;font-size:13px}
 @media (max-width:640px){.gen-fs,.gen-rs{grid-template-columns:1fr}.rg-flow i{display:none}}
 #side .btn,#side .opt{min-height:44px}
+.row3.envio{grid-template-columns:1fr 1fr}
 /* ---------- carregamento cinematográfico ---------- */
 .gov{position:fixed;inset:0;z-index:400;display:grid;place-items:center;padding:24px;background:rgba(6,5,7,.0);backdrop-filter:blur(0);-webkit-backdrop-filter:blur(0);transition:background .5s,backdrop-filter .5s,opacity .6s;color:#f4f2f0}
 .gov.vem{background:rgba(6,5,7,.86);backdrop-filter:blur(14px) saturate(1.2);-webkit-backdrop-filter:blur(14px) saturate(1.2)}
@@ -507,6 +508,67 @@ details summary{cursor:pointer;font-weight:600}
 @media (max-width:1000px){.cv,.cv-baixo{grid-template-columns:minmax(0,1fr)}.hv{min-height:360px}}
 @media (max-width:600px){.cv-in{padding:20px 18px 18px}.hv{border-radius:24px;min-height:340px}.hv-n{font-size:150px}.cv-cd small{margin-right:4px}.cv-kp{grid-template-columns:1fr 1fr}}
 @media (prefers-reduced-motion:reduce){.hv-ln{animation:none;stroke-dashoffset:0}.hv-pt{animation:none;opacity:1}.hv-pulse,.ao-vivo,.fv li{animation:none}}
+.fv li[data-fv]{cursor:pointer;border-radius:12px;transition:background .2s}.fv li[data-fv]:hover{background:var(--bg)}.fv li em.fw{color:var(--pag)}
+.vf{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}
+.vl{display:grid;gap:8px}.vr{display:grid;grid-template-columns:12px minmax(0,1fr) auto;gap:10px;align-items:center;padding:12px;border-radius:16px;background:var(--bg);border:1px solid var(--line)}
+.vr-t b{display:block;font-size:14.5px}.vr-t small{display:block;font-size:12.5px;color:var(--ink-3);font-weight:600;margin-top:2px}.vr-t small.ok{color:var(--bon)}.vr-t small.pend{color:var(--pag)}
+.vr-a{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
+@media (max-width:700px){.vr{grid-template-columns:12px minmax(0,1fr)}.vr-a{grid-column:1/-1;justify-content:stretch}.vr-a .btn{flex:1}}
+/* ---------- foto da visita ---------- */
+.fcam-w{display:grid;grid-template-columns:1fr auto;gap:8px;margin-top:6px}
+.fcam{display:flex!important;align-items:center;justify-content:center;gap:8px;cursor:pointer;min-height:48px}
+.fgal{display:flex!important;align-items:center;justify-content:center;cursor:pointer;min-height:48px;padding:0 14px}
+.fto{display:grid;grid-template-columns:96px 1fr;gap:12px;align-items:center;margin-top:6px;padding:8px;border-radius:16px;background:var(--bg);border:1px solid var(--line)}
+.fto img{width:96px;height:96px;object-fit:cover;border-radius:12px;display:block}.fto div{display:flex;gap:6px;flex-wrap:wrap}
+.vfoto{position:relative;display:block;width:100%;max-width:220px;aspect-ratio:4/3;margin:8px 0 2px;border:0;padding:0;border-radius:14px;overflow:hidden;background:var(--line);cursor:zoom-in}
+.vfoto img{width:100%;height:100%;object-fit:cover;display:block;opacity:0;transition:opacity .3s}.vfoto.ok img{opacity:1}
+.vfoto span{position:absolute;inset:0;display:grid;place-items:center;font-size:24px}.vfoto.ok span{display:none}
+.flb{position:fixed;inset:0;z-index:500;background:rgba(0,0,0,.88);display:grid;place-items:center;padding:16px;cursor:zoom-out}
+.flb img{max-width:100%;max-height:100%;border-radius:12px}.flb button{position:absolute;top:max(14px,env(safe-area-inset-top));right:14px;width:44px;height:44px;border-radius:50%;border:0;background:rgba(255,255,255,.18);color:#fff;font-size:18px}
+.fed{position:fixed;inset:0;z-index:500;background:#0b0b0e;color:#fff;display:flex;flex-direction:column;touch-action:none}
+.fed-top{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:max(12px,env(safe-area-inset-top)) 12px 10px}
+.fed-top b{font-size:16px}.fed-top button{height:44px;padding:0 16px;border-radius:14px;border:0;font-weight:800;font-size:14.5px;cursor:pointer}
+.fed-x{background:rgba(255,255,255,.12);color:#fff}.fed-ok{background:#2fc27a;color:#06140d}
+.fed-area{flex:1;display:grid;place-items:center;min-height:0;overflow:hidden}
+.fed-stage{position:relative}.fed-stage canvas{display:block}
+.fed-box{position:absolute;box-shadow:0 0 0 9999px rgba(0,0,0,.6);outline:2px solid #fff;cursor:move;touch-action:none}
+.fed-g{position:absolute;inset:0;pointer-events:none;background:linear-gradient(90deg,transparent 33%,rgba(255,255,255,.35) 33%,rgba(255,255,255,.35) calc(33% + 1px),transparent calc(33% + 1px),transparent 66%,rgba(255,255,255,.35) 66%,rgba(255,255,255,.35) calc(66% + 1px),transparent calc(66% + 1px)),linear-gradient(180deg,transparent 33%,rgba(255,255,255,.35) 33%,rgba(255,255,255,.35) calc(33% + 1px),transparent calc(33% + 1px),transparent 66%,rgba(255,255,255,.35) 66%,rgba(255,255,255,.35) calc(66% + 1px),transparent calc(66% + 1px))}
+.fed-box i{position:absolute;width:28px;height:28px;border:4px solid #fff;touch-action:none}
+.fed-box i[data-h=nw]{left:-5px;top:-5px;border-right:0;border-bottom:0;cursor:nwse-resize}.fed-box i[data-h=ne]{right:-5px;top:-5px;border-left:0;border-bottom:0;cursor:nesw-resize}
+.fed-box i[data-h=sw]{left:-5px;bottom:-5px;border-right:0;border-top:0;cursor:nesw-resize}.fed-box i[data-h=se]{right:-5px;bottom:-5px;border-left:0;border-top:0;cursor:nwse-resize}
+.fed-box i::after{content:"";position:absolute;inset:-12px}
+.fed-bar{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;padding:12px}
+.fed-bar button{height:42px;padding:0 14px;border-radius:999px;border:1px solid rgba(255,255,255,.2);background:rgba(255,255,255,.06);color:#fff;font-weight:700;cursor:pointer}
+.fed-bar button.on{background:#fff;color:#111}
+.fed-dica{text-align:center;font-size:12px;color:rgba(255,255,255,.55);padding:0 12px calc(12px + env(safe-area-inset-bottom))}
+/* ---------- Gestão › WhatsApp ---------- */
+.wa-g{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(300px,.85fr);gap:16px;align-items:start}
+.wa-cfg{display:grid;gap:14px}.wa-cfg .panel{margin:0}
+.wa-h{display:flex;gap:12px;align-items:center;margin-bottom:12px}.wa-h>span{width:42px;height:42px;border-radius:14px;display:grid;place-items:center;background:color-mix(in srgb,#25d366 16%,var(--bg));font-size:20px;flex:none}
+.wa-h b{display:block;font-family:var(--display);font-weight:800;font-size:18px}.wa-h small{display:block;font-size:12.5px;color:var(--ink-3);font-weight:600}
+.wa-dst{display:flex;align-items:center;gap:12px;padding:12px;border-radius:16px;border:1.5px solid var(--line);margin-top:8px;cursor:pointer;transition:all .2s}
+.wa-dst input{display:none}.wa-dst .wa-ic{font-size:22px}.wa-dst b{display:block;font-size:14.5px}.wa-dst small{display:block;font-size:12.5px;color:var(--ink-3);font-weight:600}
+.wa-dst>span:nth-of-type(2){flex:1}.wa-dst.on{border-color:#25d366;background:color-mix(in srgb,#25d366 7%,var(--card))}
+.wa-sw{width:42px;height:24px;border-radius:99px;background:var(--line);position:relative;flex:none;transition:background .2s}.wa-sw::after{content:"";position:absolute;left:3px;top:3px;width:18px;height:18px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.3);transition:transform .2s}
+.wa-dst.on .wa-sw{background:#25d366}.wa-dst.on .wa-sw::after{transform:translateX(18px)}
+.wa-off{opacity:.55}
+.wa-ck{display:flex;gap:10px;align-items:flex-start;padding:8px 0;cursor:pointer}.wa-ck input{width:20px!important;height:20px;margin-top:2px;accent-color:#25d366;flex:none}.wa-ck b{display:block;font-size:14px}.wa-ck small{display:block;font-size:12px;color:var(--ink-3);font-weight:600}
+.wa-cks{display:grid;grid-template-columns:1fr 1fr;gap:0 14px;margin-top:6px}.wa-2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.wa-save{display:flex;gap:10px;justify-content:flex-end}.wa-save .btn{min-width:150px}
+.wa-prev{position:sticky;top:20px}
+.wa-phone{border-radius:30px;overflow:hidden;border:8px solid #111;background:#0b141a;box-shadow:0 30px 60px -30px rgba(0,0,0,.6);max-width:380px;margin:0 auto}
+.wa-top{display:flex;gap:10px;align-items:center;padding:12px 14px;background:#1f2c34;color:#e9edef}.wa-av{width:38px;height:38px;border-radius:50%;background:#2a3942;display:grid;place-items:center;font-size:18px}
+.wa-top b{display:block;font-size:15px}.wa-top small{display:block;font-size:12px;color:#8696a0}
+.wa-chat{padding:14px 12px;min-height:300px;background:#0b141a radial-gradient(rgba(255,255,255,.035) 1px,transparent 1.5px) 0 0/18px 18px}
+.wa-msg{position:relative;max-width:88%;background:#005c4b;color:#e9edef;border-radius:12px 4px 12px 12px;padding:4px;margin-left:auto;box-shadow:0 1px 1px rgba(0,0,0,.3)}
+.wa-foto{height:150px;border-radius:9px;background:linear-gradient(135deg,#3b4a54,#24323a);display:grid;place-items:center;text-align:center;color:#c8d1d6;font-size:13px;font-weight:600}.wa-foto small{font-weight:500;opacity:.75}
+.wa-txt2{padding:6px 8px 16px;font-size:13.5px;line-height:1.45;word-break:break-word}.wa-txt2 u{color:#53bdeb;text-decoration:none}
+.wa-h2{position:absolute;right:10px;bottom:5px;font-size:10.5px;color:#a3c7bd}
+.wa-bar{padding:10px;background:#111b21}.wa-bar .btn{pointer-events:none}
+.envio{margin-top:10px}.wa-bts{display:grid;grid-template-columns:1fr 1fr;gap:6px}.wa-bts[data-n="1"]{grid-template-columns:1fr}.wa-bts[data-n="3"] .btn:first-child,.wa-bts[data-n="1"] .btn{grid-column:1/-1}.wa-bts .btn.wa{min-height:48px;font-size:14px}.wa-bts .btn{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding:0 8px}
+.wa-txt{display:block;margin:6px auto 0;border:0;background:none;color:var(--ink-3);font-weight:700;font-size:12.5px;text-decoration:underline;cursor:pointer;min-height:32px}
+@media (max-width:900px){.wa-g{grid-template-columns:minmax(0,1fr)}.wa-prev{position:static;order:-1}.wa-cks,.wa-2{grid-template-columns:1fr}}
+
 /* ---------- aviso rápido ---------- */
 .toast{position:fixed;left:50%;bottom:calc(92px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);z-index:300;background:var(--ink);color:var(--bg);padding:11px 18px;border-radius:999px;font-size:13.5px;font-weight:700;box-shadow:0 12px 30px -12px rgba(0,0,0,.6);max-width:calc(100% - 32px);text-align:center;display:none}
 
@@ -719,7 +781,7 @@ function toast(m){const t=$('toast');t.textContent=m;t.style.display='block';cle
 const num0=v=>{const n=Number(v);return isFinite(n)?n:0};
 function initData(cfg,rows){
  C={PERIODO_INICIO:String(cfg.periodo_inicio).slice(0,10),PERIODO_FIM:String(cfg.periodo_fim).slice(0,10),SEMANA1_SEGUNDA:String(cfg.semana1_segunda).slice(0,10),
-  FERIADOS:String(cfg.feriados||'').split(/[,;\s]+/).map(s=>s.trim()).filter(Boolean),PROMOTORES:{b1:cfg.promotor_b1||'Promotor Base 1',b2:cfg.promotor_b2||'Promotor Base 2'},KM_FATOR:num0(cfg.km_fator)||1.35};
+  FERIADOS:String(cfg.feriados||'').split(/[,;\s]+/).map(s=>s.trim()).filter(Boolean),PROMOTORES:{b1:cfg.promotor_b1||'Promotor Base 1',b2:cfg.promotor_b2||'Promotor Base 2'},KM_FATOR:num0(cfg.km_fator)||1.35,WA:waCfg(cfg.whatsapp)};
  DADOS=(rows||[]).map(r=>({b:r.base,s:+r.semana,d:r.dia,o:+r.ordem,c:String(r.cod),n:r.nome||'',rz:r.razao_social||'',doc:r.cpf_cnpj||'',seg:r.segmento||'',can:r.canal||'',sub:r.subcanal||'',
   ci:r.cidade||'',ba:r.bairro||'',en:r.endereco||'',cep:r.cep||'',la:+r.lat,lo:+r.lng,t:r.acao||'',p:num0(r.potencial),va:num0(r.venda_atual),pd:num0(r.padrao),
   m:String(r.missao||'').split('|').map(s=>s.trim()).filter(Boolean),ult:r.ultima_compra||'',dv:r.dia_visita||'',ro:String(r.rota||''),st:String(r.setor||''),gc:r.gc||'',ngc:r.nome_gc||'',
@@ -767,19 +829,19 @@ const toDb=r=>({id:r.id,cod:r.cod,base:r.base,cliente:r.cliente,promotor:r.prom,
  motivo:r.motivo||'',obs:r.obs||'',gps_lat:r.gps?r.gps[0]:null,gps_lng:r.gps?r.gps[1]:null,wa_at:r.waAt||'',rev:r.rev||1});
 const isoN=v=>v?new Date(v).toISOString():'';
 const fromDb=v=>({id:v.id,cod:String(v.cod),base:v.base,cliente:v.cliente,prom:v.promotor,acao:v.acao,dataPlanejada:String(v.data_planejada||'').slice(0,10),ts:isoN(v.ts),realizou:v.realizou,
- positivou:v.positivou,itens:v.itens||[],motivo:v.motivo||'',obs:v.obs||'',gps:v.gps_lat!=null?[v.gps_lat,v.gps_lng]:null,waAt:isoN(v.wa_at),rev:v.rev||1,por:v.registrado_por||''});
+ positivou:v.positivou,itens:v.itens||[],motivo:v.motivo||'',obs:v.obs||'',gps:v.gps_lat!=null?[v.gps_lat,v.gps_lng]:null,waAt:isoN(v.wa_at),rev:v.rev||1,por:v.registrado_por||'',temFoto:!!v.tem_foto,fotoOk:!!v.tem_foto});
 let SYNC={st:'…',t:null};
 async function push(){let ok=true;
- for(const r of Object.values(REC).filter(r=>r._p)){const rec=Object.assign({},r);delete rec._p;
-  try{await rpc('nn_visita_salvar',{p_token:TOKEN,p:toDb(rec)});if(REC[r.id]&&REC[r.id].rev==r.rev){REC[r.id]._p=0;saveLocal()}}catch(e){if(isAuth(e))throw e;if(e.code=='42501'){REC[r.id]._p=0;saveLocal();continue}ok=false;break}}
+ for(const r of Object.values(REC).filter(r=>r._p)){const rec=Object.assign({},r);delete rec._p;const pl=toDb(rec);if(rec.temFoto&&!rec.fotoOk){const f=FOTOS[rec.id]||await IDB.get(rec.id);if(f)pl.foto=f}
+  try{await rpc('nn_visita_salvar',{p_token:TOKEN,p:pl});if(REC[r.id]){if(pl.foto)REC[r.id].fotoOk=true;if(REC[r.id].rev==r.rev)REC[r.id]._p=0;saveLocal()}}catch(e){if(isAuth(e))throw e;if(e.code=='42501'){REC[r.id]._p=0;saveLocal();continue}ok=false;break}}
  return ok}
 async function pull(){try{const L=await rpc('nn_visitas_listar',{p_token:TOKEN});
-  (L||[]).map(fromDb).forEach(r=>{const cur=REC[r.id];if(!cur||(r.rev||0)>(cur.rev||0)||((r.rev||0)==(cur.rev||0)&&!cur._p))REC[r.id]=Object.assign({},r,{_p:0})});saveLocal();return true}catch(e){if(isAuth(e))throw e;return false}}
+  (L||[]).map(fromDb).forEach(r=>{const cur=REC[r.id];if(!cur||(r.rev||0)>(cur.rev||0)||((r.rev||0)==(cur.rev||0)&&!cur._p))REC[r.id]=Object.assign({},r,{_p:0},cur&&cur.temFoto&&!cur.fotoOk&&!r.temFoto?{temFoto:true,fotoOk:false,_p:1}:{})});saveLocal();return true}catch(e){if(isAuth(e))throw e;return false}}
 let syncing=false;
 async function sync(){if(!READY||!TOKEN||syncing)return;syncing=true;
  try{const a=await push(),b=await pull();SYNC.st=a&&b?'ok':'off';if(a&&b)SYNC.t=hm(Date.now())}catch(e){syncing=false;if(isAuth(e))return sair('Sua sessão expirou ou o acesso mudou. Entre de novo.')}
  syncing=false;if(route()!='admin'&&route()!='conta')render(true)}
-setInterval(sync,(CFG.SYNC_SEGUNDOS||60)*1000);document.addEventListener('visibilitychange',()=>{if(!document.hidden){sync();refreshBase()}});window.addEventListener('online',sync);
+setInterval(sync,(CFG.SYNC_SEGUNDOS||60)*1000);let __ultSync=0;window.addEventListener('hashchange',()=>{if(Date.now()-__ultSync>8000){__ultSync=Date.now();sync()}});document.addEventListener('visibilitychange',()=>{if(!document.hidden){sync();refreshBase()}});window.addEventListener('online',sync);
 let lastBase=0;async function refreshBase(){if(!TOKEN||Date.now()-lastBase<5*60e3)return;lastBase=Date.now();try{await loadBase();if(route()!='admin')render(true)}catch(e){if(isAuth(e))sair('Sua sessão expirou ou o acesso mudou. Entre de novo.')}}
 let LOGIN_ERR='';
 function vLogin(){const cfgOk=CFG.SUPABASE_URL&&CFG.SUPABASE_ANON_KEY;
@@ -796,19 +858,140 @@ async function doLogin(){const n=$('lgNome').value.trim(),s=$('lgSenha').value;i
   const h=ME.papel=='promotor'&&ME.base?'#'+BASES[ME.base].slug:'#inicio';if(location.hash!=h)location.hash=h;else render();sync()}
  catch(e){TOKEN='';LOGIN_ERR=errTxt(e);render()}}
 
-/* ---------- WhatsApp ---------- */
-function msg(r){const p=CLI[r.base+'|'+r.cod]||{};const B=BASES[r.base];
- let t=`*VISITA NN FIELD*\n*Cliente:* ${r.cod} - ${p.n||r.cliente}\n*Endereço:* ${p.en||''}${p.ba?' - '+p.ba:''}${p.ci?', '+p.ci:''}\n*Promotor:* ${C.PROMOTORES[r.base]||B.nome} (${B.nome} · ${B.foco})\n*Ação planejada:* ${p.t||''}\n*Data/hora:* ${dhm(r.ts)}\n*Realizou o atendimento?* ${r.realizou?'SIM':'NÃO'}\n`;
+/* ---------- FOTO DA VISITA: câmera, editor (cortar/girar) e envio com foto ---------- */
+const IDB={open(){return this.p||(this.p=new Promise((ok,ko)=>{try{const r=indexedDB.open('nnfield',1);r.onupgradeneeded=()=>r.result.createObjectStore('fotos');r.onsuccess=()=>ok(r.result);r.onerror=()=>ko(r.error)}catch(e){ko(e)}}))},
+ async get(k){try{const d=await this.open();return await new Promise(ok=>{const q=d.transaction('fotos').objectStore('fotos').get(k);q.onsuccess=()=>ok(q.result||null);q.onerror=()=>ok(null)})}catch(e){return null}},
+ async set(k,v){try{const d=await this.open();return await new Promise(ok=>{const t=d.transaction('fotos','readwrite');t.objectStore('fotos').put(v,k);t.oncomplete=()=>ok(true);t.onerror=()=>ok(false)})}catch(e){return false}}};
+let FOTOS={};
+function dataUrlParaArquivo(d,nome){const[a,b]=d.split(',');const mime=(a.match(/:(.*?);/)||[])[1]||'image/jpeg';const bin=atob(b);const u=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);return new File([u],nome,{type:mime})}
+const fotoCarregando={};
+async function fotoDe(id){if(FOTOS[id])return FOTOS[id];if(fotoCarregando[id])return fotoCarregando[id];
+ return fotoCarregando[id]=(async()=>{let f=await IDB.get(id);if(!f&&REC[id]&&REC[id].temFoto&&TOKEN){try{f=await rpc('nn_visita_foto',{p_token:TOKEN,p_id:id})}catch(e){}}
+  if(f){FOTOS[id]=f;document.querySelectorAll('img[data-foto]').forEach(i=>{if(i.dataset.foto==id){i.src=f;i.parentNode.classList.add('ok')}})}delete fotoCarregando[id];return f})()}
+const miniFoto=r=>r.temFoto?`<button type="button" class="vfoto${FOTOS[r.id]?' ok':''}" data-ver-foto="${esc(r.id)}" aria-label="Ver a foto da fachada"><img data-foto="${esc(r.id)}" src="${FOTOS[r.id]||'data:image/gif;base64,R0lGODlhAQABAAAAACw='}" alt=""><span>📷</span></button>`:'';
+function marcaEnviado(id){if(!canReg())return;const r=REC[id];if(!r)return;const n=Object.assign({},r,{waAt:new Date().toISOString(),rev:(r.rev||0)+1});upsertLocal(n,true);sync();render(true);if(CUR)renderSide()}
+function verFoto(id){const d=FOTOS[id];if(!d){fotoDe(id).then(f=>f&&verFoto(id));return}
+ const o=document.createElement('div');o.className='flb';o.innerHTML=`<img src="${d}" alt="Foto da fachada"><button type="button" aria-label="Fechar">✕</button>`;o.onclick=()=>o.remove();document.body.appendChild(o)}
+function editorFoto(entrada,pronto){
+ const ov=document.createElement('div');ov.className='fed';ov.setAttribute('role','dialog');ov.setAttribute('aria-label','Ajustar a foto');
+ ov.innerHTML=`<div class="fed-top"><button class="fed-x" type="button">Cancelar</button><b>Ajustar a foto</b><button class="fed-ok" type="button">Usar foto ✓</button></div>
+ <div class="fed-area"><div class="fed-stage"><canvas></canvas><div class="fed-box"><span class="fed-g"></span><i data-h="nw"></i><i data-h="ne"></i><i data-h="sw"></i><i data-h="se"></i></div></div></div>
+ <div class="fed-bar">${[['livre','Livre'],['1','1:1'],['0.75','3:4'],['1.3333','4:3']].map(([k,l],i)=>`<button type="button" data-ar="${k}" class="${i?'':'on'}">${l}</button>`).join('')}<button type="button" data-rot="1">↻ Girar</button></div>
+ <div class="fed-dica">Arraste os cantos para cortar · arraste o meio para mover</div>`;
+ document.body.appendChild(ov);document.body.style.overflow='hidden';
+ const cv=ov.querySelector('canvas'),box=ov.querySelector('.fed-box'),stage=ov.querySelector('.fed-stage'),area=ov.querySelector('.fed-area');
+ let img=null,src=null,rot=0,ar=null,cr=null,k=1,drag=null;
+ function monta(){const M=2200,w0=img.naturalWidth,h0=img.naturalHeight,s=Math.min(1,M/Math.max(w0,h0)),w=Math.round(w0*s),h=Math.round(h0*s),r90=rot%180!=0;
+  src=document.createElement('canvas');src.width=r90?h:w;src.height=r90?w:h;const g=src.getContext('2d');g.translate(src.width/2,src.height/2);g.rotate(rot*Math.PI/180);g.drawImage(img,-w/2,-h/2,w,h);
+  k=Math.min((area.clientWidth-28)/src.width,(area.clientHeight-28)/src.height,1.6);cv.width=src.width;cv.height=src.height;cv.getContext('2d').drawImage(src,0,0);
+  stage.style.width=cv.style.width=src.width*k+'px';stage.style.height=cv.style.height=src.height*k+'px';cr={x:0,y:0,w:src.width,h:src.height};if(ar)proporcao();caixa()}
+ function proporcao(){let w=src.width,h=w/ar;if(h>src.height){h=src.height;w=h*ar}cr={x:(src.width-w)/2,y:(src.height-h)/2,w,h}}
+ function caixa(){Object.assign(box.style,{left:cr.x*k+'px',top:cr.y*k+'px',width:cr.w*k+'px',height:cr.h*k+'px'})}
+ box.addEventListener('pointerdown',e=>{e.preventDefault();box.setPointerCapture(e.pointerId);drag={h:e.target.dataset.h||'m',x:e.clientX,y:e.clientY,c:Object.assign({},cr)}});
+ box.addEventListener('pointermove',e=>{if(!drag)return;const dx=(e.clientX-drag.x)/k,dy=(e.clientY-drag.y)/k,c=drag.c,W=src.width,H=src.height,MIN=Math.min(W,H)*.12,hd=drag.h;
+  if(hd=='m'){cr={x:Math.min(Math.max(0,c.x+dx),W-c.w),y:Math.min(Math.max(0,c.y+dy),H-c.h),w:c.w,h:c.h};return caixa()}
+  let x1=c.x,y1=c.y,x2=c.x+c.w,y2=c.y+c.h;
+  if(hd.includes('w'))x1=Math.min(Math.max(0,x1+dx),x2-MIN);if(hd.includes('e'))x2=Math.max(Math.min(W,x2+dx),x1+MIN);
+  if(hd.includes('n'))y1=Math.min(Math.max(0,y1+dy),y2-MIN);if(hd.includes('s'))y2=Math.max(Math.min(H,y2+dy),y1+MIN);
+  if(ar){let w=x2-x1,h=w/ar;const topo=hd.includes('n');const lim=topo?y2:H-y1;if(h>lim){h=lim;w=h*ar;if(hd.includes('w'))x1=x2-w;else x2=x1+w}if(topo)y1=y2-h;else y2=y1+h}
+  cr={x:x1,y:y1,w:x2-x1,h:y2-y1};caixa()});
+ const solta=()=>drag=null;box.addEventListener('pointerup',solta);box.addEventListener('pointercancel',solta);
+ ov.querySelectorAll('[data-ar]').forEach(b=>b.onclick=()=>{ov.querySelectorAll('[data-ar]').forEach(x=>x.classList.toggle('on',x==b));ar=b.dataset.ar=='livre'?null:+b.dataset.ar;cr={x:0,y:0,w:src.width,h:src.height};if(ar)proporcao();caixa()});
+ ov.querySelector('[data-rot]').onclick=()=>{rot=(rot+90)%360;monta()};
+ const re=()=>{if(src)monta()};window.addEventListener('resize',re);
+ const fecha=()=>{window.removeEventListener('resize',re);ov.remove();document.body.style.overflow=CUR?'hidden':''};
+ ov.querySelector('.fed-x').onclick=fecha;
+ ov.querySelector('.fed-ok').onclick=()=>{const L=1280,s=Math.min(1,L/Math.max(cr.w,cr.h)),o=document.createElement('canvas');o.width=Math.round(cr.w*s);o.height=Math.round(cr.h*s);
+  o.getContext('2d').drawImage(src,cr.x,cr.y,cr.w,cr.h,0,0,o.width,o.height);let q=.76,d=o.toDataURL('image/jpeg',q);while(d.length>320000&&q>.4){q-=.08;d=o.toDataURL('image/jpeg',q)}fecha();pronto(d)};
+ const i=new Image();i.onload=()=>{img=i;requestAnimationFrame(monta)};i.onerror=()=>{fecha();toast('Não consegui abrir essa foto')};i.src=typeof entrada=='string'?entrada:URL.createObjectURL(entrada)}
+/* ---------- WHATSAPP: destinos, grupo e modelo da mensagem (Gestão › WhatsApp) ---------- */
+const WA_PADRAO={consultor:true,grupo:true,contato:true,principal:'consultor',grupo_nome:'',grupo_link:'',titulo:'VISITA NN FIELD',rotulo:'Promotor',
+ campos:{endereco:true,promotor:true,acao:true,data:true,obs:true,historico:true,gps:false},rodape:'',auto:false};
+const waCfg=v=>{const w=Object.assign({},WA_PADRAO,v||{});w.campos=Object.assign({},WA_PADRAO.campos,(v||{}).campos||{});return w};
+const WA=()=>C.WA||waCfg();
+const waHtml=t=>esc(t).replace(/\*([^*\n]+)\*/g,'<b>$1</b>').replace(/_([^_\n]+)_/g,'<i>$1</i>').replace(/~([^~\n]+)~/g,'<s>$1</s>').replace(/(https?:\/\/[^\s<]+)/g,'<u>$1</u>').replace(/\n/g,'<br>');
+function waDestinos(r,p){const W=WA(),L=[];
+ if(W.consultor)L.push(['consultor',`👤 Consultor${p.cv?' · '+esc(p.cv.split(' ')[0]):''}`,!p.tcv]);
+ if(W.grupo)L.push(['grupo',`👥 ${esc(W.grupo_nome||'Grupo')}`,false]);
+ if(W.contato)L.push(['contato','📇 Outro contato',false]);
+ if(!L.length)L.push(['contato','📇 Enviar no WhatsApp',false]);
+ const pri=L.findIndex(x=>x[0]==W.principal);if(pri>0)L.unshift(L.splice(pri,1)[0]);return L}
+function botoesEnvio(r,p){const L=waDestinos(r,p);
+ return `<div class="wa-bts" data-n="${L.length}">${L.map(([k,l,dis],i)=>`<button class="btn sm${i==0?' wa':''}" data-env="${esc(r.id)}|${k}" ${dis?'disabled title="Consultor sem telefone no cadastro"':''}>${r.temFoto&&i==0?'📷 Enviar com foto · '+l.replace(/^\S+\s/,''):(i==0?'Enviar · '+l.replace(/^\S+\s/,''):l)}</button>`).join('')}</div>${r.temFoto&&WA().consultor&&p.tcv?`<button class="wa-txt" data-env="${esc(r.id)}|consultor-texto">💬 Mandar só o texto direto no consultor</button>`:''}`}
+function envia(id,dest){const r=REC[id];if(!r)return;const p=CLI[r.base+'|'+r.cod]||{};const W=WA();const t=msg(r);
+ const marca=()=>{if(canReg())marcaEnviado(id);else toast('WhatsApp aberto')};
+ const alvo=dest=='grupo'?`o grupo "${W.grupo_nome||'da equipe'}"`:dest=='consultor'?`o consultor ${p.cv||''}`.trim():'o contato';
+ // com foto: compartilha foto + mensagem (o WhatsApp pede para escolher a conversa)
+ if(r.temFoto&&dest!='consultor-texto'){const d=FOTOS[id];
+  if(!d){toast('Carregando a foto…');fotoDe(id).then(f=>toast(f?'Foto pronta: toque de novo para enviar':'Não achei a foto desta visita'));return}
+  const arq=dataUrlParaArquivo(d,`visita-${r.cod}.jpg`);
+  if(navigator.canShare&&navigator.canShare({files:[arq]})){toast(`No WhatsApp, escolha ${alvo}`);navigator.share({files:[arq],text:t}).then(marca,e=>{if(e.name!='AbortError')toast('Não deu para compartilhar: '+e.message)});return}
+  const a=document.createElement('a');a.href=d;a.download=arq.name;document.body.appendChild(a);a.click();a.remove();toast('Foto baixada: anexe na conversa')}
+ if(dest=='grupo'){
+  if(W.grupo_link){try{navigator.clipboard.writeText(t)}catch(e){}window.open(W.grupo_link,'_blank');toast('Mensagem copiada: no grupo, é só colar e enviar');return marca()}
+  window.open(`https://wa.me/?text=${encodeURIComponent(t)}`,'_blank');toast(`Escolha ${alvo} na lista`);return marca()}
+ const num=(dest=='consultor'||dest=='consultor-texto')&&p.tcv?'55'+p.tcv:'';
+ window.open(`https://wa.me/${num}?text=${encodeURIComponent(t)}`,'_blank');marca()}
+function sendWA(id,toCV){envia(id,toCV?'consultor':'contato')}
+function enviaFoto(id){envia(id,WA().principal)}
+function msg(r){const p=CLI[r.base+'|'+r.cod]||{};const B=BASES[r.base];const W=WA(),F=W.campos;
+ let t=`*${W.titulo||'VISITA NN FIELD'}*\n*Cliente:* ${r.cod} - ${p.n||r.cliente}\n`;
+ if(F.endereco)t+=`*Endereço:* ${p.en||''}${p.ba?' - '+p.ba:''}${p.ci?', '+p.ci:''}\n`;
+ if(F.promotor)t+=`*${W.rotulo||'Promotor'}:* ${r.prom&&!/^Promotor Base/.test(r.prom)?r.prom:(C.PROMOTORES[r.base]||B.nome)} (${B.nome} · ${B.foco})\n`;
+ if(F.acao&&p.t)t+=`*Ação planejada:* ${p.t}\n`;
+ if(F.data)t+=`*Data/hora:* ${dhm(r.ts)}\n`;
+ t+=`*Realizou o atendimento?* ${r.realizou?'SIM':'NÃO'}\n`;
  if(r.realizou){t+=`*Positivou?* ${r.positivou?'SIM':'NÃO'}\n`;if(r.positivou)t+=`*O que positivou:* ${(r.itens||[]).join(', ')}\n`}else t+=`*Motivo:* ${r.motivo}\n`;
- if(r.obs)t+=`*Observação:* ${r.obs}\n`;
- const h=histOf(r.base,r.cod).filter(x=>x.id!=r.id&&x.ts<r.ts);if(h.length){t+=`\n*Histórico do cliente:*\n`;h.slice(0,5).forEach(x=>t+=`• ${dhmc(x.ts)} - ${x.realizou?(x.positivou?'Positivou: '+(x.itens||[]).join(', '):'Atendido, não positivou'):'Não atendido · '+x.motivo}\n`)}
+ if(F.obs&&r.obs)t+=`*Observação:* ${r.obs}\n`;
+ if(F.gps){const g=r.gps||(p.la?[p.la,p.lo]:null);if(g)t+=`*Localização:* https://maps.google.com/?q=${(+g[0]).toFixed(6)},${(+g[1]).toFixed(6)}\n`}
+ if(F.historico){const h=histOf(r.base,r.cod).filter(x=>x.id!=r.id&&x.ts<r.ts);if(h.length){t+=`\n*Histórico do cliente:*\n`;h.slice(0,5).forEach(x=>t+=`• ${dhmc(x.ts)} - ${x.realizou?(x.positivou?'Positivou: '+(x.itens||[]).join(', '):'Atendido, não positivou'):'Não atendido · '+x.motivo}\n`)}}
+ if(W.rodape&&W.rodape.trim())t+=`\n${W.rodape.trim()}`;
  return t}
-function sendWA(id,toCV){const r=REC[id];if(!r)return;const p=CLI[r.base+'|'+r.cod]||{};const num=toCV&&p.tcv?'55'+p.tcv:'';
- window.open(`https://wa.me/${num}?text=${encodeURIComponent(msg(r))}`,'_blank');
- const n=Object.assign({},r,{waAt:new Date().toISOString(),rev:(r.rev||0)+1});upsertLocal(n,true);sync();render(true);if(CUR)renderSide()}
+/* tela Gestão › WhatsApp */
+let WAED=null;
+function vWhats(){const W=WAED||(WAED=JSON.parse(JSON.stringify(WA())));
+ const amostra=recs().sort((a,c)=>c.ts.localeCompare(a.ts))[0]||(()=>{const p=DADOS[0]||{};return{id:'exemplo',cod:p.c||'1000000',cliente:p.n||'CLIENTE EXEMPLO',base:p.b||'b1',ts:new Date().toISOString(),realizou:true,positivou:true,itens:(p.m||['SKU 1','SKU 2']).slice(0,2),obs:'comprador pediu tabela de preços',dataPlanejada:TODAY,gps:p.la?[p.la,p.lo]:null}})();
+ const keep=C.WA;C.WA=W;const texto=msg(amostra);C.WA=keep;
+ const ck=(k,l,sub)=>`<label class="wa-ck"><input type="checkbox" data-wck="${k}" ${W.campos[k]?'checked':''}><span><b>${l}</b>${sub?`<small>${sub}</small>`:''}</span></label>`;
+ const dst=(k,ic,l,sub)=>`<label class="wa-dst${W[k]?' on':''}"><input type="checkbox" data-wd="${k}" ${W[k]?'checked':''}><span class="wa-ic">${ic}</span><span><b>${l}</b><small>${sub}</small></span><i class="wa-sw"></i></label>`;
+ return `<div class="wa-g"><div class="wa-cfg">
+ <div class="panel"><div class="wa-h"><span>📤</span><div><b>Para onde a visita pode ir</b><small>Os botões que aparecem depois de finalizar a visita</small></div></div>
+  ${dst('consultor','👤','Consultor do cliente','Direto no número do cadastro (Tel. Consultor)')}${dst('grupo','👥','Grupo da equipe','Copia a mensagem e abre o grupo')}${dst('contato','📇','Outro contato','O WhatsApp pergunta para quem mandar')}
+  <label class="f" style="margin-top:12px">Botão principal (o maior, em verde)</label><select id="waPri">${[['consultor','👤 Consultor'],['grupo','👥 Grupo'],['contato','📇 Outro contato']].map(([k,l])=>`<option value="${k}"${W.principal==k?' selected':''}>${l}</option>`).join('')}</select>
+  <label class="wa-ck" style="margin-top:12px"><input type="checkbox" id="waAuto" ${W.auto?'checked':''}><span><b>⚡ Ir direto</b><small>Ao tocar em "Finalizar visita", o WhatsApp já abre no botão principal, com a foto se tiver</small></span></label></div>
+ <div class="panel${W.grupo?'':' wa-off'}"><div class="wa-h"><span>👥</span><div><b>Grupo</b><small>Funciona com qualquer grupo em que o promotor esteja</small></div></div>
+  <label class="f">Nome do grupo</label><input id="waGN" value="${esc(W.grupo_nome)}" placeholder="Ex.: Desenvolvedores de Mercado">
+  <label class="f" style="margin-top:10px">Link de convite do grupo <span class="mu">(opcional)</span></label><input id="waGL" value="${esc(W.grupo_link)}" placeholder="https://chat.whatsapp.com/…">
+  <div class="mu" style="font-size:12.5px;margin-top:6px;line-height:1.5">Com o link, o app <b>copia a mensagem e abre o grupo</b>; é só colar. Sem o link, o WhatsApp mostra a lista e a pessoa escolhe o grupo.<br>Para pegar o link: no WhatsApp, abra o grupo › toque no nome › <b>Convidar via link</b> › Copiar.</div>
+  ${W.grupo_link?`<a class="btn sm" style="margin-top:8px" href="${esc(W.grupo_link)}" target="_blank" rel="noopener">Testar o link</a>`:''}</div>
+ <div class="panel"><div class="wa-h"><span>✍️</span><div><b>Mensagem</b><small>Mude e veja ao lado como fica</small></div></div>
+  <div class="wa-2"><div><label class="f">Título</label><input id="waTi" value="${esc(W.titulo)}" placeholder="VISITA NN FIELD"></div><div><label class="f">Quem visitou se chama</label><input id="waRo" value="${esc(W.rotulo)}" placeholder="Promotor"></div></div>
+  <div class="wa-cks">${ck('endereco','Endereço')}${ck('promotor','Nome de quem visitou')}${ck('acao','Ação planejada','Reativar, Ampliar ou Positivar')}${ck('data','Data e hora')}${ck('obs','Observação')}${ck('historico','Histórico do cliente','Últimas 5 visitas')}${ck('gps','📍 Link da localização','Abre no Google Maps')}</div>
+  <div class="mu" style="font-size:12px;margin:6px 0 0">Cliente, se realizou o atendimento e o resultado (ou o motivo) sempre vão na mensagem.</div>
+  <label class="f" style="margin-top:10px">Rodapé <span class="mu">(opcional · *negrito* _itálico_)</span></label><textarea id="waRd" rows="2" placeholder="Ex.: _Enviado pelo NN Field_">${esc(W.rodape)}</textarea></div>
+ <div class="err" id="waErr"></div><div class="wa-save"><button class="btn" id="waPadrao" type="button">Voltar ao padrão</button><button class="btn red" id="waSalvar" type="button">Salvar WhatsApp</button></div></div>
+ <div class="wa-prev"><div class="wa-phone"><div class="wa-top"><span class="wa-av">${W.principal=='grupo'?'👥':'👤'}</span><div><b>${esc(W.principal=='grupo'?(W.grupo_nome||'Grupo da equipe'):W.principal=='consultor'?'Consultor do cliente':'Contato escolhido')}</b><small>prévia ao vivo</small></div></div>
+  <div class="wa-chat"><div class="wa-msg"><div class="wa-foto"><span>📷 foto da fachada<br><small>vai junto quando o promotor tira</small></span></div><div class="wa-txt2">${waHtml(texto)}</div><span class="wa-h2">${hm(Date.now())} ✓✓</span></div></div>
+  <div class="wa-bar">${botoesEnvio(Object.assign({},amostra,{temFoto:false}),CLI[amostra.base+'|'+amostra.cod]||{cv:'Consultor',tcv:'62999999999'}).replace(/data-env="[^"]*"/g,'tabindex="-1"')}</div></div>
+  <div class="mu" style="font-size:12px;text-align:center;margin-top:8px">Exemplo com ${amostra.id=='exemplo'?'um cliente da base':'a visita mais recente'}. Os botões acima são os que o promotor vai ver.</div></div></div>`}
+function bindWhats(){const A=$('app');if(!$('waSalvar'))return;
+ const W=WAED;const upd=()=>{const y=scrollY;render(true);window.scrollTo(0,y)};let tm;const deb=()=>{clearTimeout(tm);tm=setTimeout(upd,350)};
+ A.querySelectorAll('[data-wd]').forEach(i=>i.onchange=()=>{W[i.dataset.wd]=i.checked;upd()});
+ A.querySelectorAll('[data-wck]').forEach(i=>i.onchange=()=>{W.campos[i.dataset.wck]=i.checked;upd()});
+ $('waPri').onchange=e=>{W.principal=e.target.value;upd()};$('waAuto').onchange=e=>{W.auto=e.target.checked;upd()};
+ [['waGN','grupo_nome'],['waGL','grupo_link'],['waTi','titulo'],['waRo','rotulo'],['waRd','rodape']].forEach(([id,k])=>{const i=$(id);i.oninput=()=>{W[k]=i.value;deb()}});
+ $('waPadrao').onclick=()=>{WAED=waCfg({grupo_nome:W.grupo_nome,grupo_link:W.grupo_link});upd();toast('Modelo padrão restaurado (falta salvar)')};
+ $('waSalvar').onclick=async()=>{const e=$('waErr');e.textContent='';
+  if(W.grupo_link&&!/^https:\/\/chat\.whatsapp\.com\/[A-Za-z0-9]+/.test(W.grupo_link.trim()))return e.textContent='O link do grupo precisa começar com https://chat.whatsapp.com/';
+  if(!W.consultor&&!W.grupo&&!W.contato)return e.textContent='Deixe pelo menos um destino ligado.';
+  if(!W[W.principal]){W.principal=W.consultor?'consultor':W.grupo?'grupo':'contato'}
+  const novo=waCfg(Object.assign({},W,{titulo:(W.titulo||'').trim()||'VISITA NN FIELD',rotulo:(W.rotulo||'').trim()||'Promotor',grupo_link:(W.grupo_link||'').trim(),grupo_nome:(W.grupo_nome||'').trim()}));
+  try{await rpc('nn_admin_salvar_config',{p_token:TOKEN,p:{whatsapp:novo}});C.WA=novo;WAED=null;if(ADMP&&ADMP.config)ADMP.config.whatsapp=novo;toast('WhatsApp salvo ✓ — já vale para todos');upd()}
+  catch(x){e.textContent=/column|whatsapp/i.test(x.message)?'Rode o supabase_atualizacao_rotas.sql no Supabase para liberar esta tela.':x.message}}}
+/* ---------- WhatsApp ---------- */
 
 /* ---------- navegação ---------- */
-let SEL={b1:null,b2:null},FIL={b1:'',b2:''},CUR=null;
+let SEL={b1:null,b2:null},FIL={b1:'',b2:''},CUR=null,VF={b:'todas',pend:false};
 let HQ={};
 function route(){let h=(location.hash||'#inicio').slice(1);const q=h.indexOf('?');if(q>=0){new URLSearchParams(h.slice(q+1)).forEach((v,k)=>HQ[k]=v);h=h.slice(0,q);history.replaceState(null,'','#'+h)}return h}
 window.addEventListener('hashchange',()=>{closeSide();render();window.scrollTo(0,0)});
@@ -1061,8 +1244,8 @@ function rotaViva(b){const B=BASES[b];const s=statsBase(b);const n=new Set(DADOS
 function feedVivo(bs){const L=recs().filter(r=>bs.includes(r.base)).sort((a,c)=>c.ts.localeCompare(a.ts)).slice(0,7);
  const rel=t=>{const m=Math.round((Date.now()-new Date(t))/6e4);return m<1?'agora':m<60?`há ${m} min`:m<1440?`há ${Math.round(m/60)} h`:new Date(t).toLocaleDateString('pt-BR',{day:'2-digit',month:'2-digit'})};
  const it=r=>{const p=CLI[r.base+'|'+r.cod]||{};const res=r.realizou?(r.positivou?`<em class="fp">✅ positivou${r.itens&&r.itens.length?' · '+esc(r.itens.slice(0,2).join(', '))+(r.itens.length>2?' +'+(r.itens.length-2):''):''}</em>`:'<em class="fn">🤝 visitou, sem venda</em>'):`<em class="fx">🚪 ${esc((r.motivo||'não atendido').toLowerCase())}</em>`;
-  return `<li><i class="fd ${r.base}"></i><div><b>${esc(p.n||r.cod)}</b>${res}</div><span>${rel(r.ts)}<small>${esc(BASES[r.base].nome)}</small></span></li>`};
- return `<section class="fv"><div class="fv-h"><b><i class="ao-vivo"></i>Ao vivo</b><span>As visitas aparecem aqui assim que o promotor finaliza</span></div>${L.length?`<ul>${L.map(it).join('')}</ul>`:`<div class="fv-0"><span>📡</span><b>Nenhuma visita ainda</b><small>Quando a rota começar, cada visita registrada aparece aqui em segundos.</small></div>`}</section>`}
+  return `<li data-fv="${esc(r.base+'|'+r.cod+'|'+r.dataPlanejada)}" tabindex="0" role="button" title="Abrir a visita e enviar no WhatsApp"><i class="fd ${r.base}"></i><div><b>${esc(p.n||r.cod)}${r.temFoto?' 📷':''}</b>${res}${r.waAt?'':'<em class="fw"> · 📤 não enviada</em>'}</div><span>${rel(r.ts)}<small>${esc(BASES[r.base].nome)}</small></span></li>`};
+ return `<section class="fv"><div class="fv-h"><b><i class="ao-vivo"></i>Ao vivo</b><span>Toque numa visita para ver e enviar no WhatsApp</span></div>${L.length?`<ul>${L.map(it).join('')}</ul>`:`<div class="fv-0"><span>📡</span><b>Nenhuma visita ainda</b><small>Quando a rota começar, cada visita registrada aparece aqui em segundos.</small></div>`}</section>`}
 function relogio(){const el=$('cdV');if(!el)return;const alvo=+el.dataset.alvo;let s=Math.max(0,Math.round((alvo-Date.now())/1000));
  if(!s){el.innerHTML='<b>Em campo</b>';return}const hh=Math.floor(s/3600),mm=Math.floor(s%3600/60),ss=s%60;const P=n=>String(n).padStart(2,'0');
  el.innerHTML=`${hh>=24?`<b>${Math.floor(hh/24)}</b><small>d</small>`:''}<b>${P(hh%24)}</b><small>h</small><b>${P(mm)}</b><small>min</small><b>${P(ss)}</b><small>s</small>`}
@@ -1137,7 +1320,7 @@ function mapSvg(){const W=640,H=420,la=DADOS.map(p=>p.la),lo=DADOS.map(p=>p.lo);
 
 /* ---------- painel do cliente ---------- */
 let FORM={};
-function openSide(b,cod,dt){CUR={b,cod,dt};FORM={realizou:null,positivou:null,itens:[],motivo:null,obs:'',novo:false};renderSide();$('side').classList.add('on');$('ov').classList.add('on');document.body.style.overflow='hidden'}
+function openSide(b,cod,dt){CUR={b,cod,dt};FORM={realizou:null,positivou:null,itens:[],motivo:null,obs:'',novo:false,foto:null,fotoSrc:null};renderSide();$('side').classList.add('on');$('ov').classList.add('on');document.body.style.overflow='hidden'}
 function closeSide(){CUR=null;PL=null;$('side').classList.remove('on');$('ov').classList.remove('on');document.body.style.overflow=''}
 $('ov').onclick=closeSide;
 function renderSide(){if(!CUR)return;const{b,cod,dt}=CUR;const p=CLI[b+'|'+cod];const B=BASES[b];const d=DATES.find(x=>x.iso==dt);const L=stopsDay(b,d);const idx=L.findIndex(x=>x.c==cod)+1;
@@ -1158,8 +1341,8 @@ function renderSide(){if(!CUR)return;const{b,cod,dt}=CUR;const p=CLI[b+'|'+cod];
  <dt>GC</dt><dd>${esc(p.gc)} · ${esc(p.ngc)}</dd><dt>Consultor</dt><dd>${esc(p.cv)} ${p.tcv?'· '+fone(p.tcv):''}</dd><dt>Supervisor</dt><dd>${esc(p.sv)} ${p.tsv?'· '+fone(p.tsv):''}</dd><dt>Pagamento</dt><dd>${esc(p.pag)}</dd>
  <dt>Ação</dt><dd>${esc(p.t)}</dd><dt>Endereço</dt><dd>${esc(p.en)}, ${esc(p.ba)}, ${esc(p.ci)}</dd><dt>CEP</dt><dd>${esc(p.cep)}</dd><dt>Coordenadas</dt><dd class="mono">${p.la}, ${p.lo}</dd>
  <dt>Base</dt><dd>${B.nome} · ${B.foco} · Semana ${p.s} · ${p.d} · parada ${p.o}</dd></dl></div>`;
- if(last&&!FORM.novo){h+=`<div class="res"><div style="font-weight:600">Visita registrada às ${hm(last.ts)}</div><div style="margin-top:4px">${last.realizou?(last.positivou?'Positivou: '+esc((last.itens||[]).join(', ')):'Atendido, não positivou'):'Não atendido · '+esc(last.motivo)}</div>${last.obs?`<div class="mu" style="margin-top:4px">Obs.: ${esc(last.obs)}</div>`:''}
-  <div class="row3" style="grid-template-columns:1fr 1fr"><button class="btn sm wa" data-wa="${esc(last.id)}" ${p.tcv?'':'disabled'}>Enviar ao consultor</button><button class="btn sm" data-wa2="${esc(last.id)}">Escolher contato</button></div></div>
+ if(last&&!FORM.novo){h+=`<div class="res"><div style="font-weight:600">Visita registrada às ${hm(last.ts)}</div><div style="margin-top:4px">${last.realizou?(last.positivou?'Positivou: '+esc((last.itens||[]).join(', ')):'Atendido, não positivou'):'Não atendido · '+esc(last.motivo)}</div>${last.obs?`<div class="mu" style="margin-top:4px">Obs.: ${esc(last.obs)}</div>`:''}${miniFoto(last)}
+  <div class="envio">${botoesEnvio(last,p)}</div></div>
   ${canReg()?'<button class="btn full" style="margin-top:10px" id="novo">+ Registrar outra visita</button>':''}`}
  else if(!canReg()){h+=`<div class="box mu">👁️ Seu acesso é só de visualização: você vê a rota e o histórico, mas não registra visitas.</div>`}
  else{const it=p.m.concat(B.outros);h+=`<div class="box"><div class="tl">Registrar visita</div>
@@ -1168,10 +1351,10 @@ function renderSide(){if(!CUR)return;const{b,cod,dt}=CUR;const p=CLI[b+'|'+cod];
    if(FORM.positivou===true)h+=`<div class="q">O que positivou? <span class="mu" style="font-weight:400">(marque um ou mais)</span></div><div class="optl">${it.map(x=>`<button class="opt chk${FORM.itens.includes(x)?' on':''}" data-it="${esc(x)}">${esc(x)}</button>`).join('')}</div>`}
   if(FORM.realizou===false)h+=`<div class="q">Motivo</div><div class="optl">${MOTIVOS.map(m=>`<button class="opt${FORM.motivo==m?' on':''}" data-mot="${m}">${m}</button>`).join('')}</div>`;
   h+=`<div class="q">Observação <span class="mu" style="font-weight:400">(opcional)</span></div><textarea id="obs" rows="3" placeholder="Ex.: comprador pediu tabela, sem espaço na gôndola...">${esc(FORM.obs)}</textarea>
-  <div class="err" id="err"></div><button class="btn dark full" id="fin">Finalizar visita</button>${last?'<button class="btn full" style="margin-top:8px" id="cancNovo">Cancelar</button>':''}</div>`}
+  ${FORM.realizou!==null?`<div class="q">📷 Foto da fachada <span class="mu" style="font-weight:600">(opcional)</span></div>${FORM.foto?`<div class="fto"><img src="${FORM.foto}" alt="Foto da fachada"><div><button class="btn sm" type="button" id="fEdit">✂️ Cortar / girar</button><button class="btn sm" type="button" id="fDel">Remover</button></div></div>`:`<div class="fcam-w"><label class="btn dark fcam">📷 Tirar foto<input type="file" accept="image/*" capture="environment" id="fCam" hidden></label><label class="btn fgal">🖼️ Galeria<input type="file" accept="image/*" id="fGal" hidden></label></div>`}`:''}<div class="err" id="err"></div><button class="btn dark full" id="fin">Finalizar visita</button>${last?'<button class="btn full" style="margin-top:8px" id="cancNovo">Cancelar</button>':''}</div>`}
  h+=`<div class="box"><div class="tl">Histórico de visitas</div>${H.length?H.map(r=>`<div class="hist"><div style="display:flex;gap:8px;align-items:center"><b class="mono">${dhmc(r.ts)}</b><span class="mu" style="font-size:12px">rota de ${br(r.dataPlanejada)}${r.por?' · '+esc(r.por):''}</span><span class="tag ${r.waAt?'ok':'wn'}" style="margin-left:auto">${r.waAt?'WhatsApp aberto '+dhmc(r.waAt):'Não enviado'}</span></div>
-  <div style="margin-top:4px">${r.realizou?(r.positivou?'Positivou: '+esc((r.itens||[]).join(', ')):'Atendido, não positivou'):'Não atendido · '+esc(r.motivo)}</div>${r.obs?`<div class="mu">Obs.: ${esc(r.obs)}</div>`:''}
-  <div class="row3" style="grid-template-columns:1fr 1fr"><button class="btn sm wa" data-wa="${esc(r.id)}" ${p.tcv?'':'disabled'}>Enviar ao consultor</button><button class="btn sm" data-wa2="${esc(r.id)}">Escolher contato</button></div></div>`).join(''):'<div class="mu">Nenhuma visita registrada.</div>'}</div></div>`;
+  <div style="margin-top:4px">${r.realizou?(r.positivou?'Positivou: '+esc((r.itens||[]).join(', ')):'Atendido, não positivou'):'Não atendido · '+esc(r.motivo)}</div>${r.obs?`<div class="mu">Obs.: ${esc(r.obs)}</div>`:''}${miniFoto(r)}
+  <div class="envio">${botoesEnvio(r,p)}</div></div>`).join(''):'<div class="mu">Nenhuma visita registrada.</div>'}</div></div>`;
  $('side').innerHTML=h;bindSide()}
 function bindSide(){const S=$('side');$('xClose').onclick=closeSide;
  const tg=$('tgInfo');tg.onclick=()=>{const i=$('info');const o=i.style.display=='none';i.style.display=o?'grid':'none';tg.textContent=o?'Mostrar −':'Mostrar +'};
@@ -1183,6 +1366,11 @@ function bindSide(){const S=$('side');$('xClose').onclick=closeSide;
  S.querySelectorAll('[data-mot]').forEach(x=>x.onclick=()=>{FORM.motivo=x.dataset.mot;keepScroll(renderSide)});
  const nv=$('novo');if(nv)nv.onclick=()=>{FORM={realizou:null,positivou:null,itens:[],motivo:null,obs:'',novo:true};keepScroll(renderSide)};
  const cn=$('cancNovo');if(cn)cn.onclick=()=>{FORM.novo=false;keepScroll(renderSide)};
+ [$('fCam'),$('fGal')].forEach(i=>{if(i)i.onchange=e=>{const f=e.target.files[0];e.target.value='';if(!f)return;editorFoto(f,d=>{FORM.foto=d;FORM.fotoSrc=f;keepScroll(renderSide)})}});
+ const fe=$('fEdit');if(fe)fe.onclick=()=>editorFoto(FORM.fotoSrc||FORM.foto,d=>{FORM.foto=d;keepScroll(renderSide)});
+ const fdl=$('fDel');if(fdl)fdl.onclick=()=>{FORM.foto=null;FORM.fotoSrc=null;keepScroll(renderSide)};
+ S.querySelectorAll('[data-waf]').forEach(x=>x.onclick=()=>enviaFoto(x.dataset.waf));
+ S.querySelectorAll('img[data-foto]').forEach(i=>{if(!FOTOS[i.dataset.foto])fotoDe(i.dataset.foto)});
  const fin=$('fin');if(fin)fin.onclick=finalizar}
 function keepScroll(fn){const s=$('side'),y=s.scrollTop;fn();s.scrollTop=y}
 function finalizar(){const e=$('err');
@@ -1192,8 +1380,9 @@ function finalizar(){const e=$('err');
  if(!FORM.realizou&&!FORM.motivo)return e.textContent='Escolha o motivo do não atendimento.';
  const{b,cod,dt}=CUR,p=CLI[b+'|'+cod],now=new Date();
  const r={id:cod+'-'+now.getTime(),cod,cliente:p.n,base:b,baseNome:BASES[b].nome+' · '+BASES[b].foco,prom:ME&&ME.papel=='promotor'?ME.nome:(C.PROMOTORES[b]||BASES[b].nome),por:ME?ME.nome:'',acao:p.t,dataPlanejada:dt,ts:now.toISOString(),
-  realizou:FORM.realizou,positivou:FORM.realizou?FORM.positivou:null,itens:FORM.realizou&&FORM.positivou?FORM.itens:[],motivo:FORM.realizou?'':FORM.motivo,obs:(FORM.obs||'').trim(),waAt:'',rev:1,gps:null};
+  realizou:FORM.realizou,positivou:FORM.realizou?FORM.positivou:null,itens:FORM.realizou&&FORM.positivou?FORM.itens:[],motivo:FORM.realizou?'':FORM.motivo,obs:(FORM.obs||'').trim(),waAt:'',rev:1,gps:null,temFoto:!!FORM.foto,fotoOk:false};if(FORM.foto){FOTOS[r.id]=FORM.foto;IDB.set(r.id,FORM.foto)}
  upsertLocal(r,true);FORM.novo=false;toast('Visita registrada ✓');renderSide();render(true);$('side').scrollTop=0;sync();
+ if(WA().auto){const pd_=CLI[r.base+'|'+r.cod]||{};const dst=WA().principal=='consultor'&&!pd_.tcv?'contato':WA().principal;envia(r.id,dst)}
  if(navigator.geolocation)navigator.geolocation.getCurrentPosition(g=>{const c=REC[r.id];if(!c)return;upsertLocal(Object.assign({},c,{gps:[+g.coords.latitude.toFixed(6),+g.coords.longitude.toFixed(6)],rev:(c.rev||0)+1}),true);sync()},()=>{},{timeout:10000,maximumAge:60000})}
 
 /* ---------- leitura da planilha ---------- */
@@ -1376,7 +1565,7 @@ function vAdmin(){
  if(!isAdm())return '<div class="warnbox"><div class="t">Acesso restrito</div>Só o administrador entra aqui.</div>';
  if(!ADMP){loadAdm().then(()=>render(true)).catch(e=>{if(isAuth(e))sair('Sua sessão expirou. Entre de novo.');else{ADMP={erro:errTxt(e)};render(true)}});return '<div class="empty">Carregando…</div>'}
  if(ADMP.erro)return `<div class="warnbox"><div class="t">Erro</div>${esc(ADMP.erro)}</div><button class="btn" id="adRetry">Tentar de novo</button>`;
- const c=ADMP.config||{};const tabs=[['planilha','Planilha'],['usuarios','Usuários'],['acessos','Acessos'],['config','Configuração'],['visitas','Visitas'],['regras','Como funciona']];
+ const c=ADMP.config||{};const tabs=[['planilha','Planilha'],['usuarios','Usuários'],['acessos','Acessos'],['config','Configuração'],['visitas','Visitas'],['whats','WhatsApp'],['regras','Como funciona']];
  const grp=route()=='gestao'?'gestao':'planilha';if(grp=='planilha')ATAB='planilha';else if(ATAB=='planilha')ATAB='usuarios';
  let h=secHead('Administração',grp=='planilha'?'Planilha':'Gestão',`Base no banco: <b>${ADMP.clientes}</b> clientes${c.base_atualizada_em?' · atualizada em '+dhm(c.base_atualizada_em):''} · <b>${ADMP.visitas}</b> visitas · <b>${ADMP.usuarios.filter(u=>u.ativo).length}</b> usuários ativos`);
  if(grp=='gestao')h+=`<div class="fchips">${tabs.filter(t=>t[0]!='planilha').map(([k,l])=>`<button class="fchip" data-atab="${k}" aria-pressed="${ATAB==k}">${l}</button>`).join('')}</div>`;
@@ -1414,11 +1603,22 @@ function vAdmin(){
    return `<div class="acc-row"><b>${esc(nm)}</b>${us?`<span class="acc-ok">✓ acesso criado (${us.base?esc(BASES[us.base].foco):'sem base'})</span><button class="btn sm" data-usr="${us.id}">Trocar código</button>`:`<span class="mu" style="font-size:13px">sem acesso ainda</span><button class="btn sm red" data-mkacc="${x}" data-nm="${esc(nm)}">Criar acesso desta rota</button>`}</div>`}).join('')}</div>
   <div class="err" id="cfErr"></div><button class="btn red full" id="cfSalvar">Salvar configuração</button></div>`}
  if(ATAB=='regras')h+=vRegras(c);
- if(ATAB=='visitas'){h+=`<div class="panel"><div class="mu" style="margin-bottom:10px">${ADMP.visitas} visitas registradas no banco.</div><button class="btn red" id="adVis">⬇ Baixar visitas em Excel</button></div>`}
+ if(ATAB=='whats')h+=vWhats();
+ if(ATAB=='visitas'){const V=recs().filter(r=>(VF.b=='todas'||r.base==VF.b)&&(!VF.pend||!r.waAt)).sort((a,c)=>c.ts.localeCompare(a.ts));
+  h+=`<div class="panel"><div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:10px"><span class="mu">${ADMP.visitas} visitas no banco</span><span style="flex:1"></span><button class="btn red sm" id="adVis">⬇ Baixar em Excel</button></div>
+  <div class="vf">${[['todas','Todas'],['b1',BASES.b1.nome],['b2',BASES.b2.nome]].map(([k,l])=>`<button class="fchip${VF.b==k?' on':''}" data-vf="${k}">${esc(l)}</button>`).join('')}<button class="fchip${VF.pend?' on':''}" data-vfp="1">📤 Só não enviadas</button></div>
+  ${V.length?`<div class="vl">${V.slice(0,80).map(r=>{const p=CLI[r.base+'|'+r.cod]||{};const res=r.realizou?(r.positivou?'✅ Positivou'+(r.itens&&r.itens.length?': '+esc(r.itens.join(', ')):''):'🤝 Sem venda'):'🚪 '+esc(r.motivo||'Não atendido');
+   return `<div class="vr"><i class="fd ${r.base}"></i><div class="vr-t"><b>${esc(p.n||r.cod)}${r.temFoto?' 📷':''}</b><small>${dhmc(r.ts)} · ${esc(BASES[r.base].nome)} · ${res}${r.obs?' · '+esc(r.obs):''}</small><small class="${r.waAt?'ok':'pend'}">${r.waAt?'WhatsApp aberto '+dhmc(r.waAt):'📤 Não enviada'}</small></div>
+   <div class="vr-a">${botoesEnvio(r,p)}<button class="btn sm" data-fv="${esc(r.base+'|'+r.cod+'|'+r.dataPlanejada)}">Ver</button></div></div>`}).join('')}</div>${V.length>80?'<div class="mu" style="margin-top:8px">Mostrando as 80 mais recentes. Baixe o Excel para ver todas.</div>':''}`
+  :'<div class="mu" style="padding:16px 0">Nenhuma visita aqui ainda.</div>'}</div>`}
  return h}
+document.addEventListener('click',e=>{const ev=e.target.closest('[data-env]');if(!ev)return;e.preventDefault();e.stopPropagation();const i=ev.dataset.env.lastIndexOf('|');envia(ev.dataset.env.slice(0,i),ev.dataset.env.slice(i+1))},true);
+document.addEventListener('click',e=>{const vf=e.target.closest('[data-ver-foto]');if(vf){e.preventDefault();return verFoto(vf.dataset.verFoto)}});
+document.addEventListener('click',e=>{const t=e.target.closest('[data-fv]');if(!t||e.target.closest('[data-wa],[data-wa2]'))return;const[b,cod,dt]=t.dataset.fv.split('|');if(!CLI[b+'|'+cod])return toast('Cliente não está mais na base');if(!DATES.find(x=>x.iso==dt))return toast('Essa data está fora do período configurado');openSide(b,cod,dt)});
+document.addEventListener('keydown',e=>{if(e.key=='Enter'&&e.target.matches&&e.target.matches('li[data-fv]'))e.target.click()});
 if(!window.__semAbrirArq){window.__semAbrirArq=1;['dragover','drop'].forEach(ev=>window.addEventListener(ev,e=>{if(e.dataTransfer&&[...e.dataTransfer.types].includes('Files'))e.preventDefault()}))}
-function bindAdmin(){const A=$('app');bindGerador();const rt=$('adRetry');if(rt)rt.onclick=()=>{ADMP=null;render()};
- A.querySelectorAll('[data-atab]').forEach(b=>b.onclick=()=>{ATAB=b.dataset.atab;RESTO=null;render()});
+function bindAdmin(){const A=$('app');bindGerador();bindWhats();A.querySelectorAll('[data-vf]').forEach(x=>x.onclick=()=>{VF.b=x.dataset.vf;render(true)});A.querySelectorAll('[data-vfp]').forEach(x=>x.onclick=()=>{VF.pend=!VF.pend;render(true)});A.querySelectorAll('#app [data-wa]').forEach(x=>x.onclick=()=>sendWA(x.dataset.wa,true));A.querySelectorAll('#app [data-wa2]').forEach(x=>x.onclick=()=>sendWA(x.dataset.wa2,false));A.querySelectorAll('#app [data-waf]').forEach(x=>x.onclick=()=>enviaFoto(x.dataset.waf));const rt=$('adRetry');if(rt)rt.onclick=()=>{ADMP=null;render()};
+ A.querySelectorAll('[data-atab]').forEach(b=>b.onclick=()=>{ATAB=b.dataset.atab;RESTO=null;WAED=null;render();if(ATAB=='visitas')sync()});
  const mo=$('adModelo');if(mo)mo.onclick=async()=>{try{const X=await loadXLSX();
    const rows=DADOS.slice().sort((a,b)=>a.b.localeCompare(b.b)||a.s-b.s||['Seg','Ter','Qua','Qui','Sex'].indexOf(a.d)-['Seg','Ter','Qua','Qui','Sex'].indexOf(b.d)||a.o-b.o).map(p=>[BASES[p.b].nome,p.c,p.s,p.d,p.o,p.n,p.rz,p.doc,p.seg,p.can,p.sub,p.ci,p.ba,p.en,p.cep,p.la,p.lo,p.t,p.p,p.va,p.pd,p.m.join(' | '),p.ult,p.dv,p.ro,p.st,p.gc,p.ngc,p.cv,p.tcv,p.sv,p.tsv,p.tc,p.pag]);
    const ws=X.utils.aoa_to_sheet([HEAD_MODELO].concat(rows));ws['!cols']=HEAD_MODELO.map(h=>({wch:Math.max(8,Math.min(40,h.length+4))}));const wb=X.utils.book_new();X.utils.book_append_sheet(wb,ws,'Base');X.writeFile(wb,'Base_NN_Field.xlsx')}catch(e){toast(e.message)}};
