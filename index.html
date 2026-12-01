@@ -582,6 +582,20 @@ details summary{cursor:pointer;font-weight:600}
 .pc-chat .wa-msg{max-width:96%}
 .pc-av{margin-top:10px;font-size:12.5px;font-weight:600;color:var(--ink-2);background:color-mix(in srgb,var(--pag) 12%,var(--card));padding:8px 12px;border-radius:12px}
 .pc-bt{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}.pc-bt .btn{min-height:48px}.pc-bt .btn.wa{grid-column:1/-1}
+/* ---------- celular: rota mais compacta ---------- */
+@media (max-width:600px){
+ .stop{padding:10px 12px;gap:10px;border-radius:16px;margin-bottom:6px}
+ .stop .n{width:30px;height:30px;border-radius:10px;font-size:13px}
+ .stop .nm{font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+ .stop .ad{font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+ .stop .tags{margin-top:4px;gap:4px}.stop .tag{font-size:10.5px;padding:2px 7px}
+ .stop>div:nth-child(2){min-width:0}
+ .dayblk{padding:14px;border-radius:20px}.dayblk .tt{font-size:19px}
+ .maps{gap:6px}.maps .btn{min-height:40px;font-size:13px}
+ .motor-cta{padding:10px 12px;border-radius:16px}.motor-cta .mc-ic{width:34px;height:34px;font-size:17px}.motor-cta b{font-size:15.5px}.motor-cta small{font-size:11.5px}
+ .pc-btn{min-height:42px;font-size:13.5px}
+ .dchip{min-width:54px;padding:8px 4px}.dchip .d{font-size:20px}
+}
 /* ---------- aviso rápido ---------- */
 .toast{position:fixed;left:50%;bottom:calc(92px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);z-index:300;background:var(--ink);color:var(--bg);padding:11px 18px;border-radius:999px;font-size:13.5px;font-weight:700;box-shadow:0 12px 30px -12px rgba(0,0,0,.6);max-width:calc(100% - 32px);text-align:center;display:none}
 

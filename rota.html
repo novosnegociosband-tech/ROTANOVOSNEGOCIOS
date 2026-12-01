@@ -129,6 +129,53 @@ button,input,select{font:inherit;color:inherit}a{color:inherit}
 .wa-msg{max-width:96%;margin-left:auto;background:#005c4b;color:#e9edef;border-radius:12px 4px 12px 12px;padding:4px}.wa-txt2{padding:6px 8px 10px;font-size:13.5px;line-height:1.45;word-break:break-word}.wa-txt2 u{color:#53bdeb;text-decoration:none}
 .pc-av{margin-top:10px;font-size:12.5px;font-weight:600;color:var(--ink-2);background:var(--pag-soft);padding:8px 12px;border-radius:12px}
 .pc-bt{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}.pc-bt .bt{height:50px;width:100%}.pc-bt .bt.wa{grid-column:1/-1}
+/* ---------- abas (formato de menu) ---------- */
+.tp{display:flex;align-items:center;gap:10px;margin:8px 0 10px}
+.tp-ola small{display:block;font-size:12.5px;color:var(--ink-3);font-weight:700}.tp-ola b{display:block;font-family:var(--display);font-weight:800;font-size:24px;letter-spacing:-.03em;line-height:1.1}
+.tp-rk{margin-left:auto;font-size:12.5px;font-weight:800;background:var(--pag-soft);border:1px solid color-mix(in srgb,var(--pag) 35%,transparent);padding:6px 10px;border-radius:999px;white-space:nowrap}
+.abas{position:fixed;left:0;right:0;bottom:0;z-index:70;display:grid;grid-template-columns:repeat(5,1fr);padding:6px max(6px,env(safe-area-inset-left)) calc(6px + env(safe-area-inset-bottom));background:color-mix(in srgb,var(--card) 94%,transparent);backdrop-filter:blur(14px) saturate(1.3);-webkit-backdrop-filter:blur(14px) saturate(1.3);border-top:1px solid var(--line)}
+.abas button{position:relative;border:0;background:none;display:flex;flex-direction:column;align-items:center;gap:2px;padding:6px 2px;border-radius:14px;font-size:11px;font-weight:800;color:var(--ink-3);cursor:pointer;min-height:52px}
+.abas button span{font-size:20px;line-height:1.1;filter:grayscale(.6);opacity:.8;transition:transform .2s}
+.abas button[aria-selected="true"]{color:var(--acc);background:color-mix(in srgb,var(--acc) 10%,transparent)}.abas button[aria-selected="true"] span{filter:none;opacity:1;transform:translateY(-1px) scale(1.08)}
+.abas em{position:absolute;top:2px;right:calc(50% - 22px);min-width:18px;height:18px;border-radius:9px;background:var(--acc);color:#fff;font-style:normal;font-size:10.5px;display:grid;place-items:center;padding:0 4px}
+.pane{display:none;animation:paneIn .25s ease}.pane.on{display:block}
+@keyframes paneIn{from{opacity:0;transform:translateY(6px)}}
+body.tem-abas .wrap{padding-bottom:calc(84px + env(safe-area-inset-bottom))}
+body.tem-abas.tem-prox .wrap{padding-bottom:calc(150px + env(safe-area-inset-bottom))}
+body.tem-abas .prox{bottom:calc(64px + env(safe-area-inset-bottom));border-top:0;border-radius:18px 18px 0 0}
+.hz{position:relative;overflow:hidden;display:flex;align-items:center;gap:12px;border-radius:24px;padding:16px 16px 16px 18px;color:#fff;background:radial-gradient(70% 90% at 100% 0%,rgba(255,255,255,.25),transparent 60%),linear-gradient(135deg,var(--g1),var(--g2));box-shadow:0 18px 36px -22px var(--acc)}
+.hz-l{flex:1;min-width:0}.hz-l small{display:block;font-size:11px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;opacity:.9}
+.hz-l>b{display:block;font-family:var(--display);font-weight:800;font-size:40px;letter-spacing:-.04em;line-height:1;margin-top:4px}.hz-l>b span{font-size:15px;letter-spacing:0;font-weight:700;opacity:.9}
+.hz-s{font-size:12.5px;font-weight:600;margin-top:6px;opacity:.95}
+.hz-r{position:relative;width:64px;height:64px;flex:none}.hz-r svg{width:100%;height:100%;transform:rotate(-90deg)}.hz-bg{fill:none;stroke:rgba(255,255,255,.22);stroke-width:6}.hz-fg{fill:none;stroke:#fff;stroke-width:6;stroke-linecap:round}
+.hz-r b{position:absolute;inset:0;display:grid;place-items:center;font-family:var(--display);font-weight:800;font-size:15px}
+.hz-emo{position:absolute;right:-6px;bottom:-14px;font-size:58px;opacity:.16;pointer-events:none}
+.k4{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:10px}
+.k4 div{min-width:0;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:10px 6px;text-align:center;box-shadow:var(--shadow)}
+.k4 b{display:block;font-family:var(--display);font-weight:800;font-size:19px;letter-spacing:-.02em;line-height:1}.k4 b small{font-size:11px;color:var(--ink-3)}
+.k4 span{display:block;font-size:10.5px;font-weight:700;color:var(--ink-3);margin-top:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pane .card{margin-top:10px;padding:14px;border-radius:22px}.pane .card h2{font-size:18px;margin-bottom:8px}
+.plano{margin:10px 0 8px}.plano b{font-size:27px}.ver-mapa{margin-left:auto;height:40px;padding:0 12px;font-size:13px}
+.pills span{font-size:12px;padding:5px 9px}
+.ph{display:flex;align-items:baseline;gap:8px;margin:6px 2px 4px}.ph h2{margin:0;font-family:var(--display);font-weight:800;font-size:19px}.ph small{margin-left:auto;font-size:12.5px;color:var(--ink-3);font-weight:700}
+#lParadas .st{padding:10px;border-radius:16px;margin-top:6px;gap:10px;min-height:0;background:var(--card);border:1px solid var(--line)}
+#lParadas .st .h{width:44px}#lParadas .st .h b{font-size:14.5px}
+#lParadas .st .n{font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#lParadas .st .a{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:12px}
+#lParadas .st .tags{margin-top:4px}#lParadas .tag{font-size:10.5px;padding:2px 7px}#lParadas .st .go{font-size:12.5px;padding:0}
+#lParadas .st>div:nth-child(2){flex:1}
+.pane[data-pane="mapa"] .mapa-w{margin-top:4px}.pane[data-pane="mapa"] .mapa{height:calc(100dvh - 330px);min-height:300px;max-height:560px}
+.pane[data-pane="mapa"] .acts{margin-top:10px}.pane[data-pane="mapa"] .acts .bt{height:46px}
+.why-d{margin-top:10px;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:12px 14px}.why-d summary{font-weight:800;cursor:pointer;list-style:none}.why-d summary::-webkit-details-marker{display:none}.why-d .why{margin:8px 0 0}
+.como-d summary{list-style:none;cursor:pointer}.como-d summary::-webkit-details-marker{display:none}.como-d summary h2{margin:0}.como-d[open] summary h2{margin-bottom:10px}
+.como-d summary h2::after{content:"›";margin-left:auto;font-size:22px;color:var(--ink-3);transition:transform .2s}.como-d[open] summary h2::after{transform:rotate(90deg)}
+.pane .vi{padding:10px;border-radius:16px;margin-top:6px}
+.pane .fil button{min-height:36px;padding:7px 11px;font-size:12.5px}
+.pc-btn{margin-top:10px}
+@media (max-width:380px){.k4 b{font-size:17px}.k4 span{font-size:9.5px}.hz-l>b{font-size:34px}.hz-r{width:54px;height:54px}}
+@media (min-width:760px){.abas{position:sticky;top:8px;bottom:auto;margin:0 0 12px;border:1px solid var(--line);border-radius:20px;box-shadow:var(--shadow);padding:6px}
+ .abas button{flex-direction:row;justify-content:center;gap:6px;font-size:13px;min-height:44px}.abas button span{font-size:17px}.abas em{position:static;margin-left:2px}
+ body.tem-abas .wrap{padding-bottom:30px}body.tem-abas .prox{bottom:0}}
+.wrap>.rodape{display:none}
 /* ---------- celular ---------- */
 body.tem-prox .wrap{padding-bottom:calc(104px + env(safe-area-inset-bottom))}
 .prox{position:fixed;left:0;right:0;bottom:0;z-index:60;padding:10px max(12px,env(safe-area-inset-left)) calc(10px + env(safe-area-inset-bottom));background:color-mix(in srgb,var(--card) 92%,transparent);backdrop-filter:blur(14px) saturate(1.3);-webkit-backdrop-filter:blur(14px) saturate(1.3);border-top:1px solid var(--line);box-shadow:0 -10px 30px -18px rgba(0,0,0,.35);transform:translateY(110%);transition:transform .45s cubic-bezier(.2,.9,.2,1)}
@@ -337,7 +384,7 @@ $('#fLogin').onsubmit=async e=>{e.preventDefault();const n=$('#lNome').value.tri
   TOKEN=j.token;ME=j.me;try{localStorage.setItem('nnfield-token',TOKEN);localStorage.setItem('nnfield-me',JSON.stringify(ME))}catch(x){}carrega()}
  catch(x){$('#lMsg').textContent=/fetch|network/i.test(x.message)?'Sem internet. Tente de novo.':x.message}finally{$('#lBtn').disabled=false;$('#lBtn').textContent='Entrar'}};
 /* dados */
-let C,DADOS=[],REC=[],RANK=[],B='b1',FIL='todas';
+let C,DADOS=[],REC=[],RANK=[],B='b1',FIL='todas',ABA='hoje';try{ABA=sessionStorage.getItem('nnf-aba')||'hoje'}catch(e){}
 function calendario(cfg){const out=[];const a=pd(String(cfg.periodo_inicio).slice(0,10)),b=pd(String(cfg.periodo_fim).slice(0,10)),s1=pd(String(cfg.semana1_segunda).slice(0,10)),fer=new Set(String(cfg.feriados||'').split(/[,;\s]+/).filter(Boolean));
  for(let d=new Date(a);d<=b;d.setDate(d.getDate()+1)){const w=d.getDay();if(w<1||w>5||fer.has(iso(d)))continue;const mon=new Date(d);mon.setDate(d.getDate()-(w-1));const wk=Math.round((mon-s1)/(7*864e5));out.push({iso:iso(d),dia:WD[w],sem:((wk%2)+2)%2==0?1:2})}return out}
 async function carrega(){$('#vLogin').hidden=true;$('#vPainel').hidden=false;$('#vPainel').innerHTML='<div class="carr">Carregando a sua rota…</div>';$('#btSair').hidden=false;
@@ -364,28 +411,37 @@ async function desenha(){document.body.classList.toggle('r2',B=='b2');document.t
  // ranking
  const rk=RANK.map(r=>Object.assign({},r,{pp:r.realizados?r.positivados/r.realizados:-1})).sort((a,b)=>b.pp-a.pp||b.visitados-a.visitados);const pos1=rk.findIndex(r=>r.base==B)+1;
  const h=new Date().getHours();const sau=h<12?'Bom dia,':h<18?'Boa tarde,':'Boa noite,';
- let o=`<p class="ola">${sau}</p><h1 class="nome"><em>${esc(promNome(B)!='Promotor'?promNome(B):ME.nome)}</em> 👋</h1>`;
- if(rk.length>1&&rk.some(r=>r.realizados))o+=`<div class="rank">🏆 ${esc(rotaNome(B))} está em ${pos1}º lugar em positivação entre ${rk.length} rotas</div>`;
+ const nomeP=promNome(B)!='Promotor'?promNome(B):ME.nome;const nt=hoje.length,nf=feitos.length,R=24,CC=2*Math.PI*R;
+ let o=`<div class="tp"><div class="tp-ola"><small>${sau}</small><b>${esc(nomeP.split(' ')[0])} 👋</b></div>${rk.length>1&&rk.some(r=>r.realizados)?`<span class="tp-rk" title="Ranking de positivação">🏆 ${pos1}º de ${rk.length}</span>`:''}</div>`;
  if(ME.papel!='promotor')o+=`<div class="troca">${['b1','b2'].map(b=>`<a href="?r=${b=='b1'?1:2}" class="${b==B?'on':''}">${esc(rotaNome(b))} · ${foco(b)}</a>`).join('')}</div>`;
- if(prox)o+=`<section class="hero"><div class="emo">${B=='b1'?'🍹':'🍬'}</div><div class="ey">${dHoje?'Rota de hoje':'Próxima rota'} · ${brl(prox.iso)}</div><div class="big">${hoje.length} <small>PDVs</small></div>
-  <div class="ln">⏳ ${hoje.length-feitos.length} para visitar · ✅ ${feitos.length} feitas · 🎯 ${posH.length} positivaram</div><div class="bar"><i style="width:${hoje.length?feitos.length/hoje.length*100:0}%"></i></div></section>`;
- if(prox&&hoje.length)o+=`<button class="pc-btn" id="btPrest" type="button">📊 Prestação de contas do dia <small>· ${feitos.length}/${hoje.length}</small></button>`;
- else o+=`<section class="hero"><div class="ey">Rota</div><div class="big">Sem rota</div><div class="ln">Não há datas no período configurado.</div></section>`;
- o+=`<div class="kp"><div class="kc"><div class="e">📍</div><b>${vis}<small style="font-size:.5em;color:var(--ink-3)"> /${lista.length}</small></b><span>clientes visitados no mês</span></div>
- <div class="kc"><div class="e">🎯</div><b>${pct(pos.length,rea)}</b><span>positivação (${pos.length} de ${rea})</span></div>
- <div class="kc"><div class="e">🔁</div><b>${reat}</b><span>clientes reativados</span></div><div class="kc"><div class="e">🛣️</div><b>${Math.round(kmMes)}</b><span>km planejados no mês</span></div></div>`;
+ const ABAS=[['hoje','🏠','Hoje'],['mapa','🗺️','Mapa'],['paradas','📍','Paradas'],['missao','🎯','Missão'],['visitas','🧾','Visitas']];
+ o+=`<nav class="abas" role="tablist" aria-label="Seções">${ABAS.map(([k,ic,l])=>`<button role="tab" data-aba="${k}" aria-selected="${ABA==k}"><span>${ic}</span>${l}${k=='paradas'&&nt?`<em>${nt-nf}</em>`:''}</button>`).join('')}</nav>`;
+ // HOJE
+ o+=`<section class="pane" data-pane="hoje">`;
+ o+=prox?`<div class="hz"><div class="hz-l"><small>${dHoje?'Rota de hoje':'Próxima rota'} · ${brl(prox.iso)}</small><b>${nt-nf}<span> para visitar</span></b><div class="hz-s">✅ ${nf} feitas · 🎯 ${posH.length} positivaram · ${nt} no dia</div></div>
+  <div class="hz-r"><svg viewBox="0 0 60 60"><circle cx="30" cy="30" r="${R}" class="hz-bg"/><circle cx="30" cy="30" r="${R}" class="hz-fg" style="stroke-dasharray:${(CC*(nt?nf/nt:0)).toFixed(1)} ${CC.toFixed(1)}"/></svg><b>${nt?Math.round(nf/nt*100):0}%</b></div><span class="hz-emo">${B=='b1'?'🍹':'🍬'}</span></div>`
+  :`<div class="hz"><div class="hz-l"><small>Rota</small><b>Sem rota</b><div class="hz-s">Não há datas no período configurado.</div></div></div>`;
+ o+=`<div class="k4"><div><b>${vis}<small>/${lista.length}</small></b><span>📍 visitados</span></div><div><b>${pct(pos.length,rea)}</b><span>🎯 positivação</span></div><div><b>${reat}</b><span>🔁 reativados</span></div><div><b>${Math.round(kmMes)}</b><span>🛣️ km no mês</span></div></div>`;
  o+=`<section class="card" id="cDia"><h2>⚡ Seu dia</h2><div class="sub">Calculando trânsito, chuva e a melhor ordem…</div></section>`;
- // missão
- const pend=hoje.filter(x=>!ultimo(x.cod,prox.iso));const mc={};pend.forEach(x=>x.missao.forEach(m=>mc[m]=(mc[m]||0)+1));const me=Object.entries(mc).sort((a,b)=>b[1]-a[1]).slice(0,8);
- o+=`<section class="card"><h2>🎯 Missão do dia</h2><div class="sub">SKUs para positivar nos PDVs que faltam</div>${me.length?`<div class="mis">${me.map(([k,v])=>`<span>${esc(k)}<b>${v} PDV${v>1?'s':''}</b></span>`).join('')}</div>`:'<div class="vazio">Missão cumprida por hoje 🎉</div>'}</section>`;
- o+=`<section class="card" id="cParadas"><h2>📍 Paradas ${dHoje?'de hoje':'da próxima rota'} <small>${hoje.length}</small></h2><div id="lParadas"></div></section>`;
- o+=`<section class="card"><h2>💡 Como funciona</h2><div class="como">
+ if(prox&&nt)o+=`<button class="pc-btn" id="btPrest" type="button">📊 Prestação de contas do dia <small>· ${nf}/${nt}</small></button>`;
+ o+=`</section>`;
+ // MAPA
+ o+=`<section class="pane" data-pane="mapa"><div id="cMapa"><div class="vazio">Calculando o trajeto…</div></div></section>`;
+ // PARADAS
+ o+=`<section class="pane" data-pane="paradas"><div class="ph"><h2>📍 Paradas ${dHoje?'de hoje':'da próxima rota'}</h2><small>${nf}/${nt} feitas</small></div><div id="lParadas"></div></section>`;
+ // MISSÃO
+ const pend=prox?hoje.filter(x=>!ultimo(x.cod,prox.iso)):[];const mc={};pend.forEach(x=>x.missao.forEach(m=>mc[m]=(mc[m]||0)+1));const me=Object.entries(mc).sort((a,b)=>b[1]-a[1]).slice(0,10);
+ o+=`<section class="pane" data-pane="missao"><section class="card"><h2>🎯 Missão do dia</h2><div class="sub">SKUs para positivar nos PDVs que faltam</div>${me.length?`<div class="mis">${me.map(([k,v])=>`<span>${esc(k)}<b>${v} PDV${v>1?'s':''}</b></span>`).join('')}</div>`:'<div class="vazio">Missão cumprida por hoje 🎉</div>'}</section>
+ <details class="card como-d"><summary><h2>💡 Como funciona</h2></summary><div class="como">
  <div><i>🗓️</i><span><b>20 PDVs por dia, a cada 15 dias</b>Semana 1 e Semana 2 se alternam. Cada PDV entra no dia em que o vendedor também passa.</span></div>
  <div><i>🎯</i><span><b>Cada PDV tem uma missão</b>São os produtos mais vendidos no segmento que aquele cliente ainda não comprou.</span></div>
  <div><i>⚡</i><span><b>A ordem pensa por você</b>O motor olha ruas de verdade, chuva prevista e trânsito por horário, e escolhe entre 4 opções.</span></div>
- <div><i>✅</i><span><b>Registrou, mandou</b>Toque em "Registrar" na parada: o app abre a ficha do cliente e manda o resumo no WhatsApp do consultor.</span></div></div></section>`;
- o+=`<section class="card"><h2>🧾 Minhas visitas <small>${L.length}</small></h2><div class="fil">${[['todas','Todas'],['p','✅ Positivou'],['n','⏳ Não positivou'],['x','✕ Não atendido']].map(([k,l])=>`<button data-f="${k}" class="${FIL==k?'on':''}">${l}</button>`).join('')}</div><div id="lVis"></div></section>`;
- $('#vPainel').innerHTML=o;
+ <div><i>✅</i><span><b>Registrou, mandou</b>Toque em "Registrar" na parada: o app abre a ficha do cliente e manda o resumo no WhatsApp.</span></div></div></details></section>`;
+ // VISITAS
+ o+=`<section class="pane" data-pane="visitas"><div class="ph"><h2>🧾 Minhas visitas</h2><small>${L.length} no período</small></div><div class="fil">${[['todas','Todas'],['p','✅ Positivou'],['n','🤝 Sem venda'],['x','🚪 Não atendido']].map(([k,l])=>`<button data-f="${k}" class="${FIL==k?'on':''}">${l}</button>`).join('')}</div><div id="lVis"></div></section>`;
+ $('#vPainel').innerHTML=o;document.body.classList.add('tem-abas');
+ const mostraAba=k=>{ABA=k;try{sessionStorage.setItem('nnf-aba',k)}catch(e){}document.querySelectorAll('.abas [data-aba]').forEach(x=>x.setAttribute('aria-selected',x.dataset.aba==k));document.querySelectorAll('.pane').forEach(x=>x.classList.toggle('on',x.dataset.pane==k));window.scrollTo(0,0);if(k=='mapa'&&window.__mapaFix)setTimeout(window.__mapaFix,60)};
+ document.querySelectorAll('.abas [data-aba]').forEach(x=>x.onclick=()=>mostraAba(x.dataset.aba));mostraAba(ABA);
  const bp=$('#btPrest');if(bp)bp.onclick=()=>{let k=0;for(let i=1;i<hoje.length;i++)k+=NNMotor.hv([hoje[i-1].lat,hoje[i-1].lng],[hoje[i].lat,hoje[i].lng])*(+C.km_fator||1.35);prestRota(hoje,prox,k)};
  const desVis=()=>{const cli={};lista.forEach(x=>cli[x.cod]=x);let V=REC.filter(x=>x.base==B).sort((a,b)=>b.ts.localeCompare(a.ts));
   if(FIL=='p')V=V.filter(r=>r.realizou&&r.positivou);if(FIL=='n')V=V.filter(r=>r.realizou&&!r.positivou);if(FIL=='x')V=V.filter(r=>!r.realizou);
@@ -413,11 +469,12 @@ async function desenha(){document.body.classList.toggle('r2',B=='b2');document.t
  const pts=[];if(P.start!=null)pts.push(P.pts[P.start]);o2.ordem.forEach(i=>pts.push(P.pts[i]));if(P.end!=null)pts.push(P.pts[P.end]);
  let mp='',i=0;const ss=pts.map(p=>p[0].toFixed(6)+','+p[1].toFixed(6));while(i<ss.length){const seg=ss.slice(i,i+10);if(seg.length<2)break;mp+=`<a class="bt acc" target="_blank" rel="noopener" href="https://www.google.com/maps/dir/${seg.join('/')}">🧭 ${i?'Continuar':'Começar'} no Maps${ss.length>10?` · ${i+1}–${i+seg.length}`:''}</a>`;i+=9}
  $('#cDia').innerHTML=`<h2>⚡ Seu dia <small>${o2.ic} ${o2.nome}</small></h2>${cl.length?`<div class="wx">${cl.map(x=>`<div class="wxh${x.ch?' ch':''}"><small>${x.h}h</small><span>${x.ic}</span><b>${x.t}°</b><em>${x.pp}%</em></div>`).join('')}</div>`:''}
- <div class="plano"><div><small>Saída</small><b>${H(P.ctx.ini)}</b></div><span>→</span><div><small>Término previsto</small><b>${H(s.fim)}</b></div></div>
- <div class="pills"><span>🛣️ ${s.km.toFixed(1)} km</span><span>🚦 +${Math.round(s.extra)} min trânsito</span><span>☔ ${Math.round(s.chuvaMin)} min na chuva</span><span>⏱️ ${P.ctx.serv} min/visita</span></div>
- <div class="mapa-w" id="mapaW"><div class="mapa" id="mapaRota" role="img" aria-label="Mapa com o trajeto do dia"></div><div class="mp-bar"><span id="mpLeg">Carregando o mapa…</span><button id="mpReplay" type="button">▶ Rever trajeto</button></div><button class="mp-full" id="mpFull" type="button" aria-label="Ampliar o mapa">⛶</button><div class="mp-dica" id="mpDica">Toque em ⛶ para mexer no mapa</div></div>
- <ul class="why">${P.por.slice(0,4).map(x=>`<li>${esc(x)}</li>`).join('')}</ul>
- <div class="acts">${mp}<a class="bt" href="index.html#base${B=='b1'?1:2}?plano=${prox.iso}">Ver as 4 opções</a></div>`;
+ <div class="plano"><div><small>Saída</small><b>${H(P.ctx.ini)}</b></div><span>→</span><div><small>Término previsto</small><b>${H(s.fim)}</b></div><button class="bt ver-mapa" type="button" data-ir="mapa">🗺️ Mapa</button></div>
+ <div class="pills"><span>🛣️ ${s.km.toFixed(1).replace('.',',')} km</span><span>🚦 +${Math.round(s.extra)} min</span><span>☔ ${Math.round(s.chuvaMin)} min chuva</span><span>⏱️ ${P.ctx.serv} min/visita</span></div>`;
+ $('#cMapa').innerHTML=`<div class="mapa-w" id="mapaW"><div class="mapa" id="mapaRota" role="img" aria-label="Mapa com o trajeto do dia"></div><div class="mp-bar"><span id="mpLeg">Carregando o mapa…</span><button id="mpReplay" type="button">▶ Rever</button></div><button class="mp-full" id="mpFull" type="button" aria-label="Ampliar o mapa">⛶</button><div class="mp-dica" id="mpDica">Toque em ⛶ para mexer no mapa</div></div>
+ <div class="acts">${mp}<a class="bt" href="index.html#base${B=='b1'?1:2}?plano=${prox.iso}">Ver as 4 opções</a></div>
+ <details class="why-d"><summary>🔎 Por que essa ordem?</summary><ul class="why">${P.por.slice(0,5).map(x=>`<li>${esc(x)}</li>`).join('')}</ul></details>`;
+ document.querySelectorAll('[data-ir]').forEach(x=>x.onclick=()=>{const t=document.querySelector(`.abas [data-aba="${x.dataset.ir}"]`);if(t)t.click()});
  const lin=x=>`index.html#base${B=='b1'?1:2}?cli=${encodeURIComponent(x.cod)}&dt=${prox.iso}`;
  const pinos=[];if(P.start!=null)pinos.push({la:P.pts[P.start][0],lo:P.pts[P.start][1],n:'Saída (casa)',tipo:'casa'});
  s.etas.forEach((e,k)=>{const x=ord[k];pinos.push({la:x.lat,lo:x.lng,n:x.nome,h:H(e.chega),tipo:'pdv',href:lin(x)})});
@@ -480,7 +537,7 @@ async function mapaRota(alvo,paradas,feitas){
  const tl=L.tileLayer(ESRI+(escuro?'World_Dark_Gray_Base':'World_Light_Gray_Base')+'/MapServer/tile/{z}/{y}/{x}',{maxZoom:16,maxNativeZoom:16,attribution:'© Esri, HERE, OpenStreetMap'}).addTo(map);
  const rot=L.tileLayer(ESRI+(escuro?'World_Dark_Gray_Reference':'World_Light_Gray_Reference')+'/MapServer/tile/{z}/{y}/{x}',{maxZoom:16,maxNativeZoom:16,pane:'overlayPane',opacity:.9}).addTo(map);
  let falhas=0;tl.on('tileerror',()=>{if(++falhas==4){map.removeLayer(tl);map.removeLayer(rot);L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'© OpenStreetMap'}).addTo(map)}});
- const todos=paradas.concat(feitas);const limites=L.latLngBounds(todos.map(p=>[p.la,p.lo]));const enquadra=()=>{map.invalidateSize();map.fitBounds(limites.pad(.12),{maxZoom:16,animate:false})};
+ const todos=paradas.concat(feitas);const limites=L.latLngBounds(todos.map(p=>[p.la,p.lo]));const enquadra=()=>{map.invalidateSize();map.fitBounds(limites.pad(.06),{maxZoom:16,animate:false})};
  map.setView(limites.getCenter(),13);requestAnimationFrame(enquadra);setTimeout(enquadra,120);
  const W=$('#mapaW'),bf=$('#mpFull'),dica=$('#mpDica');
  if(bf)bf.onclick=()=>{const on=!W.classList.contains('full');W.classList.toggle('full',on);document.body.style.overflow=on?'hidden':'';bf.textContent=on?'✕':'⛶';bf.setAttribute('aria-label',on?'Fechar o mapa':'Ampliar o mapa');
@@ -511,6 +568,7 @@ async function mapaRota(alvo,paradas,feitas){
  // só anima quando o mapa aparece na tela
  const io=new IntersectionObserver(es=>{if(es.some(e=>e.isIntersecting)){io.disconnect();setTimeout(anima,250)}},{threshold:.35});io.observe(box);
  const rb=$('#mpReplay');if(rb)rb.onclick=()=>anima();
+ window.__mapaFix=()=>{if(MAPA===map){enquadra();if(!traco.getLatLngs().length)anima()}};
  const lg=$('#mpLeg');if(lg)lg.textContent=G.ruas?'Traçado pelas ruas':'Traçado aproximado (sem conexão com o serviço de ruas)';
  setTimeout(()=>map.invalidateSize(),200)}
 /* início */
