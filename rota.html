@@ -92,7 +92,7 @@ button,input,select{font:inherit;color:inherit}a{color:inherit}
 .como b{display:block;font-size:15px}.como span{font-size:13.5px;color:var(--ink-2);line-height:1.45}
 .fil{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:6px}.fil button{border:0;border-radius:999px;padding:8px 13px;background:var(--card2);font-weight:700;font-size:13px;cursor:pointer}
 .fil button.on{background:linear-gradient(90deg,var(--g1),var(--acc));color:#fff}
-.vi{display:grid;grid-template-columns:40px 1fr auto;gap:10px;align-items:center;padding:12px;border-radius:18px;background:var(--card2);margin-top:8px}
+.vi{text-decoration:none;color:inherit;display:grid;grid-template-columns:40px 1fr auto;gap:10px;align-items:center;padding:12px;border-radius:18px;background:var(--card2);margin-top:8px}
 .vi i{font-style:normal;width:40px;height:40px;border-radius:12px;background:var(--card);display:grid;place-items:center;font-size:18px}
 .vi b{display:block;font-size:14.5px}.vi small{display:block;font-size:12.5px;color:var(--ink-3);font-weight:600;margin-top:2px}
 .vi em{font-style:normal;font-size:12px;font-weight:800;text-align:right}.vi em.p{color:var(--bon)}.vi em.n{color:var(--pag)}.vi em.x{color:var(--bad)}
@@ -176,6 +176,31 @@ body.tem-abas .prox{bottom:calc(64px + env(safe-area-inset-bottom));border-top:0
  .abas button{flex-direction:row;justify-content:center;gap:6px;font-size:13px;min-height:44px}.abas button span{font-size:17px}.abas em{position:static;margin-left:2px}
  body.tem-abas .wrap{padding-bottom:30px}body.tem-abas .prox{bottom:0}}
 .wrap>.rodape{display:none}
+.flb{position:fixed;inset:0;z-index:500;background:rgba(0,0,0,.88);display:grid;place-items:center;padding:16px;cursor:zoom-out}
+.flb img{max-width:100%;max-height:100%;border-radius:12px}.flb button{position:absolute;top:max(14px,env(safe-area-inset-top));right:14px;width:44px;height:44px;border-radius:50%;border:0;background:rgba(255,255,255,.18);color:#fff;font-size:18px}
+.fed{position:fixed;inset:0;z-index:500;background:#0b0b0e;color:#fff;display:flex;flex-direction:column;touch-action:none}
+.fed-top{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:max(12px,env(safe-area-inset-top)) 12px 10px}
+.fed-top b{font-size:16px}.fed-top button{height:44px;padding:0 16px;border-radius:14px;border:0;font-weight:800;font-size:14.5px;cursor:pointer}
+.fed-x{background:rgba(255,255,255,.12);color:#fff}.fed-ok{background:#2fc27a;color:#06140d}
+.fed-area{flex:1;display:grid;place-items:center;min-height:0;overflow:hidden}
+.fed-stage{position:relative}.fed-stage canvas{display:block}
+.fed-box{position:absolute;box-shadow:0 0 0 9999px rgba(0,0,0,.6);outline:2px solid #fff;cursor:move;touch-action:none}
+.fed-g{position:absolute;inset:0;pointer-events:none;background:linear-gradient(90deg,transparent 33%,rgba(255,255,255,.35) 33%,rgba(255,255,255,.35) calc(33% + 1px),transparent calc(33% + 1px),transparent 66%,rgba(255,255,255,.35) 66%,rgba(255,255,255,.35) calc(66% + 1px),transparent calc(66% + 1px)),linear-gradient(180deg,transparent 33%,rgba(255,255,255,.35) 33%,rgba(255,255,255,.35) calc(33% + 1px),transparent calc(33% + 1px),transparent 66%,rgba(255,255,255,.35) 66%,rgba(255,255,255,.35) calc(66% + 1px),transparent calc(66% + 1px))}
+.fed-box i{position:absolute;width:28px;height:28px;border:4px solid #fff;touch-action:none}
+.fed-box i[data-h=nw]{left:-5px;top:-5px;border-right:0;border-bottom:0;cursor:nwse-resize}.fed-box i[data-h=ne]{right:-5px;top:-5px;border-left:0;border-bottom:0;cursor:nesw-resize}
+.fed-box i[data-h=sw]{left:-5px;bottom:-5px;border-right:0;border-top:0;cursor:nesw-resize}.fed-box i[data-h=se]{right:-5px;bottom:-5px;border-left:0;border-top:0;cursor:nwse-resize}
+.fed-box i::after{content:"";position:absolute;inset:-12px}
+.fed-bar{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;padding:12px}
+.fed-bar button{height:42px;padding:0 14px;border-radius:999px;border:1px solid rgba(255,255,255,.2);background:rgba(255,255,255,.06);color:#fff;font-weight:700;cursor:pointer}
+.fed-bar button.on{background:#fff;color:#111}
+.fed-dica{text-align:center;font-size:12px;color:rgba(255,255,255,.55);padding:0 12px calc(12px + env(safe-area-inset-bottom))}
+.st-w{display:flex;align-items:stretch;gap:6px;margin-top:6px}.st-w .st{flex:1;min-width:0;margin-top:0}
+.st-cam{flex:none;width:48px;border-radius:16px;border:1px solid var(--line);background:var(--card);font-size:20px;cursor:pointer;display:grid;place-items:center;position:relative}
+.st-cam.tem{border-color:#2fc27a;background:color-mix(in srgb,#2fc27a 12%,var(--card))}.st-cam.tem::after{content:"✓";position:absolute;top:4px;right:4px;width:15px;height:15px;border-radius:50%;background:#2fc27a;color:#fff;font-size:9.5px;font-weight:800;display:grid;place-items:center}
+.prox .cam{flex:none;height:48px;min-width:48px;border-radius:15px;background:var(--card2);color:var(--ink);border:1px solid var(--line);font-size:19px;padding:0 10px;cursor:pointer}
+.cm-pop{position:fixed;z-index:200;min-width:220px;background:var(--card);border:1px solid var(--line);border-radius:18px;box-shadow:0 18px 40px -14px rgba(0,0,0,.5);padding:6px;animation:paneIn .18s ease}
+.cm-t{font-size:11.5px;font-weight:800;text-transform:uppercase;letter-spacing:.06em;color:var(--ink-3);padding:6px 10px 4px}
+.cm-pop button{display:flex;align-items:center;gap:8px;width:100%;min-height:46px;padding:0 10px;border:0;background:none;border-radius:12px;font:inherit;font-weight:700;font-size:15px;color:var(--ink);text-align:left;cursor:pointer}
 /* ---------- celular ---------- */
 body.tem-prox .wrap{padding-bottom:calc(104px + env(safe-area-inset-bottom))}
 .prox{position:fixed;left:0;right:0;bottom:0;z-index:60;padding:10px max(12px,env(safe-area-inset-left)) calc(10px + env(safe-area-inset-bottom));background:color-mix(in srgb,var(--card) 92%,transparent);backdrop-filter:blur(14px) saturate(1.3);-webkit-backdrop-filter:blur(14px) saturate(1.3);border-top:1px solid var(--line);box-shadow:0 -10px 30px -18px rgba(0,0,0,.35);transform:translateY(110%);transition:transform .45s cubic-bezier(.2,.9,.2,1)}
@@ -446,12 +471,12 @@ async function desenha(){document.body.classList.toggle('r2',B=='b2');document.t
  const desVis=()=>{const cli={};lista.forEach(x=>cli[x.cod]=x);let V=REC.filter(x=>x.base==B).sort((a,b)=>b.ts.localeCompare(a.ts));
   if(FIL=='p')V=V.filter(r=>r.realizou&&r.positivou);if(FIL=='n')V=V.filter(r=>r.realizou&&!r.positivou);if(FIL=='x')V=V.filter(r=>!r.realizou);
   $('#lVis').innerHTML=V.length?V.slice(0,40).map(r=>{const c=cli[r.cod]||{};const t=r.realizou?(r.positivou?['🎯','p','positivou']:['🤝','n','sem venda']):['🚪','x',esc(r.motivo||'não atendido').toLowerCase()];
-   return `<div class="vi"><i>${t[0]}</i><div><b>${esc(c.nome||r.cliente||r.cod)}</b><small>${dhm(r.ts)}${r.realizou&&r.positivou&&r.itens&&r.itens.length?' · '+esc(r.itens.join(', ')):''}</small></div><em class="${t[1]}">${t[2]}</em></div>`}).join(''):'<div class="vazio">Nenhuma visita aqui ainda.</div>'};
+   return `<a class="vi" href="index.html#base${B=='b1'?1:2}?cli=${encodeURIComponent(r.cod)}&dt=${String(r.data_planejada).slice(0,10)}" title="Abrir a visita e enviar no WhatsApp"><i>${t[0]}</i><div><b>${esc(c.nome||r.cliente||r.cod)}${r.tem_foto?' 📷':''}</b><small>${dhm(r.ts)}${r.realizou&&r.positivou&&r.itens&&r.itens.length?' · '+esc(r.itens.join(', ')):''}${r.wa_at?' · ✓ enviada':' · 📤 não enviada'}</small></div><em class="${t[1]}">${t[2]} ›</em></a>`}).join(''):'<div class="vazio">Nenhuma visita aqui ainda.</div>'};
  desVis();document.querySelectorAll('.fil button').forEach(x=>x.onclick=()=>{FIL=x.dataset.f;document.querySelectorAll('.fil button').forEach(y=>y.classList.toggle('on',y==x));desVis()});
  const paradas=(ordem,etas)=>{$('#lParadas').innerHTML=(ordem||hoje).map((x,k)=>{const r=prox?ultimo(x.cod,prox.iso):null;const e=etas&&etas[k];
   const href=`index.html#base${B=='b1'?1:2}?cli=${encodeURIComponent(x.cod)}&dt=${prox.iso}`;
-  return `<a class="st${r?' ok':''}" href="${href}"><div class="h"><b>${e?NNMotor.hhmm(e.chega):k+1}</b><small>${e?'#'+(k+1):'ordem'}</small></div><div style="min-width:0"><div class="n">${esc(x.nome)}</div><div class="a">${esc(x.endereco)}${x.bairro?' · '+esc(x.bairro):''}</div>
-  <div class="tags"><span class="tag ${esc(x.acao)}">${esc(x.acao)}</span>${e&&e.chuva?'<span class="tag rain">☔ chuva</span>':''}${r?`<span class="tag">${r.realizou?(r.positivou?'✅ positivou':'feito'):'✕ '+esc(r.motivo||'')}</span>`:''}</div></div><span class="go">${r?'✓':'Registrar ›'}</span></a>`}).join('')||'<div class="vazio">Sem paradas.</div>'};
+  return `<div class="st-w"><a class="st${r?' ok':''}" href="${href}"><div class="h"><b>${e?NNMotor.hhmm(e.chega):k+1}</b><small>${e?'#'+(k+1):'ordem'}</small></div><div style="min-width:0"><div class="n">${esc(x.nome)}</div><div class="a">${esc(x.endereco)}${x.bairro?' · '+esc(x.bairro):''}</div>
+  <div class="tags"><span class="tag ${esc(x.acao)}">${esc(x.acao)}</span>${e&&e.chuva?'<span class="tag rain">☔ chuva</span>':''}${r?`<span class="tag">${r.realizou?(r.positivou?'✅ positivou':'feito'):'✕ '+esc(r.motivo||'')}</span>`:''}</div></div><span class="go">${r?'✓':'Registrar ›'}</span></a><button type="button" class="st-cam${r&&r.tem_foto?' tem':''}" data-cam="${esc(x.cod)}|${prox.iso}" aria-label="Foto da fachada de ${esc(x.nome)}">📷</button></div>`}).join('')||'<div class="vazio">Sem paradas.</div>'};
  paradas();
  if(prox&&hoje.length&&(dHoje||true))proxBar(pend.slice().sort((a,b)=>a.ordem-b.ordem).map(x=>({x,h:''})),prox.iso);else{const e=$('#prox');if(e)e.remove();document.body.classList.remove('tem-prox')}
  if(!prox||!hoje.length){$('#cDia').hidden=true;return}
@@ -506,12 +531,69 @@ function prestRota(lista,dt,kmDia){const W=Object.assign({rotulo:'Promotor',grup
   if(k=='copiar'){(navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(()=>toast('Copiado ✓'),()=>toast('Não deu para copiar'));return}
   if(k=='grupo'&&W.grupo_link){try{navigator.clipboard.writeText(t)}catch(e){}window.open(W.grupo_link,'_blank');toast('Mensagem copiada: no grupo, é só colar');return fecha()}
   window.open('https://wa.me/?text='+encodeURIComponent(t),'_blank');if(k=='grupo')toast('Escolha o grupo '+(W.grupo_nome||'da equipe'));fecha()})}
+/* ---------- câmera na página da rota ---------- */
+const IDB={open(){return this.p||(this.p=new Promise((ok,ko)=>{try{const r=indexedDB.open('nnfield',1);r.onupgradeneeded=()=>r.result.createObjectStore('fotos');r.onsuccess=()=>ok(r.result);r.onerror=()=>ko(r.error)}catch(e){ko(e)}}))},
+ async get(k){try{const d=await this.open();return await new Promise(ok=>{const q=d.transaction('fotos').objectStore('fotos').get(k);q.onsuccess=()=>ok(q.result||null);q.onerror=()=>ok(null)})}catch(e){return null}},
+ async del(k){try{const d=await this.open();return await new Promise(ok=>{const t=d.transaction('fotos','readwrite');t.objectStore('fotos').delete(k);t.oncomplete=()=>ok(true);t.onerror=()=>ok(false)})}catch(e){return false}},
+ async set(k,v){try{const d=await this.open();return await new Promise(ok=>{const t=d.transaction('fotos','readwrite');t.objectStore('fotos').put(v,k);t.oncomplete=()=>ok(true);t.onerror=()=>ok(false)})}catch(e){return false}}};
+function editorFoto(entrada,pronto){
+ const ov=document.createElement('div');ov.className='fed';ov.setAttribute('role','dialog');ov.setAttribute('aria-label','Ajustar a foto');
+ ov.innerHTML=`<div class="fed-top"><button class="fed-x" type="button">Cancelar</button><b>Ajustar a foto</b><button class="fed-ok" type="button">Usar foto ✓</button></div>
+ <div class="fed-area"><div class="fed-stage"><canvas></canvas><div class="fed-box"><span class="fed-g"></span><i data-h="nw"></i><i data-h="ne"></i><i data-h="sw"></i><i data-h="se"></i></div></div></div>
+ <div class="fed-bar">${[['livre','Livre'],['1','1:1'],['0.75','3:4'],['1.3333','4:3']].map(([k,l],i)=>`<button type="button" data-ar="${k}" class="${i?'':'on'}">${l}</button>`).join('')}<button type="button" data-rot="1">↻ Girar</button></div>
+ <div class="fed-dica">Arraste os cantos para cortar · arraste o meio para mover</div>`;
+ document.body.appendChild(ov);document.body.style.overflow='hidden';
+ const cv=ov.querySelector('canvas'),box=ov.querySelector('.fed-box'),stage=ov.querySelector('.fed-stage'),area=ov.querySelector('.fed-area');
+ let img=null,src=null,rot=0,ar=null,cr=null,k=1,drag=null;
+ function monta(){const M=2200,w0=img.naturalWidth,h0=img.naturalHeight,s=Math.min(1,M/Math.max(w0,h0)),w=Math.round(w0*s),h=Math.round(h0*s),r90=rot%180!=0;
+  src=document.createElement('canvas');src.width=r90?h:w;src.height=r90?w:h;const g=src.getContext('2d');g.translate(src.width/2,src.height/2);g.rotate(rot*Math.PI/180);g.drawImage(img,-w/2,-h/2,w,h);
+  k=Math.min((area.clientWidth-28)/src.width,(area.clientHeight-28)/src.height,1.6);cv.width=src.width;cv.height=src.height;cv.getContext('2d').drawImage(src,0,0);
+  stage.style.width=cv.style.width=src.width*k+'px';stage.style.height=cv.style.height=src.height*k+'px';cr={x:0,y:0,w:src.width,h:src.height};if(ar)proporcao();caixa()}
+ function proporcao(){let w=src.width,h=w/ar;if(h>src.height){h=src.height;w=h*ar}cr={x:(src.width-w)/2,y:(src.height-h)/2,w,h}}
+ function caixa(){Object.assign(box.style,{left:cr.x*k+'px',top:cr.y*k+'px',width:cr.w*k+'px',height:cr.h*k+'px'})}
+ box.addEventListener('pointerdown',e=>{e.preventDefault();box.setPointerCapture(e.pointerId);drag={h:e.target.dataset.h||'m',x:e.clientX,y:e.clientY,c:Object.assign({},cr)}});
+ box.addEventListener('pointermove',e=>{if(!drag)return;const dx=(e.clientX-drag.x)/k,dy=(e.clientY-drag.y)/k,c=drag.c,W=src.width,H=src.height,MIN=Math.min(W,H)*.12,hd=drag.h;
+  if(hd=='m'){cr={x:Math.min(Math.max(0,c.x+dx),W-c.w),y:Math.min(Math.max(0,c.y+dy),H-c.h),w:c.w,h:c.h};return caixa()}
+  let x1=c.x,y1=c.y,x2=c.x+c.w,y2=c.y+c.h;
+  if(hd.includes('w'))x1=Math.min(Math.max(0,x1+dx),x2-MIN);if(hd.includes('e'))x2=Math.max(Math.min(W,x2+dx),x1+MIN);
+  if(hd.includes('n'))y1=Math.min(Math.max(0,y1+dy),y2-MIN);if(hd.includes('s'))y2=Math.max(Math.min(H,y2+dy),y1+MIN);
+  if(ar){let w=x2-x1,h=w/ar;const topo=hd.includes('n');const lim=topo?y2:H-y1;if(h>lim){h=lim;w=h*ar;if(hd.includes('w'))x1=x2-w;else x2=x1+w}if(topo)y1=y2-h;else y2=y1+h}
+  cr={x:x1,y:y1,w:x2-x1,h:y2-y1};caixa()});
+ const solta=()=>drag=null;box.addEventListener('pointerup',solta);box.addEventListener('pointercancel',solta);
+ ov.querySelectorAll('[data-ar]').forEach(b=>b.onclick=()=>{ov.querySelectorAll('[data-ar]').forEach(x=>x.classList.toggle('on',x==b));ar=b.dataset.ar=='livre'?null:+b.dataset.ar;cr={x:0,y:0,w:src.width,h:src.height};if(ar)proporcao();caixa()});
+ ov.querySelector('[data-rot]').onclick=()=>{rot=(rot+90)%360;monta()};
+ const re=()=>{if(src)monta()};window.addEventListener('resize',re);
+ const fecha=()=>{window.removeEventListener('resize',re);ov.remove();document.body.style.overflow=''};
+ ov.querySelector('.fed-x').onclick=fecha;
+ ov.querySelector('.fed-ok').onclick=()=>{const L=1280,s=Math.min(1,L/Math.max(cr.w,cr.h)),o=document.createElement('canvas');o.width=Math.round(cr.w*s);o.height=Math.round(cr.h*s);
+  o.getContext('2d').drawImage(src,cr.x,cr.y,cr.w,cr.h,0,0,o.width,o.height);let q=.76,d=o.toDataURL('image/jpeg',q);while(d.length>320000&&q>.4){q-=.08;d=o.toDataURL('image/jpeg',q)}fecha();pronto(d)};
+ const i=new Image();i.onload=()=>{img=i;requestAnimationFrame(monta)};i.onerror=()=>{fecha();toast('Não consegui abrir essa foto')};i.src=typeof entrada=='string'?entrada:URL.createObjectURL(entrada)}
+
+function camCli(cod,iso){const x=DADOS.find(p=>p.base==B&&p.cod==cod);if(!x)return;
+ const inp=document.createElement('input');inp.type='file';inp.accept='image/*';inp.setAttribute('capture','environment');inp.style.display='none';document.body.appendChild(inp);
+ inp.onchange=()=>{const f=inp.files[0];inp.remove();if(!f)return;editorFoto(f,d=>salvaFoto(x,iso,d))};inp.click()}
+function camMenu(cod,iso,btn){document.querySelectorAll('.cm-pop').forEach(e=>e.remove());const r=ultimo(cod,iso);
+ const pop=document.createElement('div');pop.className='cm-pop';pop.innerHTML=`<div class="cm-t">${r?(r.tem_foto?'Trocar a foto da visita':'Adicionar foto à visita'):'Foto da fachada'}</div><button type="button" data-k="cam">📷 Tirar foto</button><button type="button" data-k="gal">🖼️ Escolher da galeria</button>`;
+ document.body.appendChild(pop);const bb=btn.getBoundingClientRect();pop.style.top=Math.min(innerHeight-150,bb.bottom+6)+'px';pop.style.right=Math.max(8,innerWidth-bb.right)+'px';
+ const fecha=e=>{if(!pop.contains(e.target)&&e.target!==btn){pop.remove();document.removeEventListener('click',fecha,true)}};setTimeout(()=>document.addEventListener('click',fecha,true),0);
+ pop.querySelectorAll('[data-k]').forEach(b=>b.onclick=()=>{pop.remove();document.removeEventListener('click',fecha,true);const x=DADOS.find(p=>p.base==B&&p.cod==cod);
+  const inp=document.createElement('input');inp.type='file';inp.accept='image/*';if(b.dataset.k=='cam')inp.setAttribute('capture','environment');inp.style.display='none';document.body.appendChild(inp);
+  inp.onchange=()=>{const f=inp.files[0];inp.remove();if(!f)return;editorFoto(f,d=>salvaFoto(x,iso,d))};inp.click()})}
+async function salvaFoto(x,iso,d){const r=ultimo(x.cod,iso);
+ if(r){// visita já registrada: grava a foto nela
+  const p={id:r.id,cod:r.cod,base:r.base,cliente:r.cliente,promotor:r.promotor,acao:r.acao,data_planejada:String(r.data_planejada).slice(0,10),ts:r.ts,realizou:r.realizou,positivou:r.positivou,itens:r.itens||[],motivo:r.motivo,obs:r.obs,gps_lat:r.gps_lat,gps_lng:r.gps_lng,wa_at:r.wa_at||'',rev:(r.rev||1)+1,foto:d};
+  toast('Enviando a foto…');try{await rpc('nn_visita_salvar',{p_token:TOKEN,p});r.rev=p.rev;r.tem_foto=true;IDB.set(r.id,d);toast('📷 Foto adicionada à visita ✓');desenha()}catch(e){if(isAuth(e))return sair();toast('Sem internet: tente de novo em instantes')}
+  return}
+ // ainda não registrada: guarda e abre o registro com a foto anexada
+ await IDB.set('pend|'+B+'|'+x.cod+'|'+iso,d);toast('📷 Foto pronta: agora registre a visita');
+ setTimeout(()=>{location.href=`index.html#base${B=='b1'?1:2}?cli=${encodeURIComponent(x.cod)}&dt=${iso}`},500)}
+document.addEventListener('click',e=>{const c=e.target.closest('[data-cam]');if(!c)return;e.preventDefault();e.stopPropagation();const[cod,iso]=c.dataset.cam.split('|');camMenu(cod,iso,c)},true);
 /* ---------- barra fixa: próxima parada ---------- */
 function proxBar(lista,dt){let el=$('#prox');if(!el){el=document.createElement('div');el.id='prox';el.className='prox';document.body.appendChild(el)}
  const b=B=='b1'?1:2;
  if(!lista.length){el.className='prox fim vem';el.innerHTML=`<div class="prox-in"><div class="prox-tx"><small>Rota do dia</small><b>Tudo visitado 🎉</b></div><a class="rg" href="index.html#base${b}">Abrir app</a></div>`;document.body.classList.add('tem-prox');return}
  const{x,h}=lista[0];const ir=`https://www.google.com/maps/dir/?api=1&destination=${x.lat},${x.lng}&travelmode=driving`;
- el.className='prox vem';el.innerHTML=`<div class="prox-in"><div class="prox-tx"><small>Próxima${h?' · '+h:''} · faltam ${lista.length}</small><b>${esc(x.nome)}</b></div><a class="ir" href="${ir}" target="_blank" rel="noopener" aria-label="Ir até ${esc(x.nome)}">🧭 Ir</a><a class="rg" href="index.html#base${b}?cli=${encodeURIComponent(x.cod)}&dt=${dt}">Registrar</a></div>`;
+ el.className='prox vem';el.innerHTML=`<div class="prox-in"><div class="prox-tx"><small>Próxima${h?' · '+h:''} · faltam ${lista.length}</small><b>${esc(x.nome)}</b></div><button type="button" class="cam" data-cam="${esc(x.cod)}|${dt}" aria-label="Tirar foto da fachada">📷</button><a class="ir" href="${ir}" target="_blank" rel="noopener" aria-label="Ir até ${esc(x.nome)}">🧭 Ir</a><a class="rg" href="index.html#base${b}?cli=${encodeURIComponent(x.cod)}&dt=${dt}">Registrar</a></div>`;
  document.body.classList.add('tem-prox')}
 /* voltou do app (botão voltar do celular): atualiza o que já foi feito */
 window.addEventListener('pageshow',e=>{if(e.persisted&&TOKEN)carrega()});
