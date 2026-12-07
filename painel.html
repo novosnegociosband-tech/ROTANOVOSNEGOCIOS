@@ -546,6 +546,7 @@ body.teste .cab{top:0}
 .pdias{display:flex;gap:14px;flex-wrap:wrap;margin-top:12px;font-size:13px;font-weight:600;align-items:center}.pdias label{display:flex;gap:5px;align-items:center;font-weight:500}
 .pista .alp{position:absolute;top:2px;bottom:2px;background:rgba(220,38,38,.28);border:1px solid #DC2626;border-radius:6px;pointer-events:auto}
 .gslista{display:flex;flex-direction:column}.gsl{display:flex;gap:12px;align-items:center;padding:10px 18px;border-top:1px solid var(--linha);font-size:13.5px}.gsl:first-child{border-top:none}.gsl small{color:var(--ink2);flex:1}
+.regra{margin:0;padding-left:18px;line-height:1.8}.regra b{font-weight:600}.tab td small.ok{color:#16A34A;font-weight:600}.mesvar{display:flex;align-items:center;gap:6px;font-size:13px;color:var(--ink2)}
 </style>
 </head>
 <body>
@@ -574,7 +575,7 @@ body.teste .cab{top:0}
    o que protege os dados é o login do coordenador e as regras do banco.
    Tudo o que este painel guarda no navegador usa chaves com o prefixo rtm_painel_.
    ============================================================================ */
-const VERSAO='2.5.0';
+const VERSAO='2.6.0';
 const SUPA={url:'https://qenkaiybtjrpmzsmxukg.supabase.co',chave:'sb_publishable_mkO664cCI8h2oxOni-JosQ_XUhlWmk4'};
 const K_SESSAO='rtm_painel_sessao',K_EMAIL='rtm_painel_email';
 /* Portal de teste: o mesmo painel aberto com "?teste" no endereço. Lê e grava na pasta "rtm_teste"
@@ -743,6 +744,7 @@ async function atualizaTudo(silencioso){
     /* a pesquisa trata os próprios erros: sem o r05 no banco, o resto do painel segue normal */
     /* as frentes também: sem o r07 no banco, a tela delas avisa e o resto segue normal */
     await Promise.all([carregaDevs(),carregaRoteiros(),carregaVisitas(),carregaMsgs(),carregaPesquisa(),carregaFrentes(),carregaFormularios()]);
+    VAR.estado='';USR.estado='';
     pintaLado();pintaMain();if(!silencioso)toast('Atualizado');
   }catch(e){if(e.semSessao)return sessaoCaiu();toast('Não consegui atualizar: '+e.message)}
 }
@@ -835,6 +837,8 @@ async function enviaBase(arq){
 
 /* ---------------- menu ---------------- */
 const IC={
+ usuarios:'<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0M16 4.5a3.5 3.5 0 0 1 0 7M18 14a6 6 0 0 1 3.5 6"/>',
+ pilares:'<path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/>',
  aovivo:'<path d="M3 12h4l3-8 4 16 3-8h4"/>',
  dash:'<rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/>',
  mapa:'<path d="M9 3 3 6v15l6-3 6 3 6-3V3l-6 3z"/><path d="M9 3v15M15 6v15"/>',
@@ -860,9 +864,10 @@ const svg=(k,w=18)=>'<svg width="'+w+'" height="'+w+'" viewBox="0 0 24 24" fill=
 const MODULOS=[
   ['Operação',[['aovivo','Ao vivo',0],['visitas','Visitas',0],['msgs','Mensagens',0]]],
   ['Planejamento',[['bases','Bases de atendimento',0],['atend','Planejar atendimento',0],['intel','Planejamento Inteligente',1],['rotas','Rotas publicadas',1],['planejar','Planejar campo',0],['mapa','Mapa de oportunidade',0]]],
-  ['Gestão da categoria',[['pilares','Pilares e metas',1],['frentes','Missões',0],['formularios','Formulários',0],['pesquisa','Pesquisa',0],['devs','Equipe',0]]],
+  ['Gestão da categoria',[['pilares','Variável e metas',0],['frentes','Missões',0],['formularios','Formulários',0],['pesquisa','Pesquisa',0],['devs','Equipe',0]]],
   ['Análise',[['dash','Dashboards',0],['desemp','Desempenho',0],['funil','Funil de conversão',0],['conc','Concorrência e horários',0],['simul','Simulador',0],['historico','Histórico de resultados',1]]],
-  ['Administração',[['estrutura','Estrutura organizacional','admin'],['base','Base de dados do mapa','admin']]]
+  ['Administração',[['estrutura','Estrutura organizacional','admin'],['base','Base de dados do mapa','admin']]],
+  ['Ajustes',[['usuarios','Gerenciar usuários','admin']]]
 ];
 /* sem Prospecção (r10: todas as categorias), o Planejar campo e o Mapa de oportunidade saem do menu */
 const semProsAqui=()=>CAT==='todas'?(CATS.length>0&&CATS.every(c=>(c.config||{}).semProspeccao)):!!catCfg().semProspeccao;
@@ -928,7 +933,7 @@ window.addEventListener('message',e=>{if(e.origin===location.origin&&e.data==='r
 function pintaMain(){
   if(mostraMapa()){$('main').innerHTML='';return}
   if(CAT==='todas'&&SO_CATEGORIA[MOD]){$('main').innerHTML=mSoCategoria();liga.socat();return}
-  const f={visitas:mVisitas,msgs:mMsgs,devs:mDevs,base:mBase,dash:mDash,aovivo:mAoVivo,desemp:mDesemp,funil:mFunil,conc:mConc,pesquisa:mPesquisa,frentes:mFrentes,formularios:mFormularios,estrutura:mEstrutura,bases:mBases,atend:mPlanejar}[MOD];
+  const f={visitas:mVisitas,msgs:mMsgs,devs:mDevs,base:mBase,dash:mDash,aovivo:mAoVivo,desemp:mDesemp,funil:mFunil,conc:mConc,pesquisa:mPesquisa,frentes:mFrentes,formularios:mFormularios,estrutura:mEstrutura,bases:mBases,atend:mPlanejar,pilares:mVariavel,usuarios:mUsuarios}[MOD];
   if(f){$('main').innerHTML=f();try{liga[MOD]&&liga[MOD]()}catch(e){console.error(e)}return}
   const b=BREVE[MOD]||BREVE.aovivo;
   $('main').innerHTML=cab(b[0],'Em construção')+'<div class="corpo"><div class="cartao"><div class="cc" style="padding:28px">'+
@@ -936,6 +941,224 @@ function pintaMain(){
     '<p style="margin:0;color:var(--ink2);line-height:1.6;max-width:70ch">'+esc(b[1])+'</p></div></div></div>';
 }
 const liga={};
+/* ============================================================================
+   AJUSTES > GERENCIAR USUÁRIOS (r16, só o administrador geral)
+   Todos que entram no portal e no app num lugar só: nome, perfil, categorias,
+   situação e último acesso; ativar e desativar, trocar a senha, dar ou tirar
+   o administrador e criar usuário novo do portal.
+   ============================================================================ */
+const USR={lista:[],estado:'',erro:'',filtro:'todos',busca:'',novo:false,salvando:false};
+const PERFIL_TX={admin:'Administrador geral',responsavel:'Responsável pela categoria',gestor:'Gestor de categoria',sem_categoria:'Sem categoria',desenvolvedor:'Desenvolvedor'};
+function carregaUsuarios(){
+  return rpc('usuarios').then(j=>{USR.lista=j.usuarios||[];USR.estado='ok'}).catch(e=>{if(e.semSessao)throw e;USR.estado='erro';USR.erro=e.message});
+}
+const quando=t=>t?new Date(t).toLocaleString('pt-BR',{day:'2-digit',month:'2-digit',year:'2-digit',hour:'2-digit',minute:'2-digit'}):'nunca entrou';
+function mUsuarios(){
+  if(!USR.estado){carregaUsuarios().then(()=>pintaMainSe('usuarios')).catch(e=>{if(e.semSessao)sessaoCaiu()});return cab('Gerenciar usuários','Carregando…')+'<div class="corpo"><div class="carregando">Buscando os usuários</div></div>'}
+  const aviso=USR.estado==='erro'?'<div class="aviso">'+(/Could not find the function|PGRST202/i.test(USR.erro)?'Falta rodar o arquivo <b>r16</b> no banco.':esc(USR.erro))+'</div>':'';
+  const b=normCol(USR.busca);
+  const l=USR.lista.filter(u=>(USR.filtro==='todos'||(USR.filtro==='inativos'?!u.ativo:u.quem===USR.filtro))&&
+    (!b||normCol(u.nome+' '+u.login+' '+u.email+' '+(u.categorias||[]).join(' ')).indexOf(b)>=0));
+  const np=USR.lista.filter(u=>u.quem==='portal'&&u.ativo).length,na=USR.lista.filter(u=>u.quem==='app'&&u.ativo).length;
+  const cats=CATS.map(c=>'<option value="'+esc(c.id)+'">'+esc(c.nome)+'</option>').join('');
+  return cab('Gerenciar usuários','Quem entra no portal e no app',
+      '<button class="bt verm" id="unovo">'+(USR.novo?'Fechar':'Novo usuário do portal')+'</button>')+
+    '<div class="corpo">'+aviso+
+    (USR.novo?'<div class="cartao"><div class="tt"><h2>Novo usuário do portal</h2><span>desenvolvedor novo é criado em Equipe, onde ganha a posição na categoria</span></div><div class="cc">'+
+      '<div class="ajustes">'+
+        '<label style="flex:1;min-width:200px">Nome<input id="unome" maxlength="80" style="width:100%"></label>'+
+        '<label>Login ou e-mail<input id="uemail" autocapitalize="none" placeholder="ex.: joao"></label>'+
+        '<label>Cargo<input id="ucargo" maxlength="60" placeholder="opcional"></label></div>'+
+      '<div class="ajustes" style="margin-top:10px">'+
+        '<label>Perfil<select id="uperfil"><option value="gestor">Gestor de categoria</option><option value="admin">Administrador geral</option></select></label>'+
+        '<label id="ucatl">Categoria<select id="ucat">'+cats+'</select></label>'+
+        '<label>Senha provisória<input id="usenha" type="text" minlength="6" placeholder="6 ou mais caracteres"></label></div>'+
+      '<p class="sub2">Só o nome (ex.: joao) vira joao@band.com.br. A pessoa entra no portal com o login e a senha provisória.</p>'+
+      '<div style="display:flex;gap:10px;margin-top:12px"><button class="bt verm" id="usalva"'+(USR.salvando?' disabled':'')+'>'+(USR.salvando?'Salvando…':'Criar usuário')+'</button></div>'+
+      '</div></div>':'')+
+    '<div class="cartao"><div class="tt"><h2>Usuários</h2><span>'+fmt(np)+' ativos no portal · '+fmt(na)+' ativos no app</span></div><div class="cc">'+
+      '<div class="ajustes"><label style="flex:1;min-width:220px">Buscar<input id="ubusca" style="width:100%" value="'+esc(USR.busca)+'" placeholder="nome, login ou categoria"></label>'+
+      '<label>Mostrar<select id="ufiltro">'+[['todos','Todos'],['portal','Portal'],['app','App'],['inativos','Inativos']].map(([k,t])=>'<option value="'+k+'"'+(USR.filtro===k?' selected':'')+'>'+t+'</option>').join('')+'</select></label></div></div>'+
+      (l.length?'<div style="overflow-x:auto"><table class="tab"><thead><tr><th>Nome</th><th>Acesso</th><th>Perfil</th><th>Categorias</th><th>Situação</th><th>Último acesso</th><th></th></tr></thead><tbody>'+
+        l.map((u,i)=>{const k=USR.lista.indexOf(u);return '<tr'+(u.ativo?'':' style="opacity:.55"')+'><td>'+esc(u.nome)+(u.souEu?' <span class="selo v">você</span>':'')+'<small>'+esc(u.email)+(u.cargo?' · '+esc(u.cargo):'')+'</small></td>'+
+          '<td>'+(u.quem==='portal'?'Portal':'App')+'</td><td>'+esc(PERFIL_TX[u.perfil]||u.perfil)+'</td>'+
+          '<td>'+(u.categorias&&u.categorias.length?esc(u.categorias.join(', ')):'—')+'</td>'+
+          '<td><span class="selo '+(u.ativo?'v':'c')+'">'+(u.ativo?'ativo':'inativo')+'</span>'+(u.conta?'':'<small>sem conta de acesso</small>')+'</td>'+
+          '<td>'+(u.conta?esc(quando(u.ultimoAcesso)):'—')+'</td>'+
+          '<td style="white-space:nowrap"><button class="bt peq" data-u="nome" data-k="'+k+'">Editar</button> '+
+            '<button class="bt peq" data-u="senha" data-k="'+k+'">'+(u.conta?'Trocar senha':'Criar acesso')+'</button> '+
+            (u.souEu?'':'<button class="bt peq" data-u="ativo" data-k="'+k+'">'+(u.ativo?'Desativar':'Ativar')+'</button> ')+
+            (u.quem==='portal'&&!u.souEu?'<button class="bt peq" data-u="admin" data-k="'+k+'">'+(u.admin?'Tirar administrador':'Tornar administrador')+'</button>':'')+
+          '</td></tr>'}).join('')+'</tbody></table></div>'
+        :'<div class="vazio">Nenhum usuário com esse filtro.</div>')+
+    '</div></div>';
+}
+async function usrSalva(acao,ok){
+  try{const j=await rpc('usuario_salvar',{p_acao:acao});await carregaUsuarios();pintaMain();if(ok)toast(ok);return j}
+  catch(e){if(e.semSessao)return sessaoCaiu();toast('Não consegui salvar: '+e.message);return null}
+}
+liga.usuarios=()=>{
+  if($('unovo'))$('unovo').onclick=()=>{USR.novo=!USR.novo;pintaMain()};
+  if($('ubusca'))$('ubusca').oninput=e=>{USR.busca=e.target.value;const p=e.target.selectionStart;pintaMain();const n=$('ubusca');if(n){n.focus();try{n.setSelectionRange(p,p)}catch(x){}}};
+  if($('ufiltro'))$('ufiltro').onchange=e=>{USR.filtro=e.target.value;pintaMain()};
+  if($('uperfil'))$('uperfil').onchange=e=>{$('ucatl').style.display=e.target.value==='gestor'?'':'none'};
+  if($('usalva'))$('usalva').onclick=async()=>{
+    const nome=$('unome').value.trim(),email=$('uemail').value.trim().toLowerCase(),senha=$('usenha').value,admin=$('uperfil').value==='admin';
+    if(nome.length<3)return toast('Escreva o nome');if(!email)return toast('Escreva o login ou e-mail');if(senha.length<6)return toast('A senha provisória precisa de 6 caracteres ou mais');
+    USR.salvando=true;$('usalva').disabled=true;$('usalva').textContent='Salvando…';
+    const j=await usrSalva({tipo:'novo_portal',nome,email,cargo:$('ucargo').value.trim(),admin,categoria:admin?null:$('ucat').value});
+    if(j){let aviso='';
+      if(j.contaCriada){const s=await usrSalva({tipo:'senha',quem:'portal',id:j.id,senha});if(!s)aviso='A conta já existia; troque a senha na lista.'}
+      else{try{aviso=await criaConta(j.email,senha)}catch(e){aviso=e.message}}
+      USR.novo=false;await carregaUsuarios();toast(aviso||('Usuário criado. Entra com '+j.email.replace('@band.com.br','')+' e a senha provisória.'))}
+    USR.salvando=false;pintaMain()};
+  document.querySelectorAll('[data-u]').forEach(b=>b.onclick=async()=>{
+    const u=USR.lista[+b.dataset.k];if(!u)return;
+    const ref=u.quem==='portal'?{quem:'portal',id:u.id}:{quem:'app',login:u.login};
+    const t=b.dataset.u;
+    if(t==='nome'){const n=prompt('Nome de '+u.email+':',u.nome);if(n==null)return;
+      const c=u.quem==='portal'?prompt('Cargo (opcional):',u.cargo||''):null;
+      return usrSalva(Object.assign({tipo:'nome',nome:n.trim(),cargo:c==null?null:c.trim()},ref),'Nome salvo')}
+    if(t==='senha'){const s=prompt((u.conta?'Nova senha provisória para ':'Senha provisória para criar o acesso de ')+u.nome+' ('+u.email+'), com 6 ou mais caracteres:');if(s==null)return;
+      if(s.length<6)return toast('A senha precisa de 6 caracteres ou mais');
+      const j=await usrSalva(Object.assign({tipo:'senha',senha:s},ref));if(!j)return;
+      if(j.semConta){try{const a=await criaConta(j.email,s);await carregaUsuarios();pintaMain();toast(a||('Acesso criado. '+u.nome+' entra com '+u.login+' e a senha provisória.'))}catch(e){toast(e.message)}}
+      else toast('Senha trocada. '+u.nome+' entra com a senha nova.');return}
+    if(t==='ativo'){if(!confirm((u.ativo?'Desativar ':'Ativar ')+u.nome+'?'+(u.ativo?'\n\n'+(u.quem==='portal'?'Deixa de entrar no portal.':'Deixa de entrar no app e sai do planejamento.'):'')))return;
+      return usrSalva(Object.assign({tipo:'ativo',ativo:!u.ativo},ref),u.ativo?'Desativado':'Ativado')}
+    if(t==='admin'){if(!confirm(u.admin?'Tirar o administrador geral de '+u.nome+'?\n\nContinua entrando no portal, só nas categorias dele.':'Tornar '+u.nome+' administrador geral?\n\nVê e mexe em todas as categorias e nos usuários.'))return;
+      return usrSalva(Object.assign({tipo:'admin',admin:!u.admin},ref),u.admin?'Administrador retirado':'Agora é administrador geral')}
+  });
+};
+/* ============================================================================
+   VARIÁVEL E METAS
+   A variável de cada desenvolvedor no mês (r15): visita, positivação de Spirits e
+   de Candies e cobertura de Wild Turkey e ARTD, sobre a base do mês dele (os
+   clientes das rotas publicadas com a base daquele mês). As vendas vêm do
+   relatório do mês que o gestor importa aqui; o cálculo é do banco.
+   ============================================================================ */
+const VAR={mes:'',dados:null,estado:'',erro:'',nova:null,lendo:false,salvando:false};
+const VEN_COLS=['Cód. Cliente','Cód. Produto','Produto','Família','Quantidade'];
+const VEN_EX=[['1003605','1001','WILD TURKEY 101 1L','Destilados','2'],['1003605','2001','BALA MENTOS MENTA','Bomboniere','10'],
+  ['1003605','2002','PIRULITO CHUPA CHUPS','Bomboniere','5'],['1003605','3001','ARTD LIMAO 269ML','ARTD','12']];
+const VEN_CAMPO={'cod cliente':'cod','codigo cliente':'cod','cod do cliente':'cod','codigo do cliente':'cod','cliente cod':'cod',
+  'cod produto':'item','codigo produto':'item','cod item':'item','codigo item':'item','sku':'item','cod sku':'item',
+  'produto':'prod','descricao':'prod','descricao produto':'prod','item':'prod','nome produto':'prod','descricao do produto':'prod',
+  'familia':'fam','categoria':'fam','grupo':'fam','linha':'fam','segmento':'fam','familia produto':'fam','categoria produto':'fam',
+  'quantidade':'qtd','qtd':'qtd','qtde':'qtd','volume':'qtd'};
+/* o que conta como Spirits, Candies, ARTD e Wild Turkey (família e nome do produto juntos) */
+const venTipo=t=>{t=normCol(t);return{spirits:/destil|spirit|whisk|bourbon|vodka|gin\b|rum\b|tequila|licor|cacha/.test(t),
+  candies:/bombon|candie|candy|confeit|bala\b|pirulit|chiclet|goma\b/.test(t),artd:/\bartd\b|\brtd\b/.test(t),wt:/wild turkey/.test(t)}};
+function baixaModeloVendas(){
+  carregaXlsx().then(()=>{
+    const ws=XLSX.utils.aoa_to_sheet([VEN_COLS].concat(VEN_EX));ws['!cols']=VEN_COLS.map(c=>({wch:Math.max(14,c.length+4)}));
+    const wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,ws,'Vendas');
+    const ajuda=XLSX.utils.aoa_to_sheet([['Como preencher'],['Uma linha por cliente e produto vendido no mês (pode ser o relatório do sistema de vendas).'],
+      ['Obrigatórias: Cód. Cliente e Família (Destilados, Bomboniere ou ARTD) ou Produto.'],
+      ['Spirits = Família Destilados. Candies = Família Bomboniere. ARTD = Família ARTD. Wild Turkey = "WILD TURKEY" no nome do produto.'],
+      ['Candies: cada 2 produtos diferentes de Bomboniere que o cliente comprou valem 1 cobertura.'],
+      ['Linhas com Quantidade zero ou negativa (devolução) não contam. Apague as linhas de exemplo antes de importar.']]);
+    ajuda['!cols']=[{wch:120}];XLSX.utils.book_append_sheet(wb,ajuda,'Como preencher');
+    XLSX.writeFile(wb,'Modelo_Vendas_do_Mes.xlsx');toast('Modelo baixado');
+  }).catch(e=>toast(e.message));
+}
+async function leVendas(arq){
+  await carregaXlsx();
+  const wb=XLSX.read(await arq.arrayBuffer(),{type:'array'});
+  const ws=wb.Sheets[wb.SheetNames[0]];
+  const linhas=XLSX.utils.sheet_to_json(ws,{header:1,raw:false,defval:''});
+  const hi=linhas.findIndex(l=>l.some(c=>VEN_CAMPO[normCol(c)]==='cod'));
+  if(hi<0)throw new Error('não achei a coluna "Cód. Cliente". Use o modelo de vendas.');
+  const idx={};linhas[hi].forEach((c,i)=>{const k=VEN_CAMPO[normCol(c)];if(k&&idx[k]==null)idx[k]=i});
+  if(idx.fam==null&&idx.prod==null)throw new Error('falta a coluna "Família" (ou "Produto"). Use o modelo de vendas.');
+  const cli={},fora={};let n=0,dev=0;
+  linhas.slice(hi+1).forEach(l=>{
+    const v=k=>idx[k]==null?'':String(l[idx[k]]==null?'':l[idx[k]]).trim();
+    const cod=v('cod').replace(/\.0$/,'');if(!cod)return;n++;
+    if(idx.qtd!=null){const q=numBR(v('qtd').replace(/\./g,'').replace(',','.'));if(q!=null&&q<=0){dev++;return}}
+    const t=venTipo(v('fam')+' '+v('prod'));
+    const c=cli[cod]||(cli[cod]={cod,spirits:false,itens:{},wildTurkey:false,artd:false});
+    if(t.wt){c.wildTurkey=true;c.spirits=true}
+    if(t.spirits)c.spirits=true;
+    if(t.artd)c.artd=true;
+    if(t.candies&&!t.artd)c.itens[normCol(v('item')||v('prod'))||('l'+n)]=1;
+    if(!t.spirits&&!t.candies&&!t.artd&&!t.wt){const f=v('fam')||v('prod')||'(vazio)';fora[f]=(fora[f]||0)+1}
+  });
+  const l=Object.values(cli).map(c=>({cod:c.cod,spirits:c.spirits,candies:Object.keys(c.itens).length,wildTurkey:c.wildTurkey,artd:c.artd}));
+  return {arquivo:arq.name,linhas:n,devolucoes:dev,clientes:l,fora:Object.keys(fora).sort((a,b)=>fora[b]-fora[a]).map(k=>k+' ('+fora[k]+')'),
+    codRuim:l.filter(c=>!/^[0-9A-Za-z._-]{1,20}$/.test(c.cod)).map(c=>c.cod)};
+}
+function carregaVariavel(){
+  VAR.mes=VAR.mes||mesPadrao();
+  return rpc('variavel',{p_mes:VAR.mes}).then(j=>{VAR.dados=j;VAR.estado='ok'}).catch(e=>{if(e.semSessao)throw e;VAR.estado='erro';VAR.erro=e.message});
+}
+const reais=v=>'R$ '+Number(v||0).toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2});
+const pctTx=v=>(v==null?'—':Number(v).toLocaleString('pt-BR',{maximumFractionDigits:1})+'%');
+function regraTexto(r){
+  if(!r||!r.visita)return '';
+  const fx=f=>(f||[]).map(x=>x[0]+'% = '+reais(x[1])).join(' · ');
+  const cb=r.cobertura||{},wt=cb.wildTurkey,ar=cb.artd;
+  return '<ul class="regra">'+
+    '<li><b>Visita · '+reais(r.visita.valor)+'</b> com '+r.visita.meta+'% da base visitada</li>'+
+    '<li><b>Positivação de Spirits · '+reais(r.spirits.valor)+'</b> '+fx(r.spirits.faixas)+'</li>'+
+    '<li><b>Candies (cobertura qualificada) · '+reais(r.candies.valor)+'</b> '+fx(r.candies.faixas)+' · cada '+(r.candies.itensPorCobertura||2)+' itens = 1 cobertura</li>'+
+    '<li><b>Cobertura · '+reais(cb.valor)+'</b> '+[wt?'Wild Turkey '+wt.meta+'% = '+reais(wt.valor):'',ar?'ARTD '+ar.meta+'% = '+reais(ar.valor):''].filter(Boolean).join(' · ')+' (bateu, levou)</li>'+
+    '</ul>'+(r.obs?'<div class="info">'+esc(r.obs)+'</div>':'');
+}
+function mVariavel(){
+  if(!VAR.estado){carregaVariavel().then(()=>pintaMainSe('pilares')).catch(e=>{if(e.semSessao)sessaoCaiu()});return cab('Variável e metas','Carregando…')+'<div class="corpo"><div class="carregando">Calculando a variável</div></div>'}
+  const D=VAR.dados||{},R=D.regra||{},devs=D.devs||[],geral=CAT==='todas',n=VAR.nova;
+  const aviso=VAR.estado==='erro'?'<div class="aviso">'+(/Could not find the function|PGRST202/i.test(VAR.erro)?'Falta rodar o arquivo <b>r15</b> no banco.':esc(VAR.erro))+'</div>':'';
+  const ven=(D.vendas||{})[geral?'':CAT];
+  const tot=devs.reduce((s,d)=>s+Number(d.valor.total||0),0);
+  const cel=(p,v,x)=>'<td class="num">'+(x!=null?'<small>'+x+'</small>':'')+pctTx(p)+'<small class="'+(Number(v)>0?'ok':'')+'">'+reais(v)+'</small></td>';
+  return cab('Variável e metas',(geral?'Todas as categorias':esc(nomeCat()))+' · '+esc(mesBR(VAR.mes)),
+      '<label class="mesvar">Mês <input type="month" id="vmes" value="'+esc(VAR.mes)+'"></label>'+
+      '<button class="bt" id="vmodelo">Baixar modelo de vendas</button>'+(devs.length?'<button class="bt" id="vexcel">Baixar em Excel</button>':''))+
+    '<div class="corpo">'+aviso+
+    '<div class="cartao"><div class="tt"><h2>A regra de '+esc(mesBR(VAR.mes))+'</h2><span>variável de '+reais(R.total||1800)+' em 3 partes, sobre a base do mês de cada desenvolvedor</span></div><div class="cc">'+regraTexto(R)+'</div></div>'+
+    (geral?'':'<div class="cartao"><div class="tt"><h2>Vendas do mês</h2><span>'+(ven?'importadas em '+new Date(ven.enviadaEm).toLocaleString('pt-BR',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'})+' por '+esc(ven.enviadaPor)+' · '+fmt(ven.clientes)+' clientes · '+esc(ven.arquivo):'ainda não importadas: positivação e cobertura ficam zeradas')+'</span></div><div class="cc">'+
+      '<div class="ajustes"><label>Relatório de vendas de '+esc(mesBR(VAR.mes))+' (Excel ou CSV)<input type="file" id="varq" accept=".xlsx,.xls,.csv"></label></div>'+
+      (VAR.lendo?'<div class="carregando" style="margin-top:12px">Lendo o arquivo</div>':'')+
+      (n?'<div class="bres"><div><b>'+fmt(n.linhas)+'</b><span>linhas</span></div><div><b>'+fmt(n.clientes.length)+'</b><span>clientes</span></div>'+
+        '<div><b>'+fmt(n.clientes.filter(c=>c.spirits).length)+'</b><span>com Spirits</span></div><div><b>'+fmt(n.clientes.filter(c=>c.candies>0).length)+'</b><span>com Candies</span></div>'+
+        '<div><b>'+fmt(n.clientes.filter(c=>c.wildTurkey).length)+'</b><span>com Wild Turkey</span></div><div><b>'+fmt(n.clientes.filter(c=>c.artd).length)+'</b><span>com ARTD</span></div></div>'+
+        (n.devolucoes?'<p class="sub2">'+fmt(n.devolucoes)+' linha(s) com quantidade zero ou negativa ficaram de fora.</p>':'')+
+        (n.fora.length?'<div class="info">Não entraram (não são Spirits, Candies, ARTD nem Wild Turkey): '+esc(n.fora.slice(0,8).join(', '))+(n.fora.length>8?'…':'')+'. Se alguma devia contar, ajuste a Família no arquivo.</div>':'')+
+        (n.codRuim.length?'<div class="aviso">'+n.codRuim.length+' cliente(s) com código inválido: '+esc(n.codRuim.slice(0,5).join(', '))+'. Corrija o arquivo.</div>':'')+
+        '<div style="display:flex;gap:10px;margin-top:14px;flex-wrap:wrap"><button class="bt verm" id="vsalva"'+(n.codRuim.length||!n.clientes.length||VAR.salvando?' disabled':'')+'>'+(VAR.salvando?'Salvando…':'Salvar vendas de '+esc(mesBR(VAR.mes)))+'</button>'+
+        '<button class="bt" id="vdescarta">Descartar</button></div>':'')+
+      '</div></div>')+
+    '<div class="cartao"><div class="tt"><h2>Variável por desenvolvedor</h2><span>'+(devs.length?'total da equipe: '+reais(tot):'')+'</span></div>'+
+      (devs.length?'<div style="overflow-x:auto"><table class="tab"><thead><tr><th>Desenvolvedor</th><th class="num">Base</th><th class="num">Visita</th><th class="num">Spirits</th><th class="num">Candies</th><th class="num">Wild Turkey</th><th class="num">ARTD</th><th class="num">Total</th></tr></thead><tbody>'+
+        devs.map(d=>'<tr><td>'+esc(d.nome)+'<small>'+esc(d.login)+(geral?' · '+esc((CATS.find(c=>c.id===d.categoria)||{}).nome||d.categoria):'')+'</small></td><td class="num">'+fmt(d.base)+'</td>'+
+          cel(d.pct.visita,d.valor.visita,fmt(d.visitados)+' de '+fmt(d.base))+cel(d.pct.spirits,d.valor.spirits,fmt(d.spirits)+' clientes')+
+          cel(d.pct.candies,d.valor.candies,fmt(d.candiesCobertura)+' coberturas')+cel(d.pct.wildTurkey,d.valor.wildTurkey,fmt(d.wildTurkey)+' clientes')+
+          cel(d.pct.artd,d.valor.artd,fmt(d.artd)+' clientes')+'<td class="num"><b>'+reais(d.valor.total)+'</b></td></tr>').join('')+'</tbody></table></div>'
+        :'<div class="vazio">Nenhum desenvolvedor com base em '+esc(mesBR(VAR.mes))+'. A base de cada um vem das rotas publicadas no Planejar atendimento com a base deste mês.</div>')+
+    '</div></div>';
+}
+liga.pilares=()=>{
+  if($('vmes'))$('vmes').onchange=()=>{const m=$('vmes').value;if(!/^\d{4}-\d{2}$/.test(m))return;VAR.mes=m;VAR.nova=null;VAR.estado='';pintaMain()};
+  if($('vmodelo'))$('vmodelo').onclick=baixaModeloVendas;
+  if($('vexcel'))$('vexcel').onclick=()=>carregaXlsx().then(()=>{
+    const D=VAR.dados,cab2=['Login','Nome','Categoria','Base','Visitados','% Visita','R$ Visita','Clientes Spirits','% Spirits','R$ Spirits','Coberturas Candies','% Candies','R$ Candies','Clientes Wild Turkey','% Wild Turkey','R$ Wild Turkey','Clientes ARTD','% ARTD','R$ ARTD','R$ Total'];
+    const ls=D.devs.map(d=>[d.login,d.nome,d.categoria,d.base,d.visitados,d.pct.visita,d.valor.visita,d.spirits,d.pct.spirits,d.valor.spirits,d.candiesCobertura,d.pct.candies,d.valor.candies,d.wildTurkey,d.pct.wildTurkey,d.valor.wildTurkey,d.artd,d.pct.artd,d.valor.artd,d.valor.total]);
+    const wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet([cab2].concat(ls)),'Variável');
+    XLSX.writeFile(wb,'Variavel_'+D.mes+(CAT==='todas'?'':'_'+CAT)+'.xlsx');}).catch(e=>toast(e.message));
+  if($('varq'))$('varq').onchange=async e=>{const f=e.target.files[0];if(!f)return;
+    VAR.lendo=true;pintaMain();
+    try{VAR.nova=await leVendas(f)}catch(er){toast('Não consegui ler: '+er.message);VAR.nova=null}
+    VAR.lendo=false;pintaMain()};
+  if($('vdescarta'))$('vdescarta').onclick=()=>{VAR.nova=null;pintaMain()};
+  if($('vsalva'))$('vsalva').onclick=async()=>{const n=VAR.nova;if(!n)return;
+    if(!confirm('Salvar as vendas de '+mesBR(VAR.mes)+' em '+nomeCat()+'?\n\n'+n.clientes.length+' clientes. Se já havia vendas deste mês, elas são substituídas.'))return;
+    VAR.salvando=true;pintaMain();
+    try{const j=await rpc('vendas_salvar',{p_vendas:{mes:VAR.mes,arquivo:n.arquivo,linhas:n.linhas,clientes:n.clientes}});
+      VAR.nova=null;await carregaVariavel();toast('Vendas salvas: '+fmt(j.clientes)+' clientes')}
+    catch(e){if(e.semSessao)return sessaoCaiu();toast('Não consegui salvar: '+e.message)}
+    VAR.salvando=false;pintaMain()};
+};
 /* ============================================================================
    BASES DE ATENDIMENTO E PLANEJAR ATENDIMENTO
    O gestor baixa o modelo, preenche, importa a base do mês (fica guardada em rtm.bases),
@@ -1305,7 +1528,7 @@ liga.atend=()=>{
    Trocar de categoria recarrega a página, para nada da categoria anterior ficar na tela. */
 const K_CAT='rtm_painel_categoria';
 const CAT_FUNCS=new Set(['desenvolvedores_lista','desenvolvedor_criar','visitas_todas','roteiros','roteiro_completo',
-  'mensagens_painel','mensagem_gravar','pesquisas','pesquisa_dados','pesquisa_publicar','pesquisa_respostas_do_dia',
+  'mensagens_painel','mensagem_gravar','pesquisas','pesquisa_dados','pesquisa_publicar','pesquisa_respostas_do_dia','variavel','vendas_salvar',
   'frentes','frentes_salvar','formularios','formulario_salvar','bases','base_salvar','base_linhas','aovivo_posicoes','aovivo_plano','gestores','gestor_salvar','alertas','alerta_tratar','monitor_salvar']);
 let CATS=[],CAT=null;
 const ESTR={cats:[],pessoas:[],vinculos:[],erro:''};

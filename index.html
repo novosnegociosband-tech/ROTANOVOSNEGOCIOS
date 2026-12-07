@@ -674,7 +674,7 @@ textarea.pqou{min-height:58px;margin:-1px 0 9px;border-color:var(--blue)}
    A base vem embutida e funciona sem internet. As respostas ficam no aparelho
    e sobem para a planilha assim que houver sinal.
    =========================================================================== */
-const VERSAO='3.3.0';
+const VERSAO='3.4.0';
 
 /* ---------------- auditoria: erros do app e "estou vivo" ----------------
    Guarda no aparelho os erros que acontecem e manda para o painel de auditoria,
@@ -1271,7 +1271,7 @@ async function token(){
 }
 /* chama uma função do banco do RTM */
 /* o que depende da categoria vai com ela (p_categoria): roteiro, missões, pesquisas e o envio das visitas */
-const APP_CAT_FUNCS=['sincronizar','minhas_frentes','minhas_pesquisas','minha_pesquisa','gravar_visitas','gravar_pesquisas','minhas_visitas'];
+const APP_CAT_FUNCS=['sincronizar','minhas_frentes','minhas_pesquisas','minha_pesquisa','gravar_visitas','gravar_pesquisas','minhas_visitas','minha_variavel'];
 function comCatApp(nome,args){return S.cat&&APP_CAT_FUNCS.indexOf(nome)>=0?Object.assign({},args||{},{p_categoria:S.cat}):args}
 async function rpc(nome,args,tentou,calado){
   const tk=await token(),pf=perfilBanco();
@@ -1981,7 +1981,7 @@ setTimeout(()=>{posVersao();posColhe(true)},4000);
 
 
 /* ---------------- estrutura da tela ---------------- */
-const TITULOS={inicio:'Meu dia',visitas:'Visitas',clientes:'Pontos do roteiro',resultados:'Indicadores',
+const TITULOS={inicio:'Meu dia',variavel:'Minha variável',visitas:'Visitas',clientes:'Pontos do roteiro',resultados:'Indicadores',
   base:'Conta e envio',plano:'Plano de visita',cancelar:'Cancelar visita',
   perto:'Clientes BAND por perto',feitas:'Visitas feitas',feita:'Visita feita',
   form:'Visita',ok:'Visita registrada',
@@ -2085,7 +2085,7 @@ function renderInterno(){
     tela_==='pesquisa'?vPesquisa(): tela_==='pesqform'?vPesqForm(): tela_==='pesqfeita'?vPesqFeita():
     tela_==='plano'?vPlanoVisita(): tela_==='cancelar'?vCancelar():
     tela_==='avisos'?vAvisos(): tela_==='aviso'?vAviso():
-    tela_==='base'?vBase(): vLista();
+    tela_==='base'?vBase(): tela_==='variavel'?vVariavel(): vLista();
   if(tela_==='form'){ligaFoto();ligaObs()}
   if(tela_==='clientes')ligaBuscaCli();
   if(tela_==='feitas')ligaBuscaFeitas();
@@ -3972,6 +3972,53 @@ function vResultados(){
      Object.keys(porMes).map(k=>'<tr><td>'+k+'</td><td style="text-align:right;font-weight:400">'+
        porMes[k].pl+'</td><td>'+porMes[k].ok+'</td></tr>').join('')+'</tbody></table>';
 }
+/* ---------------- Minha variável (r15) ----------------
+   O banco calcula: visita, positivação de Spirits e Candies e cobertura de
+   Wild Turkey e ARTD, sobre a base do mês. Fica guardada no aparelho para
+   abrir sem sinal com o último número. */
+const VARI={mes:'',dados:null,carregando:false,erro:''};
+try{const g=localStorage.getItem('rtm_variavel');if(g){const x=JSON.parse(g);VARI.mes=x.mes;VARI.dados=x.dados}}catch(e){}
+function mesAtualApp(){const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')}
+function mesesApp(){const out=[],d=new Date();d.setDate(1);for(let i=0;i<3;i++){out.push(d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0'));d.setMonth(d.getMonth()-1)}return out}
+const mesTxtApp=m=>{const n=['janeiro','fevereiro','março','abril','maio','junho','julho','agosto','setembro','outubro','novembro','dezembro'];return n[+m.slice(5,7)-1]+' de '+m.slice(0,4)};
+const reaisApp=v=>'R$ '+Number(v||0).toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2});
+const pctApp=v=>Number(v||0).toLocaleString('pt-BR',{maximumFractionDigits:1})+'%';
+function buscaVariavel(mes){
+  if(!SESSAO||!navigator.onLine){VARI.erro=navigator.onLine?'':'Sem sinal: mostrando o último número guardado.';if(tela_==='variavel')render();return}
+  VARI.carregando=true;VARI.erro='';
+  rpc('minha_variavel',{p_mes:mes},false,true)
+    .then(j=>{VARI.mes=mes;VARI.dados=j;try{localStorage.setItem('rtm_variavel',JSON.stringify({mes,dados:j}))}catch(e){}})
+    .catch(e=>{VARI.erro=/Could not find the function|PGRST202/i.test(e.message)?'A variável ainda não está ligada no servidor. Avise o gestor.':e.message})
+    .finally(()=>{VARI.carregando=false;if(tela_==='variavel')render()});
+}
+function vVariavel(){
+  const mes=VARI.mes||mesAtualApp();
+  if(!VARI.carregando&&(!VARI.dados||VARI.dados.mes!==mes||!VARI.buscou)){VARI.buscou=true;setTimeout(()=>buscaVariavel(mes),0)}
+  const D=VARI.dados&&VARI.dados.mes===mes?VARI.dados:null,R=(D&&D.regra)||{},eu=D&&D.eu,cb=R.cobertura||{};
+  let h='<h3 class="t">Minha variável</h3><p class="sub">'+esc(meuNome())+' · '+mesTxtApp(mes)+'</p>'+
+    '<select class="f" style="width:100%;padding:10px;border-radius:10px;border:1px solid var(--line);font-size:15px" onchange="VARI.mes=this.value;VARI.buscou=false;render()">'+
+      mesesApp().map(m=>'<option value="'+m+'"'+(m===mes?' selected':'')+'>'+mesTxtApp(m)+'</option>').join('')+'</select>';
+  if(VARI.erro)h+='<div class="aviso">'+esc(VARI.erro)+'</div>';
+  if(!D)return h+'<div class="info">'+(VARI.carregando?'Buscando a sua variável…':'Toque em Sincronizar com sinal para ver a sua variável.')+'</div>';
+  if(!eu)return h+'<div class="info">Você ainda não tem base em '+mesTxtApp(mes)+'. A variável aparece quando o gestor publicar a rota do mês para você.</div>';
+  const V=eu.valor,P=eu.pct,linha=(t,sub,p,v,max,meta)=>'<div class="k wide"><span style="margin:0 0 4px;font-weight:700;color:var(--ink)">'+t+'</span>'+
+    '<b style="color:'+(Number(v)>0?'var(--ok)':'var(--ink)')+'">'+reaisApp(v)+'<small style="font-size:13px;color:var(--ink2);font-weight:600"> de '+reaisApp(max)+'</small></b>'+
+    '<span>'+sub+'</span><div class="prog'+(Number(v)>0?'':' r')+'"><i style="width:'+Math.min(100,meta?100*Number(p||0)/meta:0)+'%"></i></div></div>';
+  const fx=f=>(f||[]).map(x=>x[0]+'% '+reaisApp(x[1]).replace(',00','')).join(' · ');
+  const proxFaixa=(p,f)=>{const n=(f||[]).find(x=>Number(p)<x[0]);return n?' · falta chegar a '+n[0]+'%':''};
+  const topo=(f)=>(f&&f.length?f[f.length-1][0]:100);
+  h+='<div class="kg"><div class="k wide g"><b>'+reaisApp(V.total)+'</b><span>variável até agora, de '+reaisApp(R.total||1800)+(D.vendas?'':' · vendas do mês ainda não importadas')+'</span>'+
+     '<div class="prog"><i style="width:'+Math.min(100,100*Number(V.total||0)/(R.total||1800))+'%"></i></div></div>'+
+    linha('1. Visita',fmt(eu.visitados)+' de '+fmt(eu.base)+' clientes visitados ('+pctApp(P.visita)+') · meta '+((R.visita||{}).meta||100)+'%',P.visita,V.visita,(R.visita||{}).valor,(R.visita||{}).meta||100)+
+    linha('2.1 Positivação de Spirits',fmt(eu.spirits)+' clientes ('+pctApp(P.spirits)+')'+proxFaixa(P.spirits,(R.spirits||{}).faixas)+'<br>'+fx((R.spirits||{}).faixas),P.spirits,V.spirits,(R.spirits||{}).valor,topo((R.spirits||{}).faixas))+
+    linha('2.2 Candies (cobertura qualificada)',fmt(eu.candiesCobertura)+' coberturas ('+pctApp(P.candies)+'), cada '+((R.candies||{}).itensPorCobertura||2)+' itens = 1'+proxFaixa(P.candies,(R.candies||{}).faixas)+'<br>'+fx((R.candies||{}).faixas),P.candies,V.candies,(R.candies||{}).valor,topo((R.candies||{}).faixas))+
+    (cb.wildTurkey?linha('3.1 Wild Turkey',fmt(eu.wildTurkey)+' clientes ('+pctApp(P.wildTurkey)+') · meta '+cb.wildTurkey.meta+'%, bateu levou',P.wildTurkey,V.wildTurkey,cb.wildTurkey.valor,cb.wildTurkey.meta):'')+
+    (cb.artd?linha((cb.wildTurkey?'3.2':'3.')+' ARTD',fmt(eu.artd)+' clientes ('+pctApp(P.artd)+') · meta '+cb.artd.meta+'%, bateu levou',P.artd,V.artd,cb.artd.valor,cb.artd.meta):'')+
+    '</div>'+(R.obs?'<div class="info">'+esc(R.obs)+'</div>':'')+
+    '<p class="sub" style="margin-top:12px">Base: os '+fmt(eu.base)+' clientes da sua rota do mês. Positivação e cobertura vêm do relatório de vendas que o gestor importa'+
+    (D.vendas&&D.vendas.enviadaEm?' (atualizado em '+new Date(D.vendas.enviadaEm).toLocaleDateString('pt-BR')+')':'')+'.</p>';
+  return h;
+}
 function vBase(){
   const fila=pendentes().length,env=Object.keys(S.vis).length-fila;
   const recus=Object.keys(S.vis).filter(k=>S.vis[k].recusada).length;
@@ -4781,6 +4828,7 @@ function abrirGaveta(){
    '</div>'+
    '<div class="meio"><nav>'+
      item('inicio','casa','Meu dia')+
+     item('variavel','grafico','Minha variável')+
      (semPros()?'':grupo('pros','Prospecção','quem ainda não é cliente BAND')+
      item('visitas','alvo','Visitas de prospecção')+
      item('feitas','conferido','Visitas feitas')+
