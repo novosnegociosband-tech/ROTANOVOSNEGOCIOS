@@ -524,6 +524,12 @@ body.comacao #toast{bottom:calc(env(safe-area-inset-bottom) + 108px)}
 
 .gpsfx{display:flex;align-items:center;gap:10px;background:#FFF4E5;border:1px solid #F5C77E;color:#7A4B00;border-radius:12px;padding:10px 12px;margin:0 0 12px;font-size:13.5px;line-height:1.35}
 .gpsfx span{flex:1}.gpsfx button{flex:none;background:#C8102E;color:#fff;border-radius:9px;padding:8px 12px;font-weight:700;font-size:13px}
+.cobc{background:#fff;border:1px solid var(--line);border-radius:16px;padding:14px;margin:0 0 12px}
+.cobh{display:flex;align-items:baseline;justify-content:space-between;gap:8px}.cobh span{font-size:11.5px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--red)}.cobh small{color:var(--ink2);font-size:12px}
+.cobt{width:100%;border-collapse:collapse;margin-top:8px;font-size:14px}.cobt th{text-align:right;font-size:11px;color:var(--ink3);font-weight:700;padding:4px 4px;text-transform:uppercase}
+.cobt th:first-child,.cobt td:first-child{text-align:left}.cobt td{text-align:right;padding:7px 4px;border-top:1px solid var(--line);vertical-align:top}
+.cobt td small{display:block;font-size:11px;color:var(--ink3)}.cobt td.f{color:var(--red);font-weight:800}.cobt td.ok{color:var(--ok);font-weight:800}
+.cobs{display:flex;gap:8px;align-items:flex-start;background:#FFF4E5;border-radius:10px;padding:9px 10px;margin-top:10px;font-size:13px;line-height:1.4;color:#5C3A00}.cobs svg{width:18px;height:18px;flex:none;color:#C8102E;margin-top:1px}
 .inrh,.invar{background:#fff;border:1px solid var(--line);border-radius:16px;padding:14px;margin:0 0 12px}
 .inrht span,.invh span{display:block;font-size:11.5px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--red)}
 .inrht b{display:block;font-size:18px;margin-top:2px}.inrht small{display:block;color:var(--ink2);font-size:12.5px;margin-top:1px}
@@ -694,7 +700,7 @@ textarea.pqou{min-height:58px;margin:-1px 0 9px;border-color:var(--blue)}
    A base vem embutida e funciona sem internet. As respostas ficam no aparelho
    e sobem para a planilha assim que houver sinal.
    =========================================================================== */
-const VERSAO='3.8.1';
+const VERSAO='3.9.1';
 
 /* ---------------- auditoria: erros do app e "estou vivo" ----------------
    Guarda no aparelho os erros que acontecem e manda para o painel de auditoria,
@@ -4202,11 +4208,49 @@ function vRota(){
     '<div class="rbts"><button class="cta" onclick="sugereRota()">'+svg('rota',2)+'<span>Sugerir rota</span></button>'+
       '<button class="cta o" onclick="buscaEquipe(false)">Atualizar equipe</button></div>'+
     (f.length?'':'<div class="info">'+(ROTA.filtro==='hoje'?'Nenhum cliente seu com rota para hoje. Veja "A visitar".':'Nenhum cliente neste filtro.')+'</div>')+
-    '<div id="maparota"></div>'+
+    cartaoMetasDia()+'<div id="maparota"></div>'+
     '<div class="sub" style="display:flex;gap:12px;flex-wrap:wrap;margin:-4px 0 8px;font-size:12px">'+
       '<span><i class="rleg" style="background:#C8102E"></i>A visitar</span><span><i class="rleg" style="background:#E8A33D"></i>Voltar</span>'+
       '<span><i class="rleg" style="background:#16A34A"></i>Visitado</span><span><i class="rleg" style="background:#8A94A6"></i>Equipe</span></div>'+
     '<div id="rotalista"></div><div style="height:90px"></div>';
+}
+/* dias de rota que sobram no mês, contando hoje (segunda a sexta) */
+function diasRestantesMes(){const d=new Date(),m=d.getMonth();let n=0;d.setHours(12,0,0,0);
+  while(d.getMonth()===m){const w=d.getDay();if(w>0&&w<6)n++;d.setDate(d.getDate()+1)}return Math.max(1,n)}
+/* ---------------- Metas da variável por dia (3.9.1) ----------------
+   Só Novos Negócios. A base é a meta da variável: cada pilar com a meta da próxima
+   faixa sobre a base do mês, o que já foi feito (visitas, ativações registradas e
+   vendas importadas) e quanto falta, com a sugestão de quanto fazer por dia. */
+function varPilares(D){
+  if(!D||!D.eu)return [];
+  const R=D.regra||{},eu=D.eu,P=eu.pct||{},V=eu.valor||{},B=Number(eu.base)||0,cb=R.cobertura||{},out=[];
+  const add=(pilar,feito,unid,pct,faixas,ganho)=>{
+    const prox=(faixas||[]).find(f=>Number(pct||0)<f[0]),alvo=prox||(faixas||[])[(faixas||[]).length-1]||[100,0];
+    const meta=Math.ceil(alvo[0]*B/100-1e-9);
+    out.push({pilar,unid,feito:Number(feito)||0,metaPct:alvo[0],meta,falta:prox?Math.max(0,meta-(Number(feito)||0)):0,valor:prox?prox[1]:ganho,batida:!prox})};
+  add('Visita',eu.visitados,'visitas',P.visita,[[(R.visita||{}).meta||100,(R.visita||{}).valor||500]],V.visita);
+  if(R.spirits)add('Positivação Spirits',eu.spirits,'clientes',P.spirits,R.spirits.faixas,V.spirits);
+  if(R.candies)add('Cobertura Candies',eu.candiesCobertura,'coberturas',P.candies,R.candies.faixas,V.candies);
+  if(cb.wildTurkey)add('Wild Turkey',eu.wildTurkey,'clientes',P.wildTurkey,[[cb.wildTurkey.meta,cb.wildTurkey.valor]],V.wildTurkey);
+  if(cb.artd)add('ARTD',eu.artd,'clientes',P.artd,[[cb.artd.meta,cb.artd.valor]],V.artd);
+  return out;
+}
+const ehNN=()=>{const c=(S.cats||[]).find(x=>x.id===S.cat)||(S.cats||[])[0]||{};return c.id==='nn'||/novos/i.test(c.nome||'')};
+function cartaoMetasDia(){
+  if(!ehNN())return '';
+  const mes=mesAtualApp();
+  if(!VARI.carregando&&!VARI.buscouIni&&SESSAO){VARI.buscouIni=true;setTimeout(()=>buscaVariavel(mes),0)}
+  const D=VARI.dados&&VARI.dados.mes===mes?VARI.dados:null,l=varPilares(D);
+  if(!l.length)return '';
+  const dias=diasRestantesMes(),pend=l.filter(x=>x.falta>0);
+  const sug=pend.length?'Faltam '+dias+' dia'+(dias>1?'s':'')+' de rota no mês. Para bater as metas, por dia: '+
+      pend.map(x=>'<b>'+fmt(Math.ceil(x.falta/dias))+'</b> '+(x.pilar==='Visita'?'visitas':'em <b>'+esc(x.pilar)+'</b>')).join(', ')+'.'
+    :'Todas as metas da variável batidas neste mês. Siga a rota para garantir.';
+  return '<div class="cobc"><div class="cobh"><span>Metas da variável · por dia</span><small>base '+fmt(D.eu.base)+' clientes</small></div>'+
+    '<table class="cobt"><thead><tr><th>Pilar</th><th>Meta</th><th>Feito</th><th>Falta</th><th>Por dia</th></tr></thead><tbody>'+
+    l.map(x=>'<tr><td><b>'+esc(x.pilar)+'</b><small>'+x.metaPct+'% · '+reaisApp(x.valor).replace(',00','')+'</small></td><td>'+fmt(x.meta)+'</td><td>'+fmt(x.feito)+'</td>'+
+      '<td class="'+(x.falta>0?'f':'ok')+'">'+(x.falta>0?fmt(x.falta):'✓')+'</td><td>'+(x.falta>0?fmt(Math.ceil(x.falta/dias)):'—')+'</td></tr>').join('')+'</tbody></table>'+
+    '<div class="cobs">'+svg('alvo',2)+'<span><b>Sugestão:</b> '+sug+'</span></div></div>';
 }
 /* ---------------- Meu dia: rota de hoje e variável (3.8.0) ---------------- */
 /* a rota de hoje de cada missão: os clientes cujo "Dia N · dd/mm e dd/mm" tem a data de hoje */
@@ -4239,7 +4283,7 @@ function inVariavel(){
     const ok=!prox;
     return '<div class="invl'+(ok?' ok':'')+'"><div><b>'+nome+'</b><span>'+fmt(atual)+' '+unid+' · '+pctApp(pctAt)+'</span></div>'+
       '<div class="invr">'+(ok?'<b>'+reaisApp(ganho)+'</b><span>meta batida</span>':
-        '<b>falta'+(precisa(prox[0],atual)===1?'':'m')+' '+fmt(precisa(prox[0],atual))+'</b><span>para '+prox[0]+'% · '+reaisApp(prox[1]).replace(',00','')+'</span>')+'</div></div>'};
+        '<b>falta'+(precisa(prox[0],atual)===1?'':'m')+' '+fmt(precisa(prox[0],atual))+'</b><span>para '+prox[0]+'% · '+reaisApp(prox[1]).replace(',00','')+' · '+fmt(Math.ceil(precisa(prox[0],atual)/diasRestantesMes()))+'/dia</span>')+'</div></div>'};
   let rows=linha('Visita',eu.visitados,'visitados',P.visita,[[(R.visita||{}).meta||100,(R.visita||{}).valor||500]],(R.visita||{}).valor,V.visita);
   if(R.spirits)rows+=linha('Positivação Spirits',eu.spirits,'clientes',P.spirits,R.spirits.faixas,R.spirits.valor,V.spirits);
   if(R.candies)rows+=linha('Cobertura Candies',eu.candiesCobertura,'coberturas',P.candies,R.candies.faixas,R.candies.valor,V.candies);
@@ -4267,7 +4311,7 @@ function buscaVariavel(mes){
   rpc('minha_variavel',{p_mes:mes},false,true)
     .then(j=>{VARI.mes=mes;VARI.dados=j;try{localStorage.setItem('rtm_variavel',JSON.stringify({mes,dados:j}))}catch(e){}})
     .catch(e=>{VARI.erro=/Could not find the function|PGRST202/i.test(e.message)?'A variável ainda não está ligada no servidor. Avise o gestor.':e.message})
-    .finally(()=>{VARI.carregando=false;if(tela_==='variavel'||tela_==='inicio')render()});
+    .finally(()=>{VARI.carregando=false;if(tela_==='variavel'||tela_==='inicio'||tela_==='rota')render()});
 }
 function vVariavel(){
   const mes=VARI.mes||mesAtualApp();

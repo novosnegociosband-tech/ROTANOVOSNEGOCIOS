@@ -575,7 +575,7 @@ body.teste .cab{top:0}
    o que protege os dados é o login do coordenador e as regras do banco.
    Tudo o que este painel guarda no navegador usa chaves com o prefixo rtm_painel_.
    ============================================================================ */
-const VERSAO='2.8.0';
+const VERSAO='2.9.1';
 const SUPA={url:'https://qenkaiybtjrpmzsmxukg.supabase.co',chave:'sb_publishable_mkO664cCI8h2oxOni-JosQ_XUhlWmk4'};
 const K_SESSAO='rtm_painel_sessao',K_EMAIL='rtm_painel_email';
 /* Portal de teste: o mesmo painel aberto com "?teste" no endereço. Lê e grava na pasta "rtm_teste"
@@ -744,7 +744,7 @@ async function atualizaTudo(silencioso){
     /* a pesquisa trata os próprios erros: sem o r05 no banco, o resto do painel segue normal */
     /* as frentes também: sem o r07 no banco, a tela delas avisa e o resto segue normal */
     await Promise.all([carregaDevs(),carregaRoteiros(),carregaVisitas(),carregaMsgs(),carregaPesquisa(),carregaFrentes(),carregaFormularios()]);
-    VAR.estado='';USR.estado='';CMP.estado='';
+    VAR.estado='';USR.estado='';CMP.estado='';MDD.estado='';
     pintaLado();pintaMain();if(!silencioso)toast('Atualizado');
   }catch(e){if(e.semSessao)return sessaoCaiu();toast('Não consegui atualizar: '+e.message)}
 }
@@ -837,6 +837,7 @@ async function enviaBase(arq){
 
 /* ---------------- menu ---------------- */
 const IC={
+ coberturas:'<path d="M3 20h18"/><rect x="5" y="11" width="3" height="7"/><rect x="10.5" y="7" width="3" height="11"/><rect x="16" y="4" width="3" height="14"/>',
  compartilhar:'<circle cx="7" cy="12" r="3"/><circle cx="17" cy="6" r="3"/><circle cx="17" cy="18" r="3"/><path d="M9.7 10.6l4.6-3.2M9.7 13.4l4.6 3.2"/>',
  categorias:'<rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><path d="M14 17.5h7M17.5 14v7"/>',
  usuarios:'<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0M16 4.5a3.5 3.5 0 0 1 0 7M18 14a6 6 0 0 1 3.5 6"/>',
@@ -866,14 +867,14 @@ const svg=(k,w=18)=>'<svg width="'+w+'" height="'+w+'" viewBox="0 0 24 24" fill=
 const MODULOS=[
   ['Operação',[['aovivo','Ao vivo',0],['visitas','Visitas',0],['msgs','Mensagens',0]]],
   ['Planejamento',[['bases','Bases de atendimento',0],['atend','Planejar atendimento',0],['compartilhar','Clientes compartilhados',0],['intel','Planejamento Inteligente',1],['rotas','Rotas publicadas',1],['planejar','Planejar campo',0],['mapa','Mapa de oportunidade',0]]],
-  ['Gestão da categoria',[['pilares','Variável e metas',0],['frentes','Missões',0],['formularios','Formulários',0],['pesquisa','Pesquisa',0],['devs','Equipe',0]]],
+  ['Gestão da categoria',[['pilares','Variável e metas',0],['coberturas','Metas por dia',0],['frentes','Missões',0],['formularios','Formulários',0],['pesquisa','Pesquisa',0],['devs','Equipe',0]]],
   ['Análise',[['dash','Dashboards',0],['desemp','Desempenho',0],['funil','Funil de conversão',0],['conc','Concorrência e horários',0],['simul','Simulador',0],['historico','Histórico de resultados',1]]],
   ['Administração',[['estrutura','Estrutura organizacional','admin'],['base','Base de dados do mapa','admin']]],
   ['Ajustes',[['usuarios','Gerenciar usuários','admin'],['categorias','Categorias','admin']]]
 ];
 /* sem Prospecção (r10: todas as categorias), o Planejar campo e o Mapa de oportunidade saem do menu */
 const semProsAqui=()=>CAT==='todas'?(CATS.length>0&&CATS.every(c=>(c.config||{}).semProspeccao)):!!catCfg().semProspeccao;
-const podeVer=k=>{if((k==='planejar'||k==='mapa')&&semProsAqui())return false;let ok=true;MODULOS.forEach(([,it])=>it.forEach(([m,,t])=>{if(m===k&&t==='admin'&&!ehAdmin())ok=false}));return ok};
+const podeVer=k=>{if(k==='coberturas'&&!(CAT==='nn'||(CAT==='todas'&&CATS.some(c=>c.id==='nn'))))return false;if((k==='planejar'||k==='mapa')&&semProsAqui())return false;let ok=true;MODULOS.forEach(([,it])=>it.forEach(([m,,t])=>{if(m===k&&t==='admin'&&!ehAdmin())ok=false}));return ok};
 const BREVE={
   aovivo:['Ao vivo','A trilha do dia: uma faixa por desenvolvedor, das 8h às 18h, com cada visita no horário em que aconteceu e os intervalos parados à vista. Ao lado, o mapa dos check-ins pulsando.'],
   mapa:['Mapa de oportunidade','O mapa de hoje, Receita × base BAND, com camadas, cobertura e territórios das rotas, agora lendo a base da pasta privada.'],
@@ -935,7 +936,7 @@ window.addEventListener('message',e=>{if(e.origin===location.origin&&e.data==='r
 function pintaMain(){
   if(mostraMapa()){$('main').innerHTML='';return}
   if(CAT==='todas'&&SO_CATEGORIA[MOD]){$('main').innerHTML=mSoCategoria();liga.socat();return}
-  const f={visitas:mVisitas,msgs:mMsgs,devs:mDevs,base:mBase,dash:mDash,aovivo:mAoVivo,desemp:mDesemp,funil:mFunil,conc:mConc,pesquisa:mPesquisa,frentes:mFrentes,formularios:mFormularios,estrutura:mEstrutura,bases:mBases,atend:mPlanejar,pilares:mVariavel,usuarios:mUsuarios,categorias:mCategorias,compartilhar:mCompartilhar}[MOD];
+  const f={visitas:mVisitas,msgs:mMsgs,devs:mDevs,base:mBase,dash:mDash,aovivo:mAoVivo,desemp:mDesemp,funil:mFunil,conc:mConc,pesquisa:mPesquisa,frentes:mFrentes,formularios:mFormularios,estrutura:mEstrutura,bases:mBases,atend:mPlanejar,pilares:mVariavel,coberturas:mCoberturas,usuarios:mUsuarios,categorias:mCategorias,compartilhar:mCompartilhar}[MOD];
   if(f){$('main').innerHTML=f();try{liga[MOD]&&liga[MOD]()}catch(e){console.error(e)}return}
   const b=BREVE[MOD]||BREVE.aovivo;
   $('main').innerHTML=cab(b[0],'Em construção')+'<div class="corpo"><div class="cartao"><div class="cc" style="padding:28px">'+
@@ -1152,6 +1153,46 @@ liga.usuarios=()=>{
       return usrSalva(Object.assign({tipo:'admin',admin:!u.admin},ref),u.admin?'Administrador retirado':'Agora é administrador geral')}
   });
 };
+/* ============================================================================
+   METAS POR DIA (Novos Negócios)
+   O mesmo quadro que o desenvolvedor vê no Mapa da rota: cada pilar da variável
+   com a meta da próxima faixa sobre a base do mês, o feito, o que falta e
+   quanto fazer por dia até o fim do mês. Os números são os da Variável e metas.
+   ============================================================================ */
+const MDD={mes:'',dados:null,estado:'',erro:''};
+function diasRestMes(){const d=new Date(),m=d.getMonth();let n=0;d.setHours(12,0,0,0);while(d.getMonth()===m){const w=d.getDay();if(w>0&&w<6)n++;d.setDate(d.getDate()+1)}return Math.max(1,n)}
+function mddPilares(R,eu){
+  const P=eu.pct||{},B=Number(eu.base)||0,cb=R.cobertura||{},out=[];
+  const add=(pilar,feito,pct,faixas)=>{const prox=(faixas||[]).find(f=>Number(pct||0)<f[0]),alvo=prox||(faixas||[])[(faixas||[]).length-1]||[100,0];
+    const meta=Math.ceil(alvo[0]*B/100-1e-9);out.push({pilar,feito:Number(feito)||0,metaPct:alvo[0],meta,falta:prox?Math.max(0,meta-(Number(feito)||0)):0,valor:alvo[1]})};
+  add('Visita',eu.visitados,P.visita,[[(R.visita||{}).meta||100,(R.visita||{}).valor||500]]);
+  if(R.spirits)add('Positivação Spirits',eu.spirits,P.spirits,R.spirits.faixas);
+  if(R.candies)add('Cobertura Candies',eu.candiesCobertura,P.candies,R.candies.faixas);
+  if(cb.wildTurkey)add('Wild Turkey',eu.wildTurkey,P.wildTurkey,[[cb.wildTurkey.meta,cb.wildTurkey.valor]]);
+  if(cb.artd)add('ARTD',eu.artd,P.artd,[[cb.artd.meta,cb.artd.valor]]);
+  return out;
+}
+const mddCat=()=>CATS.find(c=>c.id==='nn'||/novos/i.test(c.nome||''));
+function mCoberturas(){
+  const nn=mddCat();
+  if(!nn)return cab('Metas por dia','')+'<div class="corpo"><div class="vazio">Só para Novos Negócios.</div></div>';
+  const mes=mesPadrao();
+  if(MDD.mes!==mes||!MDD.estado){MDD.mes=mes;MDD.estado='carregando';
+    rpc('variavel',{p_mes:mes,p_categoria:nn.id}).then(j=>{MDD.dados=j;MDD.estado='ok'}).catch(e=>{if(e.semSessao)return sessaoCaiu();MDD.estado='erro';MDD.erro=e.message}).then(()=>pintaMainSe('coberturas'))}
+  if(MDD.estado==='carregando')return cab('Metas por dia','Carregando…')+'<div class="corpo"><div class="carregando">Calculando</div></div>';
+  if(MDD.estado==='erro')return cab('Metas por dia','')+'<div class="corpo"><div class="aviso">'+esc(MDD.erro)+'</div></div>';
+  const D=MDD.dados||{},R=D.regra||{},dias=diasRestMes(),devs=(D.devs||[]).filter(d=>d.base>0);
+  return cab('Metas por dia · '+esc(nn.nome),'A meta da variável de cada desenvolvedor, quanto falta e quanto fazer por dia até o fim do mês ('+dias+' dia'+(dias>1?'s':'')+' de rota). É o mesmo quadro que ele vê no Mapa da rota.')+
+    '<div class="corpo"><div class="info">Meta = a próxima faixa da variável sobre a base do mês. Feito = visitas e ativações registradas no app mais as vendas importadas em Variável e metas.</div>'+
+    (devs.length?devs.map(d=>{const l=mddPilares(R,d);
+      return '<div class="cartao"><div class="tt"><h2>'+esc(d.nome||d.login)+'</h2><span>base '+fmt(d.base)+' clientes · variável até agora '+'R$ '+Number((d.valor||{}).total||0).toLocaleString('pt-BR',{minimumFractionDigits:2})+'</span></div><div class="cc" style="padding:0">'+
+        '<table class="tab"><thead><tr><th>Pilar</th><th class="num">Meta</th><th class="num">Feito</th><th class="num">Falta</th><th class="num">Por dia</th></tr></thead><tbody>'+
+        l.map(x=>'<tr><td><b>'+esc(x.pilar)+'</b><small>'+x.metaPct+'% da base · R$ '+fmt(x.valor)+'</small></td><td class="num">'+fmt(x.meta)+'</td><td class="num">'+fmt(x.feito)+'</td>'+
+          '<td class="num"><b style="color:'+(x.falta>0?'var(--verm)':'var(--verde)')+'">'+(x.falta>0?fmt(x.falta):'batida')+'</b></td><td class="num">'+(x.falta>0?fmt(Math.ceil(x.falta/dias)):'—')+'</td></tr>').join('')+
+        '</tbody></table></div></div>'}).join('')
+      :'<div class="vazio">Nenhum desenvolvedor com base neste mês.</div>')+'</div>';
+}
+liga.coberturas=()=>{};
 /* ============================================================================
    VARIÁVEL E METAS
    A variável de cada desenvolvedor no mês (r15): visita, positivação de Spirits e
