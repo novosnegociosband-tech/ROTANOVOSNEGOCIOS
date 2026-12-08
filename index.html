@@ -521,6 +521,9 @@ body.comacao #toast{bottom:calc(env(safe-area-inset-bottom) + 108px)}
 .pi{font-size:12.5px;color:var(--ink2);line-height:1.4}
 .pb{display:flex;flex-direction:column;gap:7px;justify-content:center}
 .pb .acao.cin{background:#F1F2F4;color:var(--ink2)}
+
+.gpsfx{display:flex;align-items:center;gap:10px;background:#FFF4E5;border:1px solid #F5C77E;color:#7A4B00;border-radius:12px;padding:10px 12px;margin:0 0 12px;font-size:13.5px;line-height:1.35}
+.gpsfx span{flex:1}.gpsfx button{flex:none;background:#C8102E;color:#fff;border-radius:9px;padding:8px 12px;font-weight:700;font-size:13px}
 #maparota{height:52vh;border-radius:14px;overflow:hidden;margin-bottom:10px;background:#E9EAEC}
 .rpin{position:relative;width:28px;height:28px;border-radius:50%;border:2px solid #fff;color:#fff;font:700 12px/24px system-ui;text-align:center;box-shadow:0 1px 4px rgba(0,0,0,.35)}
 .rpin i{position:absolute;right:-3px;top:-3px;width:10px;height:10px;border-radius:50%;background:#16A34A;border:2px solid #fff}
@@ -1232,7 +1235,9 @@ function guardaSessao(j){
 function erroDe(j,status){
   const m=String((j&&(j.message||j.msg||j.error_description||j.error))||('erro '+status));
   if(/Invalid login credentials|invalid_credentials|invalid_grant/i.test(m))
-    return 'E-mail ou senha incorretos.';
+    return 'Login ou senha incorretos.';
+  if(/email.not.confirmed|email_not_confirmed/i.test(m))
+    return 'Seu acesso ainda não foi liberado. Peça ao coordenador para tocar em "Liberar acesso" em Gerenciar usuários.';
   return m;
 }
 async function pede(caminho,opc){
@@ -1378,7 +1383,9 @@ function pintaLogin(erro){
   $('lsenha').onkeydown=e=>{if(e.key==='Enter')entrar()};
 }
 async function entrar(){
-  const em=($('lemail').value||'').trim().toLowerCase();
+  let em=($('lemail').value||'').trim().toLowerCase();
+  /* só o login (dn1) vira dn1@band.com.br */
+  if(em&&em.indexOf('@')<0)em+='@band.com.br';
   const se=($('lsenha').value||'').trim();
   /* quem estava na demonstração e agora entra com a conta: a demonstração sai antes */
   if(ehDemo()){trocaDeUsuario();guardaSessao(null);S.amb='';S.login='';S.nome='';S.cats=[];S.cat=null;pintaAmbiente()}
@@ -1579,7 +1586,7 @@ function abreEntrada(){
   pintaLogin();
 }
 function entraNoApp(){
-  DESBLOQ=true;pintaAmbiente();pintaCatsel();setTimeout(()=>{posColhe(true);posEnvia()},1500);
+  DESBLOQ=true;pintaAmbiente();pintaCatsel();setTimeout(()=>{gpsLiga(true);posColhe(true);posEnvia()},1200);
   $('login').classList.remove('on');
   fDia=diaSugerido();tela('inicio');
   sincroniza(true);
@@ -2243,7 +2250,7 @@ function vInicio(){
   const f=inFrentes(),nome=inPrimeiroNome();
   const quando=new Date().toLocaleDateString('pt-BR',{weekday:'long',day:'numeric',month:'long'});
   const env=pendentes().length+pqPend().length;
-  let h='<div class="inola"><b>'+inSauda()+(nome?', '+esc(nome):'')+'</b><span>'+esc(quando)+'</span></div>';
+  let h=gpsFaixa()+'<div class="inola"><b>'+inSauda()+(nome?', '+esc(nome):'')+'</b><span>'+esc(quando)+'</span></div>';
   if(env)h+='<div class="inenv"><span><b>'+env+'</b> registro'+(env>1?'s':'')+' aguardando envio.</span>'+
     '<button onclick="enviar(false)">Enviar agora</button></div>';
   h+=f.foco==='pros'?inHeroPros(f):f.foco?inHeroPesq(f,f.foco):
@@ -3977,6 +3984,56 @@ function vResultados(){
      Object.keys(porMes).map(k=>'<tr><td>'+k+'</td><td style="text-align:right;font-weight:400">'+
        porMes[k].pl+'</td><td>'+porMes[k].ok+'</td></tr>').join('')+'</tbody></table>';
 }
+
+/* ---------------- Localização direto (3.7.0) ----------------
+   O app pede a localização assim que a pessoa entra, sem esperar o mapa.
+   Se o celular bloqueou (permissão negada, GPS desligado ou link aberto dentro
+   do WhatsApp/Instagram), mostra na hora o que fazer, com o passo a passo. */
+let GPSST='?';
+const ehIphone=()=>/iPhone|iPad|iPod/i.test(navigator.userAgent);
+const naoNavegador=()=>/FBAN|FBAV|Instagram|WhatsApp|Line\/|; wv\)|GSA\//i.test(navigator.userAgent);
+function gpsFaixa(){
+  if(GPSST==='ok'||GPSST==='?'||GPSST==='pedindo')return '';
+  return '<div class="gpsfx"><span>'+(GPSST==='app'?'Abra o Rota Dev no '+(ehIphone()?'Safari':'Chrome')+' para usar a localização.':
+    GPSST==='desligado'?'A localização do celular está desligada.':'A localização está bloqueada para o Rota Dev.')+'</span>'+
+    '<button onclick="gpsLiga(true)">Ativar</button></div>';
+}
+function gpsAjuda(){
+  const ios=ehIphone(),u=location.href.replace(/#.*$/,'');
+  let corpo;
+  if(GPSST==='app'){
+    corpo='<p class="sub">O link foi aberto dentro de outro aplicativo (WhatsApp, Instagram…). Ali o celular não deixa usar a localização.</p>'+
+      (ios?'<p class="sub">Toque nos <b>três pontinhos</b> ou no ícone de compartilhar e escolha <b>Abrir no Safari</b>.</p>':
+        '<a class="cta" style="display:block;text-align:center;margin:12px 0" href="intent://'+esc(u.replace(/^https?:\/\//,''))+'#Intent;scheme=https;package=com.android.chrome;end">Abrir no Chrome</a>'+
+        '<p class="sub">Se não abrir, toque nos <b>três pontinhos</b> lá em cima e escolha <b>Abrir no Chrome</b>.</p>');
+  }else if(GPSST==='desligado'){
+    corpo='<p class="sub">A localização do celular está desligada.</p>'+
+      (ios?'<p class="sub"><b>Ajustes › Privacidade e Segurança › Serviços de Localização</b>: ligue.</p>':
+        '<p class="sub">Puxe a barra de cima da tela e toque em <b>Localização</b> (ícone de alfinete) para ligar.</p>')+
+      '<p class="sub">Depois toque em <b>Tentar de novo</b>.</p>';
+  }else{
+    corpo='<p class="sub">O celular está bloqueando a localização para o Rota Dev. Libere uma vez e não pergunta mais:</p>'+
+      (ios?'<ol class="sub" style="padding-left:18px;line-height:1.6"><li>Abra <b>Ajustes</b> do iPhone</li><li>Toque em <b>Privacidade e Segurança › Serviços de Localização</b> e deixe ligado</li><li>Na mesma tela, toque em <b>Sites do Safari</b> e marque <b>Ao Usar o App</b></li><li>Volte aqui e toque em <b>Tentar de novo</b></li></ol>':
+        '<ol class="sub" style="padding-left:18px;line-height:1.6"><li>Toque no <b>cadeado</b> (ou no ícone ao lado do endereço) lá em cima no Chrome</li><li>Toque em <b>Permissões</b> › <b>Localização</b> e escolha <b>Permitir</b></li><li>Se o app foi instalado na tela inicial: segure o ícone do Rota Dev › <b>Informações do app › Permissões › Localização › Permitir</b></li><li>Volte aqui e toque em <b>Tentar de novo</b></li></ol>');
+  }
+  abreFolha('Ativar a localização',corpo,'Tentar de novo');
+  const b=$('folha').querySelector('.fr .cta');if(b)b.onclick=()=>{fecharFolha();gpsLiga(true)};
+}
+const gpsRepinta=()=>{if(tela_==='inicio'||tela_==='rota')render()};
+function gpsLiga(mostra,depois){
+  if(naoNavegador()){GPSST='app';gpsRepinta();if(mostra)gpsAjuda();return}
+  if(!navigator.geolocation){GPSST='desligado';gpsRepinta();if(mostra)gpsAjuda();return}
+  GPSST='pedindo';
+  navigator.geolocation.getCurrentPosition(p=>{
+    GPSPERTO={lat:p.coords.latitude,lon:p.coords.longitude,acc:p.coords.accuracy,t:Date.now()};EU_POS=GPSPERTO;
+    const era=GPSST;GPSST='ok';if(era!=='ok')gpsRepinta();if(depois)depois(GPSPERTO);
+  },e=>{
+    if(typeof ROTA!=='undefined')ROTA.gps=false;
+    GPSST=e.code===1?'negado':e.code===2?'desligado':'?';
+    if(e.code===3){if(mostra)toast('O GPS demorou a responder. Vá para um lugar aberto e tente de novo.');return}
+    gpsRepinta();if(mostra)gpsAjuda();
+  },{enableHighAccuracy:true,timeout:20000,maximumAge:60000});
+}
 /* ---------------- Mapa da rota (r21) ----------------
    Os meus clientes no mapa, a rota sugerida a partir de onde estou (o mais perto
    primeiro, depois ajustada para não cruzar caminho) e a equipe: quem já visitou
@@ -4030,11 +4087,9 @@ function sugereRota(){
   const usa=pos=>{ROTA.origem=pos;ROTA.sug=rotaCalcula(pos,faz).map(c=>c.cod);ROTA.gps=false;
     toast('Rota sugerida com '+ROTA.sug.length+' clientes, a partir de onde você está');pintaMapaRota(true);pintaRotaLista()};
   if(GPSPERTO&&Date.now()-GPSPERTO.t<3*60000)return usa(GPSPERTO);
-  if(!navigator.geolocation)return toast('Este aparelho não informa a localização');
   ROTA.gps=true;pintaRotaLista();
-  navigator.geolocation.getCurrentPosition(p=>{GPSPERTO={lat:p.coords.latitude,lon:p.coords.longitude,acc:p.coords.accuracy,t:Date.now()};EU_POS=GPSPERTO;usa(GPSPERTO)},
-    e=>{ROTA.gps=false;pintaRotaLista();toast(e.code===1?'Libere a localização para o app nas configurações do celular':'Não consegui achar sua posição agora')},
-    {enableHighAccuracy:true,timeout:20000,maximumAge:30000});
+  gpsLiga(true,usa);
+  setTimeout(()=>{if(GPSST!=='pedindo'){ROTA.gps=false;pintaRotaLista()}},25000);
 }
 function rotaGoogle(){
   if(!ROTA.sug||!ROTA.origem)return;
@@ -4118,9 +4173,10 @@ function pintaRotaLista(){
 function vRota(){
   const meus=rotaMeus(),f=rotaFiltra(meus),h=hojeDDMM();
   if(!ROTA.eqEm||Date.now()-ROTA.eqEm>2*60000)setTimeout(()=>buscaEquipe(true),0);
+  if(!ROTA.sug&&!ROTA.gps&&!ROTA.auto){ROTA.auto=true;setTimeout(()=>{if(f.some(c=>c.st!=='feito'))sugereRota()},300)}
   setTimeout(()=>{pintaMapaRota();pintaRotaLista()},30);
-  return '<h3 class="t">Mapa da rota</h3>'+
-    '<div class="chips">'+[['hoje','Rota de hoje ('+h+')'],['fazer','A visitar'],['todos','Todos']].map(([k,t])=>'<button class="'+(ROTA.filtro===k?'on':'')+'" onclick="ROTA.filtro=\''+k+'\';ROTA.sug=null;render()">'+t+'</button>').join('')+
+  return gpsFaixa()+'<h3 class="t">Mapa da rota</h3>'+
+    '<div class="chips">'+[['hoje','Rota de hoje ('+h+')'],['fazer','A visitar'],['todos','Todos']].map(([k,t])=>'<button class="'+(ROTA.filtro===k?'on':'')+'" onclick="ROTA.filtro=\''+k+'\';ROTA.sug=null;ROTA.auto=false;render()">'+t+'</button>').join('')+
       '<button class="'+(ROTA.equipe?'on':'')+'" onclick="ROTA.equipe=!ROTA.equipe;pintaMapaRota()">Equipe</button></div>'+
     '<div class="rbts"><button class="cta" onclick="sugereRota()">'+svg('rota',2)+'<span>Sugerir rota</span></button>'+
       '<button class="cta o" onclick="buscaEquipe(false)">Atualizar equipe</button></div>'+

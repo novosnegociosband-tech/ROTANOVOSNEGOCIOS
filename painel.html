@@ -575,7 +575,7 @@ body.teste .cab{top:0}
    o que protege os dados é o login do coordenador e as regras do banco.
    Tudo o que este painel guarda no navegador usa chaves com o prefixo rtm_painel_.
    ============================================================================ */
-const VERSAO='2.7.0';
+const VERSAO='2.8.0';
 const SUPA={url:'https://qenkaiybtjrpmzsmxukg.supabase.co',chave:'sb_publishable_mkO664cCI8h2oxOni-JosQ_XUhlWmk4'};
 const K_SESSAO='rtm_painel_sessao',K_EMAIL='rtm_painel_email';
 /* Portal de teste: o mesmo painel aberto com "?teste" no endereço. Lê e grava na pasta "rtm_teste"
@@ -1031,83 +1031,121 @@ liga.categorias=()=>{
    situação e último acesso; ativar e desativar, trocar a senha, dar ou tirar
    o administrador e criar usuário novo do portal.
    ============================================================================ */
-const USR={lista:[],estado:'',erro:'',filtro:'todos',busca:'',novo:false,salvando:false};
+const USR={lista:[],estado:'',erro:'',busca:'',novo:'',salvando:false,inativos:false};
 const PERFIL_TX={admin:'Administrador geral',responsavel:'Responsável pela categoria',gestor:'Gestor de categoria',sem_categoria:'Sem categoria',desenvolvedor:'Desenvolvedor'};
 function carregaUsuarios(){
   return rpc('usuarios').then(j=>{USR.lista=j.usuarios||[];USR.estado='ok'}).catch(e=>{if(e.semSessao)throw e;USR.estado='erro';USR.erro=e.message});
 }
 const quando=t=>t?new Date(t).toLocaleString('pt-BR',{day:'2-digit',month:'2-digit',year:'2-digit',hour:'2-digit',minute:'2-digit'}):'nunca entrou';
+/* r22: a situação do acesso, do jeito que a pessoa vê no login */
+function usrAcesso(u){
+  if(!u.conta)return {t:'Sem senha',c:'c',bt:'Criar acesso',ac:'senha'};
+  if(u.confirmada===false)return {t:'Bloqueado (e-mail não confirmado)',c:'r',bt:'Liberar acesso',ac:'liberar'};
+  return {t:u.ultimoAcesso?'Pode entrar':'Pode entrar · ainda não entrou',c:u.ultimoAcesso?'v':'b',bt:'Trocar senha',ac:'senha'};
+}
+function usrLinha(u){
+  const k=USR.lista.indexOf(u),a=usrAcesso(u),app=u.quem==='app';
+  return '<tr'+(u.ativo?'':' style="opacity:.6"')+'>'+
+    (app?'<td><b>'+esc(u.codigo||'—')+'</b></td>':'')+
+    '<td>'+esc(u.nome)+(u.souEu?' <span class="selo v">você</span>':'')+'<small>login: <b>'+esc(u.login)+'</b>'+(u.cargo?' · '+esc(u.cargo):'')+'</small></td>'+
+    (app?'':'<td>'+esc(PERFIL_TX[u.perfil]||u.perfil)+'<small>'+(u.categorias&&u.categorias.length?esc(u.categorias.join(', ')):'sem categoria')+'</small></td>')+
+    '<td><span class="selo '+a.c+'">'+a.t+'</span><small>'+(u.conta?'último acesso: '+esc(quando(u.ultimoAcesso)):'precisa criar a senha provisória')+'</small></td>'+
+    '<td style="white-space:nowrap;text-align:right">'+
+      '<button class="bt peq'+(a.ac==='liberar'||!u.conta?' verm':'')+'" data-u="'+a.ac+'" data-k="'+k+'">'+a.bt+'</button> '+
+      '<button class="bt peq" data-u="nome" data-k="'+k+'">Editar</button> '+
+      (!app&&!u.souEu&&u.ativo?'<button class="bt peq" data-u="admin" data-k="'+k+'">'+(u.admin?'Tirar admin':'Tornar admin')+'</button> ':'')+
+      (u.souEu?'':'<button class="bt peq" data-u="ativo" data-k="'+k+'">'+(u.ativo?'Inativar':'Reativar')+'</button>')+
+    '</td></tr>';
+}
+function usrTabela(l,app){
+  return '<div style="overflow-x:auto"><table class="tab"><thead><tr>'+(app?'<th>Rota</th>':'')+'<th>Nome</th>'+(app?'':'<th>Perfil e categorias</th>')+
+    '<th>Acesso</th><th></th></tr></thead><tbody>'+l.map(usrLinha).join('')+'</tbody></table></div>';
+}
 function mUsuarios(){
   if(!USR.estado){carregaUsuarios().then(()=>pintaMainSe('usuarios')).catch(e=>{if(e.semSessao)sessaoCaiu()});return cab('Gerenciar usuários','Carregando…')+'<div class="corpo"><div class="carregando">Buscando os usuários</div></div>'}
   const aviso=USR.estado==='erro'?'<div class="aviso">'+(/Could not find the function|PGRST202/i.test(USR.erro)?'Falta rodar o arquivo <b>r16</b> no banco.':esc(USR.erro))+'</div>':'';
-  const b=normCol(USR.busca);
-  const l=USR.lista.filter(u=>(USR.filtro==='todos'||(USR.filtro==='inativos'?!u.ativo:u.quem===USR.filtro))&&
-    (!b||normCol(u.nome+' '+u.login+' '+u.email+' '+(u.categorias||[]).join(' ')).indexOf(b)>=0));
-  const np=USR.lista.filter(u=>u.quem==='portal'&&u.ativo).length,na=USR.lista.filter(u=>u.quem==='app'&&u.ativo).length;
+  const r22=USR.lista.length&&USR.lista.some(u=>u.confirmada===undefined)?'<div class="aviso">Falta rodar o arquivo <b>r22</b> no banco: sem ele os acessos novos ficam presos em "Email not confirmed".</div>':'';
+  const b=normCol(USR.busca),bate=u=>!b||normCol(u.nome+' '+u.login+' '+u.email+' '+(u.codigo||'')+' '+(u.categorias||[]).join(' ')).indexOf(b)>=0;
+  const at=USR.lista.filter(u=>u.ativo&&bate(u)),ina=USR.lista.filter(u=>!u.ativo&&bate(u));
+  const adm=at.filter(u=>u.quem==='portal'&&u.admin),ges=at.filter(u=>u.quem==='portal'&&!u.admin),devs=at.filter(u=>u.quem==='app');
+  const presos=USR.lista.filter(u=>u.ativo&&(!u.conta||u.confirmada===false)).length;
   const cats=CATS.map(c=>'<option value="'+esc(c.id)+'">'+esc(c.nome)+'</option>').join('');
-  return cab('Gerenciar usuários','Quem entra no portal e no app',
-      '<button class="bt verm" id="unovo">'+(USR.novo?'Fechar':'Novo usuário do portal')+'</button>')+
-    '<div class="corpo">'+aviso+
-    (USR.novo?'<div class="cartao"><div class="tt"><h2>Novo usuário do portal</h2><span>desenvolvedor novo é criado em Equipe, onde ganha a posição na categoria</span></div><div class="cc">'+
-      '<div class="ajustes">'+
-        '<label style="flex:1;min-width:200px">Nome<input id="unome" maxlength="80" style="width:100%"></label>'+
+  /* desenvolvedores separados pela categoria (só as ativas); quem está sem categoria fica no fim */
+  const grupos=CATS.map(c=>({c,l:devs.filter(u=>(u.catIds||[]).indexOf(c.id)>=0).sort((x,y)=>String(x.codigo||'').localeCompare(String(y.codigo||''),'pt',{numeric:true}))})).filter(g=>g.l.length);
+  const soltos=devs.filter(u=>!(u.catIds||[]).some(id=>CATS.some(c=>c.id===id)));
+  const prox=(()=>{const c=CATS[0]||{};const pre=String(c.prefixo||'dn').toLowerCase();let n=0;USR.lista.forEach(u=>{const m=new RegExp('^'+pre+'(\\d+)$').exec(u.login);if(m)n=Math.max(n,+m[1])});return pre+(n+1)})();
+  const form=USR.novo==='app'?
+      '<div class="cartao"><div class="tt"><h2>Novo desenvolvedor</h2><span>entra no app · ganha a próxima posição (rota) da categoria</span></div><div class="cc">'+
+      '<div class="ajustes"><label style="flex:1;min-width:200px">Nome completo<input id="unome" maxlength="80" style="width:100%"></label>'+
+        '<label>Login<input id="ulogin" maxlength="30" autocapitalize="none" value="'+esc(prox)+'" style="width:120px"></label>'+
+        '<label>Categoria<select id="ucat">'+cats+'</select></label>'+
+        '<label>Senha provisória<input id="usenha" type="text" placeholder="6 ou mais caracteres"></label></div>'+
+      '<p class="sub2">Ele entra no app com <b id="uprev">'+esc(prox)+'@band.com.br</b> e a senha provisória. O acesso já fica liberado.</p>'+
+      '<div style="margin-top:12px"><button class="bt verm" id="usalva"'+(USR.salvando?' disabled':'')+'>'+(USR.salvando?'Criando…':'Criar desenvolvedor')+'</button></div></div></div>'
+    :USR.novo==='portal'?
+      '<div class="cartao"><div class="tt"><h2>Novo usuário do portal</h2><span>gestor de uma categoria ou administrador geral</span></div><div class="cc">'+
+      '<div class="ajustes"><label style="flex:1;min-width:200px">Nome<input id="unome" maxlength="80" style="width:100%"></label>'+
         '<label>Login ou e-mail<input id="uemail" autocapitalize="none" placeholder="ex.: joao"></label>'+
         '<label>Cargo<input id="ucargo" maxlength="60" placeholder="opcional"></label></div>'+
       '<div class="ajustes" style="margin-top:10px">'+
         '<label>Perfil<select id="uperfil"><option value="gestor">Gestor de categoria</option><option value="admin">Administrador geral</option></select></label>'+
         '<label id="ucatl">Categoria<select id="ucat">'+cats+'</select></label>'+
-        '<label>Senha provisória<input id="usenha" type="text" minlength="6" placeholder="6 ou mais caracteres"></label></div>'+
-      '<p class="sub2">Só o nome (ex.: joao) vira joao@band.com.br. A pessoa entra no portal com o login e a senha provisória.</p>'+
-      '<div style="display:flex;gap:10px;margin-top:12px"><button class="bt verm" id="usalva"'+(USR.salvando?' disabled':'')+'>'+(USR.salvando?'Salvando…':'Criar usuário')+'</button></div>'+
-      '</div></div>':'')+
-    '<div class="cartao"><div class="tt"><h2>Usuários</h2><span>'+fmt(np)+' ativos no portal · '+fmt(na)+' ativos no app</span></div><div class="cc">'+
-      '<div class="ajustes"><label style="flex:1;min-width:220px">Buscar<input id="ubusca" style="width:100%" value="'+esc(USR.busca)+'" placeholder="nome, login ou categoria"></label>'+
-      '<label>Mostrar<select id="ufiltro">'+[['todos','Todos'],['portal','Portal'],['app','App'],['inativos','Inativos']].map(([k,t])=>'<option value="'+k+'"'+(USR.filtro===k?' selected':'')+'>'+t+'</option>').join('')+'</select></label></div></div>'+
-      (l.length?'<div style="overflow-x:auto"><table class="tab"><thead><tr><th>Nome</th><th>Acesso</th><th>Perfil</th><th>Categorias</th><th>Situação</th><th>Último acesso</th><th></th></tr></thead><tbody>'+
-        l.map((u,i)=>{const k=USR.lista.indexOf(u);return '<tr'+(u.ativo?'':' style="opacity:.55"')+'><td>'+esc(u.nome)+(u.souEu?' <span class="selo v">você</span>':'')+'<small>'+esc(u.email)+(u.cargo?' · '+esc(u.cargo):'')+'</small></td>'+
-          '<td>'+(u.quem==='portal'?'Portal':'App')+'</td><td>'+esc(PERFIL_TX[u.perfil]||u.perfil)+'</td>'+
-          '<td>'+(u.categorias&&u.categorias.length?esc(u.categorias.join(', ')):'—')+'</td>'+
-          '<td><span class="selo '+(u.ativo?'v':'c')+'">'+(u.ativo?'ativo':'inativo')+'</span>'+(u.conta?'':'<small>sem conta de acesso</small>')+'</td>'+
-          '<td>'+(u.conta?esc(quando(u.ultimoAcesso)):'—')+'</td>'+
-          '<td style="white-space:nowrap"><button class="bt peq" data-u="nome" data-k="'+k+'">Editar</button> '+
-            '<button class="bt peq" data-u="senha" data-k="'+k+'">'+(u.conta?'Trocar senha':'Criar acesso')+'</button> '+
-            (u.souEu?'':'<button class="bt peq" data-u="ativo" data-k="'+k+'">'+(u.ativo?'Inativar':'Reativar')+'</button> ')+
-            (u.quem==='portal'&&!u.souEu?'<button class="bt peq" data-u="admin" data-k="'+k+'">'+(u.admin?'Tirar administrador':'Tornar administrador')+'</button>':'')+
-          '</td></tr>'}).join('')+'</tbody></table></div>'
-        :'<div class="vazio">Nenhum usuário com esse filtro.</div>')+
-    '</div></div>';
+        '<label>Senha provisória<input id="usenha" type="text" placeholder="6 ou mais caracteres"></label></div>'+
+      '<p class="sub2">Só o nome (ex.: joao) vira joao@band.com.br. O acesso já fica liberado.</p>'+
+      '<div style="margin-top:12px"><button class="bt verm" id="usalva"'+(USR.salvando?' disabled':'')+'>'+(USR.salvando?'Criando…':'Criar usuário')+'</button></div></div></div>':'';
+  const card=(tit,sub,corpo)=>'<div class="cartao"><div class="tt"><h2>'+tit+'</h2><span>'+sub+'</span></div><div class="cc" style="padding:0">'+corpo+'</div></div>';
+  return cab('Gerenciar usuários','Todo mundo que entra no portal e no app, num lugar só',
+      '<button class="bt'+(USR.novo==='app'?'':' verm')+'" id="unovoapp">'+(USR.novo==='app'?'Fechar':'Novo desenvolvedor')+'</button> '+
+      '<button class="bt" id="unovo">'+(USR.novo==='portal'?'Fechar':'Novo usuário do portal')+'</button>')+
+    '<div class="corpo">'+aviso+r22+
+    (presos?'<div class="aviso">'+presos+' pessoa(s) ativa(s) ainda não consegue(m) entrar. Use <b>Criar acesso</b> ou <b>Liberar acesso</b> na linha dela.</div>':'')+
+    form+
+    '<div class="ajustes" style="margin:0 0 14px"><label style="flex:1;min-width:220px">Buscar<input id="ubusca" style="width:100%" value="'+esc(USR.busca)+'" placeholder="nome, login, rota ou categoria"></label></div>'+
+    card('Portal · administradores',fmt(adm.length)+' ativo(s) · veem e mexem em tudo',adm.length?usrTabela(adm,false):'<div class="vazio">Ninguém.</div>')+
+    card('Portal · gestores das categorias',fmt(ges.length)+' ativo(s) · cada um vê só a categoria dele',ges.length?usrTabela(ges,false):'<div class="vazio">Nenhum gestor. Crie em <b>Novo usuário do portal</b>.</div>')+
+    grupos.map(g=>card('App · desenvolvedores de '+esc(g.c.nome),fmt(g.l.length)+' ativo(s) · login = código da rota',usrTabela(g.l,true))).join('')+
+    (soltos.length?card('App · desenvolvedores sem categoria ativa',fmt(soltos.length)+' ativo(s)',usrTabela(soltos,true)):'')+
+    (!grupos.length&&!soltos.length?card('App · desenvolvedores','nenhum ativo','<div class="vazio">Crie em <b>Novo desenvolvedor</b>.</div>'):'')+
+    '<div class="cartao"><div class="tt"><h2>Inativos</h2><span>'+fmt(ina.length)+' · não entram em nada; o histórico continua guardado</span>'+
+      '<button class="bt peq" id="uinat" style="margin-left:auto">'+(USR.inativos?'Esconder':'Mostrar')+'</button></div>'+
+      (USR.inativos?'<div class="cc" style="padding:0">'+(ina.length?usrTabela(ina,false):'<div class="vazio">Ninguém inativo.</div>')+'</div>':'')+'</div>'+
+    '</div>';
 }
 async function usrSalva(acao,ok){
   try{const j=await rpc('usuario_salvar',{p_acao:acao});await carregaUsuarios();pintaMain();if(ok)toast(ok);return j}
   catch(e){if(e.semSessao)return sessaoCaiu();toast('Não consegui salvar: '+e.message);return null}
 }
 liga.usuarios=()=>{
-  if($('unovo'))$('unovo').onclick=()=>{USR.novo=!USR.novo;pintaMain()};
+  if($('unovo'))$('unovo').onclick=()=>{USR.novo=USR.novo==='portal'?'':'portal';pintaMain()};
+  if($('unovoapp'))$('unovoapp').onclick=()=>{USR.novo=USR.novo==='app'?'':'app';pintaMain()};
+  if($('uinat'))$('uinat').onclick=()=>{USR.inativos=!USR.inativos;pintaMain()};
   if($('ubusca'))$('ubusca').oninput=e=>{USR.busca=e.target.value;const p=e.target.selectionStart;pintaMain();const n=$('ubusca');if(n){n.focus();try{n.setSelectionRange(p,p)}catch(x){}}};
-  if($('ufiltro'))$('ufiltro').onchange=e=>{USR.filtro=e.target.value;pintaMain()};
   if($('uperfil'))$('uperfil').onchange=e=>{$('ucatl').style.display=e.target.value==='gestor'?'':'none'};
+  if($('ulogin'))$('ulogin').oninput=e=>{$('uprev').textContent=(e.target.value.trim().toLowerCase()||'login')+'@band.com.br'};
   if($('usalva'))$('usalva').onclick=async()=>{
-    const nome=$('unome').value.trim(),email=$('uemail').value.trim().toLowerCase(),senha=$('usenha').value,admin=$('uperfil').value==='admin';
-    if(nome.length<3)return toast('Escreva o nome');if(!email)return toast('Escreva o login ou e-mail');if(senha.length<6)return toast('A senha provisória precisa de 6 caracteres ou mais');
-    USR.salvando=true;$('usalva').disabled=true;$('usalva').textContent='Salvando…';
-    const j=await usrSalva({tipo:'novo_portal',nome,email,cargo:$('ucargo').value.trim(),admin,categoria:admin?null:$('ucat').value});
-    if(j){let aviso='';
-      if(j.contaCriada){const s=await usrSalva({tipo:'senha',quem:'portal',id:j.id,senha});if(!s)aviso='A conta já existia; troque a senha na lista.'}
-      else{try{aviso=await criaConta(j.email,senha)}catch(e){aviso=e.message}}
-      USR.novo=false;await carregaUsuarios();toast(aviso||('Usuário criado. Entra com '+j.email.replace('@band.com.br','')+' e a senha provisória.'))}
-    USR.salvando=false;pintaMain()};
+    const nome=$('unome').value.trim(),senha=$('usenha').value;
+    if(nome.length<3)return toast('Escreva o nome');if(senha.length<6)return toast('A senha provisória precisa de 6 caracteres ou mais');
+    let acao,ok;
+    if(USR.novo==='app'){const login=$('ulogin').value.trim().toLowerCase();
+      if(!/^[a-z0-9][a-z0-9._-]{1,29}$/.test(login))return toast('Login: de 2 a 30 letras minúsculas, números, ponto ou traço');
+      acao={tipo:'novo_app',nome,login,categoria:$('ucat').value,senha};ok='Desenvolvedor criado. Entra no app com '+login+'@band.com.br e a senha provisória.'}
+    else{const email=$('uemail').value.trim().toLowerCase(),admin=$('uperfil').value==='admin';if(!email)return toast('Escreva o login ou e-mail');
+      acao={tipo:'novo_portal',nome,email,cargo:$('ucargo').value.trim(),admin,categoria:admin?null:$('ucat').value,senha};ok='Usuário criado. Entra no portal com '+email.replace('@band.com.br','')+' e a senha provisória.'}
+    USR.salvando=true;$('usalva').disabled=true;$('usalva').textContent='Criando…';
+    const j=await usrSalva(acao,ok);
+    USR.salvando=false;if(j){USR.novo='';if(acao.tipo==='novo_app'){try{await carregaDevs();guardaEstrutura(await rpc('estrutura'))}catch(e){}pintaLado()}}
+    pintaMain()};
   document.querySelectorAll('[data-u]').forEach(b=>b.onclick=async()=>{
     const u=USR.lista[+b.dataset.k];if(!u)return;
     const ref=u.quem==='portal'?{quem:'portal',id:u.id}:{quem:'app',login:u.login};
     const t=b.dataset.u;
-    if(t==='nome'){const n=prompt('Nome de '+u.email+':',u.nome);if(n==null)return;
+    if(t==='nome'){const n=prompt('Nome de '+u.login+':',u.nome);if(n==null)return;
       const c=u.quem==='portal'?prompt('Cargo (opcional):',u.cargo||''):null;
       return usrSalva(Object.assign({tipo:'nome',nome:n.trim(),cargo:c==null?null:c.trim()},ref),'Nome salvo')}
-    if(t==='senha'){const s=prompt((u.conta?'Nova senha provisória para ':'Senha provisória para criar o acesso de ')+u.nome+' ('+u.email+'), com 6 ou mais caracteres:');if(s==null)return;
+    if(t==='liberar')return usrSalva(Object.assign({tipo:'liberar'},ref),'Acesso liberado. '+u.nome+' já pode entrar com o login '+u.login+'.');
+    if(t==='senha'){const s=prompt((u.conta?'Nova senha provisória para ':'Senha provisória para criar o acesso de ')+u.nome+' (login '+u.login+'), com 6 ou mais caracteres:');if(s==null)return;
       if(s.length<6)return toast('A senha precisa de 6 caracteres ou mais');
-      const j=await usrSalva(Object.assign({tipo:'senha',senha:s},ref));if(!j)return;
-      if(j.semConta){try{const a=await criaConta(j.email,s);await carregaUsuarios();pintaMain();toast(a||('Acesso criado. '+u.nome+' entra com '+u.login+' e a senha provisória.'))}catch(e){toast(e.message)}}
-      else toast('Senha trocada. '+u.nome+' entra com a senha nova.');return}
+      return usrSalva(Object.assign({tipo:'senha',senha:s},ref),(u.conta?'Senha trocada. ':'Acesso criado. ')+u.nome+' entra com o login '+u.login+' e a senha nova.')}
     if(t==='ativo'){if(!confirm((u.ativo?'Inativar ':'Reativar ')+u.nome+'?'+(u.ativo?'\n\n'+(u.quem==='portal'?'Deixa de entrar no portal.':'Deixa de entrar no app e sai do planejamento.'):'')))return;
       return usrSalva(Object.assign({tipo:'ativo',ativo:!u.ativo},ref),u.ativo?'Inativado':'Reativado')}
     if(t==='admin'){if(!confirm(u.admin?'Tirar o administrador geral de '+u.nome+'?\n\nContinua entrando no portal, só nas categorias dele.':'Tornar '+u.nome+' administrador geral?\n\nVê e mexe em todas as categorias e nos usuários.'))return;
@@ -1755,14 +1793,13 @@ function fichaPessoa(titulo,sub,sugestao,ehResp){
     return {nova,senha};
   };
 }
-/* a conta de acesso (e-mail e senha) é criada pelo cadastro oficial do Supabase, como em Equipe */
+/* r22: a conta de acesso é criada no banco, já liberada (sem e-mail de confirmação,
+   que nunca chegava nos e-mails @band.com.br e travava o login em "Email not confirmed") */
 async function criaConta(email,senha){
-  const r=await pede('/auth/v1/signup',{method:'POST',headers:{apikey:SUPA.chave,'Content-Type':'application/json'},body:JSON.stringify({email,password:senha})});
-  if(!r.ok){
-    if(/already|registered|exists/i.test(JSON.stringify(r.j||'')))return 'Já havia uma conta com o e-mail '+email+': ela passa a ser desta pessoa. Use "Voltar senha para a padrão" em Equipe para dar a senha provisória.';
-    throw new Error('a pessoa foi gravada, mas a conta de acesso não foi criada ('+erroDe(r.j,r.status)+').');
-  }
-  return '';
+  try{await rpc('conta_acesso',{p_email:email,p_senha:senha});return ''}
+  catch(e){if(e.semSessao)throw e;
+    if(/Could not find the function|PGRST202/i.test(e.message))throw new Error('falta rodar o arquivo r22 no banco');
+    throw new Error('a pessoa foi gravada, mas o acesso não foi criado ('+e.message+')')}
 }
 async function estrComPessoa(acao,pega,msg){
   const esc1=pega();if(!esc1)return;
@@ -2803,9 +2840,9 @@ function mDevs(){
       '<div class="lin"><span>Primeiro acesso</span><b>'+(d.jaEntrou?(d.senhaPropria?'feito, com senha própria':'entrou, falta criar a senha'):'ainda não')+'</b></div>'+
       '<div class="lin"><span>Último acesso</span><b>'+quando(d.ultimoAcesso)+'</b></div>'+
       '<div class="lin"><span>Visitas</span><b>'+fmt(hoje)+' hoje · '+fmt(vis.length)+' no total</b></div>'+
-      '<div class="bts">'+(d.contaCriada?'':'<button class="bt peq verm" data-conta="'+esc(d.login)+'">Criar conta de acesso</button>')+
-      '<button class="bt peq" data-ativo="'+esc(d.login)+'">'+(d.ativo?'Desativar':'Reativar')+'</button>'+
-      '<button class="bt peq" data-senha="'+esc(d.login)+'">Voltar senha para a padrão</button></div></div>';
+      (ehAdmin()?'':'<div class="bts">')+(ehAdmin()?'':d.contaCriada?'':'<button class="bt peq verm" data-conta="'+esc(d.login)+'">Criar conta de acesso</button>')+
+      (ehAdmin()?'':'<button class="bt peq" data-ativo="'+esc(d.login)+'">'+(d.ativo?'Desativar':'Reativar')+'</button>'+
+      '<button class="bt peq" data-senha="'+esc(d.login)+'">Voltar senha para a padrão</button></div>')+'</div>';
   }).join('');
   /* o próximo login da sequência dc1, dc2, dc3... */
   /* no portal de teste a sequência é teste1, teste2..., para o login nunca se confundir com o de produção */
@@ -2818,9 +2855,10 @@ function mDevs(){
     prox=vaga?String(vaga.codigo).toLowerCase():pre+(n+1)}
   const naGeral=CAT==='todas';
   return cab('Equipe',naGeral?'Todos os desenvolvedores das 5 categorias':'Quem usa o app em '+esc(nomeCat())+': o nome que aparece no roteiro e o acesso de cada um')+
-    '<div class="corpo"><div class="info">Para mudar o nome, clique nele, digite e saia do campo. '+
-    '"Voltar senha para a padrão" é para quem esqueceu a senha: no próximo acesso ele cria uma nova.</div>'+
-    (naGeral?'':'<div class="cartao"><div class="tt"><h2>'+(TESTE?'Novo usuário de teste':'Novo desenvolvedor em '+esc(nomeCat()))+'</h2><span>cria o cadastro e a conta de acesso ao app'+
+    '<div class="corpo">'+(ehAdmin()?'<div class="info" style="display:flex;gap:12px;align-items:center"><span style="flex:1">Acessos, senhas, novo desenvolvedor e inativar ficam todos em <b>Ajustes › Gerenciar usuários</b>. Aqui fica o acompanhamento da equipe.</span><button class="bt verm" onclick="ir(\'usuarios\')">Gerenciar usuários</button></div>':
+    '<div class="info">Para mudar o nome, clique nele, digite e saia do campo. '+
+    '"Voltar senha para a padrão" é para quem esqueceu a senha: no próximo acesso ele cria uma nova.</div>')+
+    (naGeral||ehAdmin()?'':'<div class="cartao"><div class="tt"><h2>'+(TESTE?'Novo usuário de teste':'Novo desenvolvedor em '+esc(nomeCat()))+'</h2><span>cria o cadastro e a conta de acesso ao app'+
       (TESTE?'. Quem entra no app com este usuário vê e grava só no ambiente de teste':'')+'</span></div><div class="cc">'+
       '<div class="ajustes"><label style="flex:1;min-width:240px">Nome completo<input id="ndnome" maxlength="80" autocomplete="off" style="width:100%"></label>'+
       '<label>Login<input id="ndlogin" maxlength="30" autocomplete="off" style="width:130px" value="'+prox+'"></label>'+
@@ -2892,16 +2930,7 @@ async function criaDev(){
     const j=await rpc('desenvolvedor_criar',{p_login:login,p_nome:nome});
     let aviso='';
     if(!j.contaCriada){
-      /* a resposta traz uma sessão do usuário novo; o painel não guarda nem usa */
-      const r=await pede('/auth/v1/signup',{method:'POST',headers:{apikey:SUPA.chave,'Content-Type':'application/json'},
-        body:JSON.stringify({email:j.email,password:senha})});
-      if(!r.ok){
-        if(/already|registered|exists/i.test(JSON.stringify(r.j||'')))
-          throw new Error('o cadastro foi feito, mas já havia uma conta com o e-mail '+j.email+'. Use "Voltar senha para a padrão" no cartão dele antes de passar a senha.');
-        throw new Error('o cadastro foi feito, mas a conta não foi criada ('+erroDe(r.j,r.status)+'). Corrija e clique em Criar de novo, com o mesmo nome e login.');
-      }
-      if(!(r.j&&(r.j.access_token||(r.j.user&&r.j.user.confirmed_at)||r.j.confirmed_at||r.j.email_confirmed_at)))
-        aviso=' Atenção: o Supabase pediu confirmação por e-mail para esta conta.';
+      await criaConta(j.email,senha);
     }
     await carregaDevs();try{guardaEstrutura(await rpc('estrutura'))}catch(e){}pintaLado();pintaMain();
     if(j.contaAntiga)aviso=' A conta já existia (módulo antigo) e agora é dele: use "Voltar senha para a padrão" no cartão dele para dar a senha provisória.';
