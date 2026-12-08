@@ -575,7 +575,7 @@ body.teste .cab{top:0}
    o que protege os dados é o login do coordenador e as regras do banco.
    Tudo o que este painel guarda no navegador usa chaves com o prefixo rtm_painel_.
    ============================================================================ */
-const VERSAO='2.6.0';
+const VERSAO='2.7.0';
 const SUPA={url:'https://qenkaiybtjrpmzsmxukg.supabase.co',chave:'sb_publishable_mkO664cCI8h2oxOni-JosQ_XUhlWmk4'};
 const K_SESSAO='rtm_painel_sessao',K_EMAIL='rtm_painel_email';
 /* Portal de teste: o mesmo painel aberto com "?teste" no endereço. Lê e grava na pasta "rtm_teste"
@@ -744,7 +744,7 @@ async function atualizaTudo(silencioso){
     /* a pesquisa trata os próprios erros: sem o r05 no banco, o resto do painel segue normal */
     /* as frentes também: sem o r07 no banco, a tela delas avisa e o resto segue normal */
     await Promise.all([carregaDevs(),carregaRoteiros(),carregaVisitas(),carregaMsgs(),carregaPesquisa(),carregaFrentes(),carregaFormularios()]);
-    VAR.estado='';USR.estado='';
+    VAR.estado='';USR.estado='';CMP.estado='';
     pintaLado();pintaMain();if(!silencioso)toast('Atualizado');
   }catch(e){if(e.semSessao)return sessaoCaiu();toast('Não consegui atualizar: '+e.message)}
 }
@@ -837,6 +837,8 @@ async function enviaBase(arq){
 
 /* ---------------- menu ---------------- */
 const IC={
+ compartilhar:'<circle cx="7" cy="12" r="3"/><circle cx="17" cy="6" r="3"/><circle cx="17" cy="18" r="3"/><path d="M9.7 10.6l4.6-3.2M9.7 13.4l4.6 3.2"/>',
+ categorias:'<rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><path d="M14 17.5h7M17.5 14v7"/>',
  usuarios:'<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0M16 4.5a3.5 3.5 0 0 1 0 7M18 14a6 6 0 0 1 3.5 6"/>',
  pilares:'<path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/>',
  aovivo:'<path d="M3 12h4l3-8 4 16 3-8h4"/>',
@@ -863,11 +865,11 @@ const svg=(k,w=18)=>'<svg width="'+w+'" height="'+w+'" viewBox="0 0 24 24" fill=
 /* o terceiro valor: 1 = chega numa próxima fase (aparece com "em breve"); 'admin' = só o administrador geral vê */
 const MODULOS=[
   ['Operação',[['aovivo','Ao vivo',0],['visitas','Visitas',0],['msgs','Mensagens',0]]],
-  ['Planejamento',[['bases','Bases de atendimento',0],['atend','Planejar atendimento',0],['intel','Planejamento Inteligente',1],['rotas','Rotas publicadas',1],['planejar','Planejar campo',0],['mapa','Mapa de oportunidade',0]]],
+  ['Planejamento',[['bases','Bases de atendimento',0],['atend','Planejar atendimento',0],['compartilhar','Clientes compartilhados',0],['intel','Planejamento Inteligente',1],['rotas','Rotas publicadas',1],['planejar','Planejar campo',0],['mapa','Mapa de oportunidade',0]]],
   ['Gestão da categoria',[['pilares','Variável e metas',0],['frentes','Missões',0],['formularios','Formulários',0],['pesquisa','Pesquisa',0],['devs','Equipe',0]]],
   ['Análise',[['dash','Dashboards',0],['desemp','Desempenho',0],['funil','Funil de conversão',0],['conc','Concorrência e horários',0],['simul','Simulador',0],['historico','Histórico de resultados',1]]],
   ['Administração',[['estrutura','Estrutura organizacional','admin'],['base','Base de dados do mapa','admin']]],
-  ['Ajustes',[['usuarios','Gerenciar usuários','admin']]]
+  ['Ajustes',[['usuarios','Gerenciar usuários','admin'],['categorias','Categorias','admin']]]
 ];
 /* sem Prospecção (r10: todas as categorias), o Planejar campo e o Mapa de oportunidade saem do menu */
 const semProsAqui=()=>CAT==='todas'?(CATS.length>0&&CATS.every(c=>(c.config||{}).semProspeccao)):!!catCfg().semProspeccao;
@@ -933,7 +935,7 @@ window.addEventListener('message',e=>{if(e.origin===location.origin&&e.data==='r
 function pintaMain(){
   if(mostraMapa()){$('main').innerHTML='';return}
   if(CAT==='todas'&&SO_CATEGORIA[MOD]){$('main').innerHTML=mSoCategoria();liga.socat();return}
-  const f={visitas:mVisitas,msgs:mMsgs,devs:mDevs,base:mBase,dash:mDash,aovivo:mAoVivo,desemp:mDesemp,funil:mFunil,conc:mConc,pesquisa:mPesquisa,frentes:mFrentes,formularios:mFormularios,estrutura:mEstrutura,bases:mBases,atend:mPlanejar,pilares:mVariavel,usuarios:mUsuarios}[MOD];
+  const f={visitas:mVisitas,msgs:mMsgs,devs:mDevs,base:mBase,dash:mDash,aovivo:mAoVivo,desemp:mDesemp,funil:mFunil,conc:mConc,pesquisa:mPesquisa,frentes:mFrentes,formularios:mFormularios,estrutura:mEstrutura,bases:mBases,atend:mPlanejar,pilares:mVariavel,usuarios:mUsuarios,categorias:mCategorias,compartilhar:mCompartilhar}[MOD];
   if(f){$('main').innerHTML=f();try{liga[MOD]&&liga[MOD]()}catch(e){console.error(e)}return}
   const b=BREVE[MOD]||BREVE.aovivo;
   $('main').innerHTML=cab(b[0],'Em construção')+'<div class="corpo"><div class="cartao"><div class="cc" style="padding:28px">'+
@@ -941,6 +943,88 @@ function pintaMain(){
     '<p style="margin:0;color:var(--ink2);line-height:1.6;max-width:70ch">'+esc(b[1])+'</p></div></div></div>';
 }
 const liga={};
+/* ============================================================================
+   CLIENTES COMPARTILHADOS (r18): base unificada entre desenvolvedores.
+   O cliente aparece no app de todos os marcados; cada um escolhe quem visita, e a
+   visita de um aparece para os outros como "Visitado por" no Sincronizar.
+   ============================================================================ */
+const CMP={pid:'',dados:null,estado:'',erro:'',marcados:{},cods:'',todos:false,salvando:false};
+function carregaCompart(){
+  return rpc('clientes_compartilhados',{p_pesquisa:CMP.pid||null}).then(j=>{CMP.dados=j;CMP.pid=j.pesquisa||'';CMP.estado='ok'})
+    .catch(e=>{if(e.semSessao)throw e;CMP.estado='erro';CMP.erro=e.message});
+}
+function mCompartilhar(){
+  if(!CMP.estado){carregaCompart().then(()=>pintaMainSe('compartilhar')).catch(e=>{if(e.semSessao)sessaoCaiu()});return cab('Clientes compartilhados','Carregando…')+'<div class="corpo"><div class="carregando">Buscando a missão</div></div>'}
+  const D=CMP.dados||{},ps=D.pesquisas||[],devs=D.devs||[],l=D.compartilhados||[];
+  const aviso=CMP.estado==='erro'?'<div class="aviso">'+(/Could not find the function|PGRST202/i.test(CMP.erro)?'Falta rodar o arquivo <b>r18</b> no banco.':esc(CMP.erro))+'</div>':'';
+  if(!ps.length)return cab('Clientes compartilhados',esc(nomeCat()))+'<div class="corpo">'+aviso+'<div class="vazio">Nenhuma missão ativa nesta categoria. Publique a rota no Planejar atendimento primeiro.</div></div>';
+  const vis=l.filter(c=>c.visitadoPor).length;
+  return cab('Clientes compartilhados',esc(nomeCat())+' · base unificada entre desenvolvedores',
+      '<label class="mesvar">Missão <select id="cmpp">'+ps.map(p=>'<option value="'+esc(p.id)+'"'+(p.id===CMP.pid?' selected':'')+'>'+esc(p.nome)+' ('+fmt(p.clientes)+')</option>').join('')+'</select></label>')+
+    '<div class="corpo">'+aviso+
+    '<div class="cartao"><div class="tt"><h2>Compartilhar clientes</h2><span>o cliente aparece no app de todos os marcados; quem visitar primeiro, fica como visitado para os outros</span></div><div class="cc">'+
+      '<p class="sub2" style="margin:0 0 8px">1. Marque os desenvolvedores</p><div style="display:flex;gap:8px;flex-wrap:wrap">'+
+      devs.map(d=>'<label class="chk" style="display:flex;gap:6px;align-items:center;border:1px solid var(--line);border-radius:10px;padding:8px 12px;cursor:pointer"><input type="checkbox" data-cmpd="'+esc(d.login)+'"'+(CMP.marcados[d.login]?' checked':'')+'> <b>'+esc(d.nome)+'</b><small style="color:var(--ink3)">'+fmt(d.clientes)+' clientes'+(d.compartilhados?' + '+fmt(d.compartilhados)+' compartilhados':'')+'</small></label>').join('')+'</div>'+
+      '<p class="sub2" style="margin:14px 0 8px">2. Diga os clientes</p>'+
+      '<label style="display:flex;gap:8px;align-items:center;margin-bottom:8px"><input type="checkbox" id="cmpt"'+(CMP.todos?' checked':'')+'> Todos os clientes dos marcados (unificar a base)</label>'+
+      '<textarea id="cmpc" rows="4" style="width:100%;font:inherit;padding:10px;border:1px solid var(--line);border-radius:10px"'+(CMP.todos?' disabled':'')+' placeholder="Códigos (PV) dos clientes, um por linha ou separados por vírgula. Ex.: 1031463, 1080088">'+esc(CMP.cods)+'</textarea>'+
+      '<div style="display:flex;gap:10px;margin-top:12px;flex-wrap:wrap">'+
+        '<button class="bt verm" data-cmpa="compartilhar"'+(CMP.salvando?' disabled':'')+'>Compartilhar entre os marcados</button>'+
+        '<button class="bt" data-cmpa="passar"'+(CMP.salvando?' disabled':'')+'>Passar para o marcado (só 1)</button>'+
+        '<button class="bt" data-cmpa="desfazer"'+(CMP.salvando?' disabled':'')+'>Desfazer compartilhamento</button></div>'+
+      '<p class="sub2" style="margin-top:10px">Passar: o cliente sai da rota de um e fica só com o marcado. Os apps recebem a mudança no próximo Sincronizar.</p>'+
+    '</div></div>'+
+    '<div class="cartao"><div class="tt"><h2>Compartilhados nesta missão</h2><span>'+fmt(l.length)+' clientes · '+fmt(vis)+' já visitados</span></div>'+
+      (l.length?'<div style="overflow-x:auto"><table class="tab"><thead><tr><th>Cliente</th><th>Rota de</th><th>Também atende</th><th>Visita</th></tr></thead><tbody>'+
+        l.map(c=>'<tr><td>'+esc(c.nome)+'<small>'+esc(c.cod)+'</small></td><td>'+esc(c.dono||'—')+'</td><td>'+esc((c.com||[]).join(', '))+'</td>'+
+          '<td>'+(c.visitadoPor?'<span class="selo v">visitado</span><small>por '+esc(c.visitadoPor)+' em '+esc(c.visitadoEm)+'</small>':'<span class="selo c">a visitar</span>')+'</td></tr>').join('')+
+        '</tbody></table></div>':'<div class="vazio">Nenhum cliente compartilhado nesta missão.</div>')+
+    '</div></div>';
+}
+liga.compartilhar=()=>{
+  if($('cmpp'))$('cmpp').onchange=e=>{CMP.pid=e.target.value;CMP.estado='';pintaMain()};
+  document.querySelectorAll('[data-cmpd]').forEach(c=>c.onchange=()=>{CMP.marcados[c.dataset.cmpd]=c.checked});
+  if($('cmpt'))$('cmpt').onchange=e=>{CMP.todos=e.target.checked;CMP.cods=$('cmpc').value;pintaMain()};
+  if($('cmpc'))$('cmpc').oninput=e=>{CMP.cods=e.target.value};
+  document.querySelectorAll('[data-cmpa]').forEach(b=>b.onclick=async()=>{
+    const tipo=b.dataset.cmpa,devs=Object.keys(CMP.marcados).filter(k=>CMP.marcados[k]);
+    const cods=CMP.todos?[]:String(CMP.cods||'').split(/[\s,;]+/).map(s=>s.trim().replace(/\.0$/,'')).filter(Boolean);
+    if(tipo==='compartilhar'&&devs.length<2)return toast('Marque pelo menos 2 desenvolvedores');
+    if(tipo==='passar'&&devs.length!==1)return toast('Marque só o desenvolvedor que vai ficar com os clientes');
+    if(!CMP.todos&&!cods.length)return toast('Escreva os códigos dos clientes ou marque "Todos os clientes dos marcados"');
+    const nomes=devs.map(l=>((CMP.dados.devs||[]).find(d=>d.login===l)||{}).nome||l).join(' e ');
+    const quais=CMP.todos?'todos os clientes de '+nomes:cods.length+' cliente(s)';
+    const msg={compartilhar:'Compartilhar '+quais+' entre '+nomes+'?',passar:'Passar '+quais+' para '+nomes+'?',desfazer:'Desfazer o compartilhamento de '+(CMP.todos?(devs.length?'todos os clientes de '+nomes:'todos os clientes desta missão'):quais)+'?'}[tipo];
+    if(!confirm(msg))return;
+    CMP.salvando=true;pintaMain();
+    try{const j=await rpc('clientes_compartilhar',{p_acao:{pesquisa:CMP.pid,tipo,devs,cods,todos:CMP.todos}});
+      await carregaCompart();CMP.cods='';
+      toast('Pronto: '+fmt(j.clientes)+' cliente(s)'+(j.foraDaMissao&&j.foraDaMissao.length?'. Não estão na missão: '+j.foraDaMissao.slice(0,5).join(', '):''))}
+    catch(e){if(e.semSessao)return sessaoCaiu();toast('Não consegui: '+e.message)}
+    CMP.salvando=false;pintaMain()});
+};
+/* ---------------- Ajustes > Categorias (r17): inativar e reativar ---------------- */
+function mCategorias(){
+  const l=ESTR.cats.slice().sort((a,b)=>(a.ordem||0)-(b.ordem||0));
+  const nAt=l.filter(c=>c.ativa!==false).length;
+  return cab('Categorias','Ative só as categorias que a sua equipe usa')+'<div class="corpo">'+
+    '<div class="cartao"><div class="tt"><h2>Categorias</h2><span>'+fmt(nAt)+' ativa(s) de '+fmt(l.length)+'. Inativa some do portal e do app; nada é apagado e dá para reativar.</span></div>'+
+    '<table class="tab"><thead><tr><th>Categoria</th><th>Desenvolvedores</th><th>Situação</th><th></th></tr></thead><tbody>'+
+    l.map(c=>{const ativa=c.ativa!==false,devs=ESTR.vinculos.filter(v=>v.categoria===c.id&&!v.fim&&v.pessoa).length;
+      return '<tr'+(ativa?'':' style="opacity:.6"')+'><td><span class="selo" style="background:'+esc(c.cor||'#999')+'22;color:'+esc(c.cor||'#555')+'">●</span> '+esc(c.nome)+'</td>'+
+        '<td>'+fmt(devs)+'</td><td><span class="selo '+(ativa?'v':'c')+'">'+(ativa?'ativa':'inativa')+'</span></td>'+
+        '<td><button class="bt peq" data-catat="'+esc(c.id)+'" data-v="'+(ativa?0:1)+'">'+(ativa?'Inativar':'Reativar')+'</button></td></tr>'}).join('')+
+    '</tbody></table></div>'+
+    '<div class="info">Os desenvolvedores de uma categoria inativa continuam cadastrados. Para tirar o acesso deles ao app, use <b>Inativar</b> em Gerenciar usuários.</div></div>';
+}
+liga.categorias=()=>{
+  document.querySelectorAll('[data-catat]').forEach(b=>b.onclick=async()=>{
+    const id=b.dataset.catat,ativa=b.dataset.v==='1',c=ESTR.cats.find(x=>x.id===id)||{};
+    if(!confirm((ativa?'Reativar ':'Inativar ')+c.nome+'?'+(ativa?'':'\n\nA categoria some do portal e do app. Nada é apagado.')))return;
+    try{await rpc('categoria_ativar',{p_categoria:id,p_ativa:ativa});await carregaCategorias();pintaCatbar();pintaLado();pintaMain();toast(ativa?'Categoria reativada':'Categoria inativada')}
+    catch(e){if(e.semSessao)return sessaoCaiu();toast('Não consegui: '+e.message)}
+  });
+};
 /* ============================================================================
    AJUSTES > GERENCIAR USUÁRIOS (r16, só o administrador geral)
    Todos que entram no portal e no app num lugar só: nome, perfil, categorias,
@@ -987,7 +1071,7 @@ function mUsuarios(){
           '<td>'+(u.conta?esc(quando(u.ultimoAcesso)):'—')+'</td>'+
           '<td style="white-space:nowrap"><button class="bt peq" data-u="nome" data-k="'+k+'">Editar</button> '+
             '<button class="bt peq" data-u="senha" data-k="'+k+'">'+(u.conta?'Trocar senha':'Criar acesso')+'</button> '+
-            (u.souEu?'':'<button class="bt peq" data-u="ativo" data-k="'+k+'">'+(u.ativo?'Desativar':'Ativar')+'</button> ')+
+            (u.souEu?'':'<button class="bt peq" data-u="ativo" data-k="'+k+'">'+(u.ativo?'Inativar':'Reativar')+'</button> ')+
             (u.quem==='portal'&&!u.souEu?'<button class="bt peq" data-u="admin" data-k="'+k+'">'+(u.admin?'Tirar administrador':'Tornar administrador')+'</button>':'')+
           '</td></tr>'}).join('')+'</tbody></table></div>'
         :'<div class="vazio">Nenhum usuário com esse filtro.</div>')+
@@ -1024,8 +1108,8 @@ liga.usuarios=()=>{
       const j=await usrSalva(Object.assign({tipo:'senha',senha:s},ref));if(!j)return;
       if(j.semConta){try{const a=await criaConta(j.email,s);await carregaUsuarios();pintaMain();toast(a||('Acesso criado. '+u.nome+' entra com '+u.login+' e a senha provisória.'))}catch(e){toast(e.message)}}
       else toast('Senha trocada. '+u.nome+' entra com a senha nova.');return}
-    if(t==='ativo'){if(!confirm((u.ativo?'Desativar ':'Ativar ')+u.nome+'?'+(u.ativo?'\n\n'+(u.quem==='portal'?'Deixa de entrar no portal.':'Deixa de entrar no app e sai do planejamento.'):'')))return;
-      return usrSalva(Object.assign({tipo:'ativo',ativo:!u.ativo},ref),u.ativo?'Desativado':'Ativado')}
+    if(t==='ativo'){if(!confirm((u.ativo?'Inativar ':'Reativar ')+u.nome+'?'+(u.ativo?'\n\n'+(u.quem==='portal'?'Deixa de entrar no portal.':'Deixa de entrar no app e sai do planejamento.'):'')))return;
+      return usrSalva(Object.assign({tipo:'ativo',ativo:!u.ativo},ref),u.ativo?'Inativado':'Reativado')}
     if(t==='admin'){if(!confirm(u.admin?'Tirar o administrador geral de '+u.nome+'?\n\nContinua entrando no portal, só nas categorias dele.':'Tornar '+u.nome+' administrador geral?\n\nVê e mexe em todas as categorias e nos usuários.'))return;
       return usrSalva(Object.assign({tipo:'admin',admin:!u.admin},ref),u.admin?'Administrador retirado':'Agora é administrador geral')}
   });
@@ -1528,7 +1612,7 @@ liga.atend=()=>{
    Trocar de categoria recarrega a página, para nada da categoria anterior ficar na tela. */
 const K_CAT='rtm_painel_categoria';
 const CAT_FUNCS=new Set(['desenvolvedores_lista','desenvolvedor_criar','visitas_todas','roteiros','roteiro_completo',
-  'mensagens_painel','mensagem_gravar','pesquisas','pesquisa_dados','pesquisa_publicar','pesquisa_respostas_do_dia','variavel','vendas_salvar',
+  'mensagens_painel','mensagem_gravar','pesquisas','pesquisa_dados','pesquisa_publicar','pesquisa_respostas_do_dia','variavel','vendas_salvar','clientes_compartilhados','clientes_compartilhar',
   'frentes','frentes_salvar','formularios','formulario_salvar','bases','base_salvar','base_linhas','aovivo_posicoes','aovivo_plano','gestores','gestor_salvar','alertas','alerta_tratar','monitor_salvar']);
 let CATS=[],CAT=null;
 const ESTR={cats:[],pessoas:[],vinculos:[],erro:''};
@@ -1544,7 +1628,8 @@ const nomeCat=()=>CAT==='todas'?'todas as categorias':((catAtual()||{}).nome||''
 function comCat(nome,args){if(!CAT||!CAT_FUNCS.has(nome))return args;return Object.assign({},args||{},{p_categoria:CAT})}
 function guardaEstrutura(j){
   ESTR.cats=j.categorias||[];ESTR.pessoas=j.pessoas||[];ESTR.vinculos=j.vinculos||[];ESTR.erro='';
-  CATS=ESTR.cats.slice().sort((a,b)=>(a.ordem||0)-(b.ordem||0));
+  /* r17: categoria inativa some do seletor, das telas e da Visão geral (continua em Ajustes > Categorias) */
+  CATS=ESTR.cats.filter(c=>c.ativa!==false).sort((a,b)=>(a.ordem||0)-(b.ordem||0));
 }
 async function carregaCategorias(){
   guardaEstrutura(await rpc('estrutura'));
@@ -1567,17 +1652,17 @@ function pintaCatbar(){
   /* responsável por uma categoria só: o seletor vira um selo fixo */
   if(minhas.length===1&&!ehAdmin()){const c=minhas[0];el.innerHTML='<span class="rot">Categoria</span><span class="fixa"'+cor(c)+'><i></i>'+esc(c.nome)+'</span>'+quem;return}
   el.innerHTML='<span class="rot">Categoria</span>'+
-    (ehAdmin()?'<button data-cat="todas" aria-pressed="'+(CAT==='todas')+'" style="--c:var(--ink)" title="As 5 categorias somadas, só para consultar">Visão geral</button>':'')+
+    (ehAdmin()?'<button data-cat="todas" aria-pressed="'+(CAT==='todas')+'" style="--c:var(--ink)" title="As categorias ativas somadas, só para consultar">Visão geral</button>':'')+
     minhas.map(c=>'<button data-cat="'+esc(c.id)+'" aria-pressed="'+(CAT===c.id)+'"'+cor(c)+'><i></i>'+esc(c.nome)+'</button>').join('')+quem;
   el.querySelectorAll('[data-cat]').forEach(b=>b.onclick=()=>trocaCat(b.dataset.cat));
 }
 /* na Visão geral dá para consultar tudo, mas o que é de uma equipe só se mexe dentro da categoria */
-const SO_CATEGORIA={atend:'o planejamento do atendimento',frentes:'as missões',formularios:'os formulários',planejar:'o planejamento do campo'};
+const SO_CATEGORIA={compartilhar:'os clientes compartilhados',atend:'o planejamento do atendimento',frentes:'as missões',formularios:'os formulários',planejar:'o planejamento do campo'};
 function mSoCategoria(){
-  const t={frentes:'Missões',formularios:'Formulários',planejar:'Planejar campo'}[MOD];
+  const t={frentes:'Missões',formularios:'Formulários',planejar:'Planejar campo',compartilhar:'Clientes compartilhados',atend:'Planejar atendimento'}[MOD];
   return cab(t,'Visão geral')+'<div class="corpo"><div class="cartao"><div class="cc" style="padding:28px">'+
     '<p style="margin:0 0 8px;font-size:16px;font-weight:600">Escolha uma categoria para ver '+SO_CATEGORIA[MOD]+'.</p>'+
-    '<p style="margin:0 0 16px;color:var(--ink2);line-height:1.6;max-width:70ch">Cada categoria tem '+SO_CATEGORIA[MOD]+' da própria equipe. A Visão geral soma as 5 categorias só nas telas de consulta.</p>'+
+    '<p style="margin:0 0 16px;color:var(--ink2);line-height:1.6;max-width:70ch">Cada categoria tem '+SO_CATEGORIA[MOD]+' da própria equipe. A Visão geral soma as categorias ativas só nas telas de consulta.</p>'+
     '<div style="display:flex;gap:8px;flex-wrap:wrap">'+CATS.map(c=>'<button class="bt" data-irc="'+esc(c.id)+'">'+esc(c.nome)+'</button>').join('')+'</div></div></div></div>';
 }
 liga.socat=()=>document.querySelectorAll('[data-irc]').forEach(b=>b.onclick=()=>trocaCat(b.dataset.irc));
@@ -3184,6 +3269,7 @@ const PQ_VOLTAR=['funcionario','ausente','fechado','noturno'];
    respostas: [id, rótulo, tipo, opções [valor, texto, tom]]. Mudou lá, muda aqui também. */
 const PQ_Q=[
  ['situacao','Chegada ao cliente','uma',[['falou','Falou com o responsável','p'],['funcionario','Só tinha funcionário','w'],['ausente','Responsável ausente','w'],['fechado','Fechado no momento','w'],['noturno','Só funciona à noite','w'],['novo_dono','Trocou de dono','w'],['nao_existe','Não existe mais neste endereço','n'],['recusou','Não quis responder','n']]],
+ ['obs_chegada','Observação na chegada','texto'],
  ['volta_quando','Melhor período para voltar','uma',[['manha','De manhã'],['tarde','À tarde'],['noite','À noite'],['nao_sei','Não conseguiu saber']]],
  ['cadastro_novo','Novo dono quer se cadastrar','uma',[['enviado','Sim, documentos já enviados','p'],['falta_doc','Sim, mas falta documento','w'],['nao_quis','Não quis','n']]],
  ['vend_freq','Frequência do consultor de vendas','uma',[['semanal','Toda semana','p'],['quinzenal','A cada 15 dias'],['mensal','Uma vez por mês','w'],['quase_nunca','Quase nunca','n'],['nao_conhece','Não sabe quem é o consultor','n']]],
@@ -3343,7 +3429,7 @@ function pqKpisBase(cl,N,feitas,voltar){
 const pqKpiAcomp=(ab,venc)=>pqKpiG('Acompanhamentos abertos',fmt(ab.length),venc.length?venc.length+(venc.length===1?' vencido':' vencidos'):(ab.length?'nenhum vencido':'nada pendente'),
   venc.length?'v':'',ab.length?pqBarrinha(pct(venc.length,ab.length)):'');
 /* os assuntos do questionário padrão, para os quadros das perguntas ficarem agrupados */
-const PQ_SECAO=[['Chegada ao cliente',['situacao','volta_quando','cadastro_novo']],['Consultor de vendas',['vend_freq','vend_cumpre','vend_nota']],
+const PQ_SECAO=[['Chegada ao cliente',['situacao','volta_quando','cadastro_novo','obs_chegada']],['Consultor de vendas',['vend_freq','vend_cumpre','vend_nota']],
   ['Pedidos e BAND TOGO',['pedido_como','app_tem','app_motivo']],['Projeto 24 Horas',['p24','p24_motivo','p24_interesse']],
   ['Compras e entrega',['compra_freq','entrega','falta','divergencia']],['Relacionamento',['nps','intencao','melhorar']],['Na visita',['acoes','obs']]];
 function pqBarra2(nm,sub,a,b,tot){
@@ -3485,7 +3571,7 @@ function pqResTab(){
   if(fal.length)h+='<h3 class="pqh">Consultores de vendas</h3>'+pqPorConsultor(cl);
   /* pergunta a pergunta, em blocos por assunto: os cartões de cada bloco ficam lado a lado, com a mesma altura */
   const feito={},doId=id=>{const q=pqQ(id);if(!q)return '';feito[id]=1;
-    return pqCartaoPerg(q,(id==='situacao'||id==='volta_quando'||id==='cadastro_novo'||id==='obs')?rs:fal)};
+    return pqCartaoPerg(q,(id==='situacao'||id==='volta_quando'||id==='cadastro_novo'||id==='obs'||id==='obs_chegada')?rs:fal)};
   const blocos=PQ_SECAO.map(s=>[s[0],s[1].map(doId).filter(Boolean)]);
   blocos.push(['Outras perguntas',PQ_Q.filter(q=>!feito[q[0]]).map(q=>pqCartaoPerg(q,fal)).filter(Boolean)]);
   /* quatro quadros num bloco ficam em duas linhas de dois, em vez de três e um sozinho */

@@ -674,7 +674,7 @@ textarea.pqou{min-height:58px;margin:-1px 0 9px;border-color:var(--blue)}
    A base vem embutida e funciona sem internet. As respostas ficam no aparelho
    e sobem para a planilha assim que houver sinal.
    =========================================================================== */
-const VERSAO='3.4.0';
+const VERSAO='3.6.0';
 
 /* ---------------- auditoria: erros do app e "estou vivo" ----------------
    Guarda no aparelho os erros que acontecem e manda para o painel de auditoria,
@@ -4124,7 +4124,18 @@ const pqMapa=pid=>{const k=String(pid||'');return S.pesq.rs[k]||(S.pesq.rs[k]={}
 PESQ=PESQS.find(p=>p.id===S.pesq.atual)||PESQS[0]||null;
 S.pesq.r=PESQ?pqMapa(PESQ.id):{};
 if(S.pesq.andamento&&S.pesq.andamento.pid==null)S.pesq.andamento.pid=PESQ?PESQ.id:'';
-const PQF={st:'fazer',rota:'',q:'',n:40};       /* filtros da lista */
+const PQF={st:'fazer',rota:'',q:'',n:40,dia:''};       /* filtros da lista */
+/* dia de pedido do cliente: vem da ficha ("Dia de visita do vendedor", coluna Dia Visita da base).
+   Aceita "Segunda e quarta-feira", "SEG/QUA", "Quinta" etc. Devolve ['seg','qua'...]. */
+const PQ_DIAS=[['seg','Seg','segunda'],['ter','Ter','terca'],['qua','Qua','quarta'],['qui','Qui','quinta'],['sex','Sex','sexta'],['sab','Sáb','sabado']];
+function pqDiasPedido(c){
+  if(c._dias)return c._dias;
+  let v='';((c.dados||{}).grupos||[]).forEach(g=>{(Array.isArray(g)&&Array.isArray(g[1])?g[1]:[]).forEach(x=>{
+    if(Array.isArray(x)&&/dia de (visita|pedido)|dia visita|dia pedido/i.test(String(x[0]))&&x[1])v+=' '+x[1]})});
+  v=v.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
+  const d=PQ_DIAS.filter(([k,,n])=>new RegExp('\\b('+n+'|'+k+')').test(v)).map(x=>x[0]);
+  return c._dias=d;
+}
 
 /* situações em que o cliente fica na lista "Voltar" */
 const PQ_VOLTAR=['funcionario','ausente','fechado','noturno'];
@@ -4143,6 +4154,10 @@ const PQ_QUEST=[
  {id:'cadastro_novo',bloco:'Troca de dono',c:'Novo cadastro',t:'O novo dono quer fazer o cadastro na BAND?',tipo:'uma',
   se:{situacao:['novo_dono']},
   ops:[['enviado','Sim, documentos já enviados','p'],['falta_doc','Sim, mas falta documento','w'],['nao_quis','Não quis','n']]},
+ /* observação em qualquer situação (fechado, ausente, só funcionário...): pedido dos desenvolvedores */
+ {id:'obs_chegada',bloco:'Observação',c:'Observação',t:'Quer registrar alguma observação?',tipo:'texto',opc:true,
+  se:{situacao:['funcionario','ausente','fechado','noturno','novo_dono','nao_existe','recusou']},
+  ph:'Opcional. Ex.: volto quinta às 10h, o dono chega depois do almoço.'},
 
  {id:'vend_freq',bloco:'Consultor de vendas',c:'Frequência do consultor',t:'O consultor de vendas da BAND passa ou liga com que frequência?',tipo:'uma',se:PQ_F,
   ops:[['semanal','Toda semana','p'],['quinzenal','A cada 15 dias'],['mensal','Uma vez por mês','w'],
@@ -4215,7 +4230,7 @@ PQ_QUEST.forEach((q,i)=>{if(!q.bloco)q.bloco=PQ_QUEST[i-1].bloco});
    retorno e troca de dono) valem para qualquer pesquisa: é por elas que o app sabe se o
    cliente foi atendido ou se é para voltar. As perguntas próprias aparecem quando o
    desenvolvedor falou com o responsável. */
-const PQ_PADRAO=PQ_QUEST.slice(),PQ_CHEGADA=PQ_QUEST.slice(0,3);
+const PQ_PADRAO=PQ_QUEST.slice(),PQ_CHEGADA=PQ_QUEST.slice(0,4);
 let PQ_PROPRIO=false;
 function pqUsaPerguntas(lista){
   let novas=PQ_PADRAO,proprio=false;
@@ -4232,7 +4247,11 @@ function pqUsaPerguntas(lista){
           un:q.tipo==='numero'?txt(q.un||'',12):'',   /* unidade do número: portas, caixas, R$... */
           alerta:Array.isArray(q.alerta)?q.alerta.map(String):[],se};
       });
-    if(limpas.length){novas=PQ_CHEGADA.concat(limpas);proprio=true}
+    if(limpas.length){
+      if(!limpas.some(q=>q.tipo==='texto'&&/observ|coment/i.test(q.c+' '+q.t)))
+        limpas.push({id:'obs',bloco:'Observação',c:'Observação',t:'Quer registrar alguma observação?',tipo:'texto',opc:true,
+          ops:[],ph:'Opcional.',se:{situacao:['falou']}});
+      novas=PQ_CHEGADA.concat(limpas);proprio=true}
   }
   PQ_PROPRIO=proprio;
   PQ_QUEST.length=0;novas.forEach(q=>PQ_QUEST.push(q));
@@ -4433,7 +4452,8 @@ function pqCartao(c){
   const g=pqReg(c.cod),volta=pqVoltar(c),temGps=GPSPERTO&&c.dGps!=null,cod=esc(String(c.cod));
   const seta=temGps?'<span class="pdir" style="transform:rotate('+Math.round(c.rumo)+'deg)"><svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20V4M5 11l7-7 7 7"/></svg></span>':'';
   const quando=g&&g.r&&PQ_PERIODO[g.r.volta_quando];
-  const selo=!g?'':volta?'<span class="pqst w">Voltar'+(quando?' '+quando:'')+'</span>':'<span class="pqst p">Respondida</span>';
+  /* r18: cliente compartilhado visitado por outro desenvolvedor */
+  const selo=!g?'':volta?'<span class="pqst w">Voltar'+(quando?' '+quando:'')+'</span>':'<span class="pqst p">'+(g.porOutro&&g.devNome?'Visitado por '+esc(String(g.devNome).split(' ')[0]):'Respondida')+'</span>';
   return '<div class="pc" data-cod="'+cod+'">'+
     '<div class="pd">'+(temGps
       ?'<b>'+fmtKm(c.dGps)+'</b><span>de você</span><small>'+seta+PONTOS[Math.round(c.rumo/45)%8]+' · '+tempoAte(c.dGps)+'</small>'
@@ -4442,6 +4462,7 @@ function pqCartao(c){
       '<div class="pt">'+selo+(c.seg?'<span class="sg">'+esc(c.seg)+'</span>':'')+
         '<button class="cd" onclick="copiaCod(\''+cod+'\')" aria-label="Copiar código">'+svg('chave',1.9)+cod+'</button></div>'+
       (c.consultor?'<div class="pi">Consultor de vendas: <strong style="color:var(--ink)">'+esc(c.consultor)+'</strong></div>':'')+
+      (Array.isArray(c.com)&&c.com.length?'<div class="pi">Compartilhado com <strong style="color:var(--ink)">'+esc(c.com.join(', '))+'</strong>'+(g&&g.porOutro&&g.data?' · visitado em '+esc(g.data):'')+'</div>':'')+
       '<div class="pi" style="color:var(--ink3)">'+esc([temGps&&c.rota?'Rota '+c.rota:'',c.endereco||c.bairro,c.cidade].filter(Boolean).join(' · '))+'</div>'+
       pqBotoesCli(cod)+
       '<button class="pqbt'+(g&&!volta?' o':'')+'" onclick="pqAbre(\''+cod+'\')">'+
@@ -4463,6 +4484,7 @@ function vPesquisa(){
     if(PQF.st==='voltar'&&!pqVoltar(c))return false;
     if(PQF.st==='feitas'&&!pqFeita(c))return false;
     if(PQF.rota&&String(c.rota||'—')!==PQF.rota)return false;
+    if(PQF.dia&&pqDiasPedido(c).indexOf(PQF.dia)<0)return false;
     if(q&&!((c.nome||'')+' '+c.cod+' '+(c.bairro||'')).toLowerCase().includes(q))return false;
     return true;
   });
@@ -4484,7 +4506,12 @@ function vPesquisa(){
       .map(([k,t])=>'<button class="'+(PQF.st===k?'on':'')+'" onclick="PQF.st=\''+k+'\';PQF.n=40;render()">'+t+'</button>').join('')+
      (rs.length>1?'<i></i><button class="'+(!PQF.rota?'on':'')+'" onclick="PQF.rota=\'\';PQF.n=40;render()">Todas as rotas</button>'+
        rs.map(r=>'<button class="'+(PQF.rota===r?'on':'')+'" onclick="PQF.rota='+JSON.stringify(r).replace(/"/g,'&quot;')+';PQF.n=40;render()">Rota '+esc(r)+' · '+rotas[r]+'</button>').join(''):'')+
-   '</div>';
+   '</div>'+
+   /* dia de pedido: só aparece se a base trouxe o dia */
+   (function(){const cont={};todos.forEach(c=>pqDiasPedido(c).forEach(d=>{cont[d]=(cont[d]||0)+1}));
+     const ds=PQ_DIAS.filter(([k])=>cont[k]);if(!ds.length)return '';
+     return '<div class="chips"><button class="'+(!PQF.dia?'on':'')+'" onclick="PQF.dia=\'\';PQF.n=40;render()">Todo dia de pedido</button>'+
+       ds.map(([k,r])=>'<button class="'+(PQF.dia===k?'on':'')+'" onclick="PQF.dia=\''+k+'\';PQF.n=40;render()">Pedido '+r+' · '+cont[k]+'</button>').join('')+'</div>'})();
   h+=f.length?f.slice(0,PQF.n).map(pqCartao).join(''):'<div class="vazio">'+
       (PQF.st==='fazer'&&!q&&!PQF.rota?'<b>Tudo respondido.</b><br>Não sobrou cliente a fazer nesta pesquisa.':'Nenhum cliente com esse filtro.')+'</div>';
   if(f.length>PQF.n)h+='<button class="cta o" onclick="PQF.n+=40;render()">Mostrar mais '+Math.min(40,f.length-PQF.n)+' (faltam '+fmt(f.length-PQF.n)+')</button>';
@@ -4722,18 +4749,19 @@ function pqSalva(){
   pqEnviaFotos();
   /* atendimento concluido: abre o registro, com o "Compartilhar resumo da visita" em cima.
      Quem ficou para voltar volta direto para a lista, como antes. */
-  if(PQ_VOLTAR.indexOf(g.situacao)<0){PQV=cod;tela('pesqfeita')}else tela('pesquisa');
+  PQV=cod;tela('pesqfeita');   /* toda visita, qualquer situação: abre o registro com o Compartilhar resumo */
 }
 /* ---- ficha do cliente, consultor e resumo da visita ---- */
 /* A ficha vem da base enviada pela coordenação (campo "dados" do cliente): grupos de [rótulo, valor].
    Latitude e longitude não entram: servem só ao mapa e à distância. */
 function pqBotoesCli(cod){
   const c=pqAcha(cod);if(!c)return '';
-  const d=c.dados||{},temFicha=Array.isArray(d.grupos)&&d.grupos.length;
-  if(!temFicha&&!c.consultor)return '';
+  const d=c.dados||{},temFicha=Array.isArray(d.grupos)&&d.grupos.length,reg=pqReg(cod);
+  if(!temFicha&&!c.consultor&&!reg)return '';
   return '<div class="pqcli">'+
+    (reg?'<button class="wa" onclick="event.stopPropagation();pqCompartilha(\''+esc(String(cod))+'\')">'+svg('whats',2)+'Enviar resumo</button>':'')+
     (temFicha?'<button onclick="event.stopPropagation();pqFicha(\''+esc(String(cod))+'\')">'+svg('info',2)+'Informações do Cliente</button>':'')+
-    '<button class="wa" onclick="event.stopPropagation();pqConsultor(\''+esc(String(cod))+'\')">'+svg('whats',2)+'Falar com o Consultor</button></div>';
+    (temFicha||c.consultor?'<button class="wa" onclick="event.stopPropagation();pqConsultor(\''+esc(String(cod))+'\')">'+svg('whats',2)+'Falar com o Consultor</button>':'')+'</div>';
 }
 function pqFicha(cod){
   const c=pqAcha(cod);if(!c)return;
@@ -4765,7 +4793,7 @@ function pqResultadoTxt(r){
 function pqResumoTexto(cod){
   const g=pqReg(cod),c=pqAcha(cod)||{nome:g&&g.nome,cod};if(!g)return '';
   const cat=(((S.cats||[]).find(x=>x.id===S.cat)||{}).nome||'').toUpperCase();
-  const r=g.r||{},obs=[r.f_obs,r.obs,r.f_falta].filter(x=>x&&String(x).trim())[0];
+  const r=g.r||{},obs=[r.f_obs,r.obs,r.obs_chegada,r.f_falta].filter(x=>x&&String(x).trim())[0];
   return 'RESUMO DE VISITA'+(cat?' | '+cat:'')+'\n'+
     'Cliente: '+c.cod+' – '+(c.nome||'')+'\n'+
     'Data e horário: '+g.data+' às '+g.hora+'\n'+
