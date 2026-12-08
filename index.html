@@ -674,7 +674,7 @@ textarea.pqou{min-height:58px;margin:-1px 0 9px;border-color:var(--blue)}
    A base vem embutida e funciona sem internet. As respostas ficam no aparelho
    e sobem para a planilha assim que houver sinal.
    =========================================================================== */
-const VERSAO='3.6.0';
+const VERSAO='3.6.1';
 
 /* ---------------- auditoria: erros do app e "estou vivo" ----------------
    Guarda no aparelho os erros que acontecem e manda para o painel de auditoria,
@@ -4007,7 +4007,7 @@ function vVariavel(){
   const fx=f=>(f||[]).map(x=>x[0]+'% '+reaisApp(x[1]).replace(',00','')).join(' · ');
   const proxFaixa=(p,f)=>{const n=(f||[]).find(x=>Number(p)<x[0]);return n?' · falta chegar a '+n[0]+'%':''};
   const topo=(f)=>(f&&f.length?f[f.length-1][0]:100);
-  h+='<div class="kg"><div class="k wide g"><b>'+reaisApp(V.total)+'</b><span>variável até agora, de '+reaisApp(R.total||1800)+(D.vendas?'':' · vendas do mês ainda não importadas')+'</span>'+
+  h+='<div class="kg"><div class="k wide g"><b>'+reaisApp(V.total)+'</b><span>variável até agora, de '+reaisApp(R.total||1800)+'</span>'+
      '<div class="prog"><i style="width:'+Math.min(100,100*Number(V.total||0)/(R.total||1800))+'%"></i></div></div>'+
     linha('1. Visita',fmt(eu.visitados)+' de '+fmt(eu.base)+' clientes visitados ('+pctApp(P.visita)+') · meta '+((R.visita||{}).meta||100)+'%',P.visita,V.visita,(R.visita||{}).valor,(R.visita||{}).meta||100)+
     linha('2.1 Positivação de Spirits',fmt(eu.spirits)+' clientes ('+pctApp(P.spirits)+')'+proxFaixa(P.spirits,(R.spirits||{}).faixas)+'<br>'+fx((R.spirits||{}).faixas),P.spirits,V.spirits,(R.spirits||{}).valor,topo((R.spirits||{}).faixas))+
@@ -4015,7 +4015,7 @@ function vVariavel(){
     (cb.wildTurkey?linha('3.1 Wild Turkey',fmt(eu.wildTurkey)+' clientes ('+pctApp(P.wildTurkey)+') · meta '+cb.wildTurkey.meta+'%, bateu levou',P.wildTurkey,V.wildTurkey,cb.wildTurkey.valor,cb.wildTurkey.meta):'')+
     (cb.artd?linha((cb.wildTurkey?'3.2':'3.')+' ARTD',fmt(eu.artd)+' clientes ('+pctApp(P.artd)+') · meta '+cb.artd.meta+'%, bateu levou',P.artd,V.artd,cb.artd.valor,cb.artd.meta):'')+
     '</div>'+(R.obs?'<div class="info">'+esc(R.obs)+'</div>':'')+
-    '<p class="sub" style="margin-top:12px">Base: os '+fmt(eu.base)+' clientes da sua rota do mês. Positivação e cobertura vêm do relatório de vendas que o gestor importa'+
+    '<p class="sub" style="margin-top:12px">Base: os '+fmt(eu.base)+' clientes da sua rota do mês. Positivação e cobertura vêm dos pedidos que você registra nas visitas (e do relatório de vendas, quando o gestor importa)'+
     (D.vendas&&D.vendas.enviadaEm?' (atualizado em '+new Date(D.vendas.enviadaEm).toLocaleDateString('pt-BR')+')':'')+'.</p>';
   return h;
 }
