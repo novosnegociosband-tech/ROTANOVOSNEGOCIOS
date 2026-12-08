@@ -524,6 +524,18 @@ body.comacao #toast{bottom:calc(env(safe-area-inset-bottom) + 108px)}
 
 .gpsfx{display:flex;align-items:center;gap:10px;background:#FFF4E5;border:1px solid #F5C77E;color:#7A4B00;border-radius:12px;padding:10px 12px;margin:0 0 12px;font-size:13.5px;line-height:1.35}
 .gpsfx span{flex:1}.gpsfx button{flex:none;background:#C8102E;color:#fff;border-radius:9px;padding:8px 12px;font-weight:700;font-size:13px}
+.inrh,.invar{background:#fff;border:1px solid var(--line);border-radius:16px;padding:14px;margin:0 0 12px}
+.inrht span,.invh span{display:block;font-size:11.5px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--red)}
+.inrht b{display:block;font-size:18px;margin-top:2px}.inrht small{display:block;color:var(--ink2);font-size:12.5px;margin-top:1px}
+.inrh .prog,.invar .prog{margin:10px 0 8px}
+.inrhk{display:flex;gap:8px}.inrhk div{flex:1;background:#F4F5F7;border-radius:10px;padding:7px 8px;text-align:center}.inrhk b{display:block;font-size:17px}.inrhk span{font-size:11.5px;color:var(--ink2)}
+.inrhb{display:flex;gap:8px;margin-top:10px}.inrhb button{flex:1;background:var(--red);color:#fff;border-radius:10px;padding:11px 8px;font-weight:700;font-size:14px;display:flex;align-items:center;justify-content:center;gap:6px}
+.inrhb button.m{background:#fff;color:var(--ink);border:1.5px solid var(--line)}.inrhb svg{width:17px;height:17px}
+.invh b{display:block;font-size:22px;margin-top:2px}.invh small{font-size:13px;color:var(--ink2);font-weight:600}
+.invl{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:8px 0;border-top:1px solid var(--line)}
+.invl b{display:block;font-size:14px}.invl span{display:block;font-size:12px;color:var(--ink2)}
+.invr{text-align:right;flex:none}.invr b{color:var(--red)}.invl.ok .invr b{color:var(--ok)}
+.invp{font-size:11.5px;color:var(--ink3);margin-top:6px}
 #maparota{height:52vh;border-radius:14px;overflow:hidden;margin-bottom:10px;background:#E9EAEC}
 .rpin{position:relative;width:28px;height:28px;border-radius:50%;border:2px solid #fff;color:#fff;font:700 12px/24px system-ui;text-align:center;box-shadow:0 1px 4px rgba(0,0,0,.35)}
 .rpin i{position:absolute;right:-3px;top:-3px;width:10px;height:10px;border-radius:50%;background:#16A34A;border:2px solid #fff}
@@ -682,7 +694,7 @@ textarea.pqou{min-height:58px;margin:-1px 0 9px;border-color:var(--blue)}
    A base vem embutida e funciona sem internet. As respostas ficam no aparelho
    e sobem para a planilha assim que houver sinal.
    =========================================================================== */
-const VERSAO='3.7.0';
+const VERSAO='3.8.0';
 
 /* ---------------- auditoria: erros do app e "estou vivo" ----------------
    Guarda no aparelho os erros que acontecem e manda para o painel de auditoria,
@@ -1978,6 +1990,8 @@ function posVersao(){
     const maior=(a,b)=>{const x=a.split('.').map(Number),y=b.split('.').map(Number);for(let i=0;i<3;i++){if((x[i]||0)!==(y[i]||0))return (x[i]||0)>(y[i]||0)}return false};
     const nova=v&&maior(v,VERSAO)?v:'';
     if(nova!==NOVA_VERSAO){NOVA_VERSAO=nova;pintaFaixas()}
+    const ae=document.activeElement,dig=ae&&/^(INPUT|TEXTAREA|SELECT)$/.test(ae.tagName);
+    if(nova&&!dig&&['form','pesqform'].indexOf(tela_)<0&&!(S.pesq&&S.pesq.andamento)&&S.atualizou3!==nova){S.atualizou3=nova;try{save()}catch(e){}atualizaApp()}
   }).catch(()=>{});
 }
 function atualizaApp(){
@@ -2253,6 +2267,7 @@ function vInicio(){
   let h=gpsFaixa()+'<div class="inola"><b>'+inSauda()+(nome?', '+esc(nome):'')+'</b><span>'+esc(quando)+'</span></div>';
   if(env)h+='<div class="inenv"><span><b>'+env+'</b> registro'+(env>1?'s':'')+' aguardando envio.</span>'+
     '<button onclick="enviar(false)">Enviar agora</button></div>';
+  h+=inRotaHoje()+inVariavel();
   h+=f.foco==='pros'?inHeroPros(f):f.foco?inHeroPesq(f,f.foco):
     '<div class="inhero nada"><div class="rot" style="color:var(--ink3)">Hoje</div><h3>Nada programado para hoje</h3>'+
     '<div class="sub" style="color:var(--ink2)">Quando a coordenação publicar um roteiro ou uma pesquisa, aparece aqui.</div>'+
@@ -4187,6 +4202,48 @@ function vRota(){
       '<span><i class="rleg" style="background:#16A34A"></i>Visitado</span><span><i class="rleg" style="background:#8A94A6"></i>Equipe</span></div>'+
     '<div id="rotalista"></div><div style="height:90px"></div>';
 }
+/* ---------------- Meu dia: rota de hoje e variável (3.8.0) ---------------- */
+/* a rota de hoje de cada missão: os clientes cujo "Dia N · dd/mm e dd/mm" tem a data de hoje */
+function inRotaHoje(){
+  const h=hojeDDMM(),re=new RegExp('(^|\\D)'+h.replace('/','\\/')+'(\\D|$)');
+  const l=(PESQS||[]).map((p,i)=>{const cl=(p.clientes||[]).filter(c=>re.test(String(c.rota||'')));
+    if(!cl.length)return null;
+    const rot=String(cl[0].rota||''),ok=cl.filter(c=>pqFeitaEm(p,c)).length,vol=cl.filter(c=>pqVoltarEm(p,c)).length;
+    return {p,i,rot,n:cl.length,ok,vol,fazer:cl.length-ok-vol}}).filter(Boolean);
+  if(!l.length)return '';
+  return l.map(x=>{const pct=Math.round(100*x.ok/x.n);
+    return '<div class="inrh"><div class="inrht"><span>Rota de hoje</span><b>'+esc(x.rot.split('·')[0].trim())+' · '+fmt(x.n)+' clientes</b>'+
+      '<small>'+esc((x.p.nome||'').replace(/^.*?-\s*/,''))+'</small></div>'+
+      '<div class="prog"><i style="width:'+pct+'%"></i></div>'+
+      '<div class="inrhk"><div><b>'+fmt(x.fazer)+'</b><span>a fazer</span></div><div><b>'+fmt(x.vol)+'</b><span>voltar</span></div><div><b>'+fmt(x.ok)+'</b><span>feitos</span></div></div>'+
+      '<div class="inrhb"><button onclick="inAbreRota('+x.i+','+JSON.stringify(x.rot).replace(/"/g,'&quot;')+')">Ver os '+fmt(x.n)+' clientes</button>'+
+      '<button class="m" onclick="ROTA.filtro=\'hoje\';ROTA.sug=null;ROTA.auto=false;irPara(\'rota\')">'+svg('mapa',2)+' Mapa e rota</button></div></div>'}).join('');
+}
+function inAbreRota(i,rot){PQF.rota=rot;PQF.st='todas';PQF.dia='';PQF.q='';PQF.n=40;pqVai(i)}
+/* a variável num campinho: quanto já tem e quanto falta em cada meta */
+function inVariavel(){
+  const mes=mesAtualApp();
+  if(!VARI.carregando&&!VARI.buscouIni&&SESSAO){VARI.buscouIni=true;setTimeout(()=>buscaVariavel(mes),0)}
+  const D=VARI.dados&&VARI.dados.mes===mes?VARI.dados:null;
+  if(!D||!D.eu)return '';
+  const R=D.regra||{},eu=D.eu,V=eu.valor||{},P=eu.pct||{},B=Number(eu.base)||0,cb=R.cobertura||{},tot=Number(R.total||1800);
+  const precisa=(pct,atual)=>Math.max(0,Math.ceil(pct*B/100-1e-9)-Number(atual||0));
+  const linha=(nome,atual,unid,pctAt,faixas,valorMax,ganho)=>{
+    const prox=(faixas||[]).find(f=>Number(pctAt||0)<f[0]);
+    const ok=!prox;
+    return '<div class="invl'+(ok?' ok':'')+'"><div><b>'+nome+'</b><span>'+fmt(atual)+' '+unid+' · '+pctApp(pctAt)+'</span></div>'+
+      '<div class="invr">'+(ok?'<b>'+reaisApp(ganho)+'</b><span>meta batida</span>':
+        '<b>falta'+(precisa(prox[0],atual)===1?'':'m')+' '+fmt(precisa(prox[0],atual))+'</b><span>para '+prox[0]+'% · '+reaisApp(prox[1]).replace(',00','')+'</span>')+'</div></div>'};
+  let rows=linha('Visita',eu.visitados,'visitados',P.visita,[[(R.visita||{}).meta||100,(R.visita||{}).valor||500]],(R.visita||{}).valor,V.visita);
+  if(R.spirits)rows+=linha('Positivação Spirits',eu.spirits,'clientes',P.spirits,R.spirits.faixas,R.spirits.valor,V.spirits);
+  if(R.candies)rows+=linha('Cobertura Candies',eu.candiesCobertura,'coberturas',P.candies,R.candies.faixas,R.candies.valor,V.candies);
+  if(cb.wildTurkey)rows+=linha('Wild Turkey',eu.wildTurkey,'clientes',P.wildTurkey,[[cb.wildTurkey.meta,cb.wildTurkey.valor]],cb.wildTurkey.valor,V.wildTurkey);
+  if(cb.artd)rows+=linha('ARTD',eu.artd,'clientes',P.artd,[[cb.artd.meta,cb.artd.valor]],cb.artd.valor,V.artd);
+  return '<div class="invar" role="button" onclick="irPara(\'variavel\')"><div class="invh"><span>Minha variável · '+esc(mesTxtApp(mes).split(' ')[0])+'</span>'+
+    '<b>'+reaisApp(V.total)+'<small> de '+reaisApp(tot).replace(',00','')+'</small></b></div>'+
+    '<div class="prog"><i style="width:'+Math.min(100,100*Number(V.total||0)/tot)+'%"></i></div>'+rows+
+    '<div class="invp">Base: '+fmt(B)+' clientes'+(R.obs?' · '+esc(R.obs):'')+' · toque para ver os detalhes</div></div>';
+}
 /* ---------------- Minha variável (r15) ----------------
    O banco calcula: visita, positivação de Spirits e Candies e cobertura de
    Wild Turkey e ARTD, sobre a base do mês. Fica guardada no aparelho para
@@ -4204,7 +4261,7 @@ function buscaVariavel(mes){
   rpc('minha_variavel',{p_mes:mes},false,true)
     .then(j=>{VARI.mes=mes;VARI.dados=j;try{localStorage.setItem('rtm_variavel',JSON.stringify({mes,dados:j}))}catch(e){}})
     .catch(e=>{VARI.erro=/Could not find the function|PGRST202/i.test(e.message)?'A variável ainda não está ligada no servidor. Avise o gestor.':e.message})
-    .finally(()=>{VARI.carregando=false;if(tela_==='variavel')render()});
+    .finally(()=>{VARI.carregando=false;if(tela_==='variavel'||tela_==='inicio')render()});
 }
 function vVariavel(){
   const mes=VARI.mes||mesAtualApp();
