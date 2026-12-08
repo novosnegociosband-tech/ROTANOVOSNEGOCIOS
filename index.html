@@ -694,7 +694,7 @@ textarea.pqou{min-height:58px;margin:-1px 0 9px;border-color:var(--blue)}
    A base vem embutida e funciona sem internet. As respostas ficam no aparelho
    e sobem para a planilha assim que houver sinal.
    =========================================================================== */
-const VERSAO='3.8.0';
+const VERSAO='3.8.1';
 
 /* ---------------- auditoria: erros do app e "estou vivo" ----------------
    Guarda no aparelho os erros que acontecem e manda para o painel de auditoria,
@@ -1135,7 +1135,7 @@ function pintaAmbiente(){try{document.body.classList.toggle('teste',ehTeste());d
    Sair da demonstração apaga tudo o que foi feito nela. */
 const ehDemo=()=>S.amb==='demo';
 const DEMO={};
-DEMO.cats=[{id:'digital',nome:'Digital',cor:'#1E5FC4',codigo:'DEMO',config:{semProspeccao:true,nomePesquisa:'Cliente B2B'}}];
+DEMO.cats=[{id:'nn',nome:'Novos Negócios',cor:'#C8102E',codigo:'DEMO',config:{semProspeccao:true,nomePesquisa:'Pesquisa'}}];
 /* as perguntas do atendimento B2B, iguais às da missão de Digital de dezembro */
 DEMO.perguntas=[
  {id:'app',t:'O cliente usa o aplicativo B2B?',tipo:'uma',ops:[['usa','Sim, usa o app'],['nao_usa','Tem cadastro, mas não usa'],['sem_cadastro','Não tem cadastro no app']]},
@@ -1153,34 +1153,34 @@ DEMO.br=iso=>iso.slice(8,10)+'/'+iso.slice(5,7);
 /* dias úteis a partir de hoje (se hoje é sábado ou domingo, a partir de segunda) */
 DEMO.uteis=n=>{const l=[],d=new Date();d.setHours(12,0,0,0);
   while(l.length<n){const w=d.getDay();if(w>0&&w<6)l.push(DEMO.iso(d));d.setDate(d.getDate()+1)}return l};
-/* a missão de mentira: 4 dias de 10 clientes, com retorno 5 dias úteis depois */
+/* a missão de mentira, igual às de verdade: 200 clientes em 10 dias de 20, com retorno 10 dias úteis depois */
 DEMO.missao=function(){
-  const datas=DEMO.uteis(9),hoje=datas[0];
+  const datas=DEMO.uteis(20),hoje=datas[0];
   const TIPOS=['Mercearia','Bar','Lanchonete','Padaria','Conveniência','Restaurante','Distribuidora','Empório'];
   const NOMES=['do Cerrado','Boa Vista','Sol Nascente','Bela Vista','Dois Irmãos','Estrela','Primavera','Ipê Amarelo','Buriti','Santa Luzia','do Parque','Avenida'];
   const BAIR=['Jardim Exemplo','Setor Modelo','Vila Demonstração','Parque Fictício','Residencial Teste'];
   const VEND=[['Consultor Exemplo A','62990000001'],['Consultor Exemplo B','62990000002'],['Consultor Exemplo C','62990000003']];
   const clientes=[];
-  for(let dia=0;dia<4;dia++)for(let s=0;s<10;s++){
-    const n=dia*10+s+1,b=BAIR[(dia+s)%BAIR.length],v=VEND[n%3],app=n%3!==0;
+  for(let dia=0;dia<10;dia++)for(let s=0;s<20;s++){
+    const n=dia*20+s+1,b=BAIR[(dia+s)%BAIR.length],v=VEND[n%3],app=n%3!==0;
     const nome=TIPOS[n%TIPOS.length]+' '+NOMES[n%NOMES.length];
-    const lat=-16.82+dia*0.012+((n*37)%100)/9000,lon=-49.25+((n*53)%100)/9000-0.005;
+    const lat=-16.86+(dia%5)*0.014+((n*37)%100)/7000,lon=-49.30+Math.floor(dia/5)*0.03+((n*53)%100)/7000;
     const tel='(62) 3000-'+String(1000+n);
     clientes.push({cod:String(9100000+n),nome,lat:+lat.toFixed(6),lon:+lon.toFixed(6),
-      rota:'Dia '+(dia+1)+' · '+DEMO.br(datas[dia])+' e '+DEMO.br(datas[dia+5]),
+      rota:'Dia '+(dia+1)+' · '+DEMO.br(datas[dia])+' e '+DEMO.br(datas[dia+10]),
       bairro:p2(s+1)+' · '+b,cidade:'Aparecida de Goiânia',seg:app?'Com app, sem compra':'Sem app: cadastrar',
       consultor:v[0],sv:'Sv. Exemplo',gc:'Gc. Exemplo',dev:'demo',
       dados:{whatsConsultor:'55'+v[1],grupos:[
-        ['Cadastro',[['Nome Fantasia',nome],['Razão Social',nome+' LTDA (exemplo)'],['CNPJ / CPF','00.000.000/0001-'+p2(n)],
+        ['Cadastro',[['Nome Fantasia',nome],['Razão Social',nome+' LTDA (exemplo)'],['CNPJ / CPF','00.000.'+String(n).padStart(3,'0')+'/0001-00'],
           ['Data de cadastro','1'+(n%9)+'.0'+(1+n%9)+'.2019'],['Parceria',['Bronze','Prata','Ouro'][n%3]],['Canal',TIPOS[n%TIPOS.length]],
           ['Segmentação',['Mista','Bebidas','Alimentos'][n%3]],['Digitalizado B2B',app?'Sim':'Não']]],
         ['Contato e endereço',[['Telefone Cliente',tel],['Endereço','Rua de Exemplo '+n],['Bairro',b],['CEP','74900-000'],['Cidade','Aparecida de Goiânia']]],
         ['Comercial',[['Rota','R'+(100+n%7)],['Periodicidade','Semanal'],['Dia de visita do vendedor',['Seg','Ter','Qua','Qui','Sex'][n%5]],['Forma Pagamento',n%2?'A Prazo':'À Vista']]],
         ['Equipe de vendas',[['Vendedor',v[0]],['Telefone Vendedor',v[1]],['Supervisão','Sv. Exemplo'],['Supervisor','Supervisor Exemplo'],['Gerência Comercial','Gc. Exemplo']]]]}});
   }
-  return {pesquisa:{id:'DEMO-DIGITAL',versao:'DEMO-DIGITAL.'+hoje,nome:'Digital · Positivação (demonstração)',
-            escopo:'Digital · dados de exemplo',formulario:'DEMO-B2B',perguntas:DEMO.perguntas,clientes},
-          frente:{id:'DEMO-DIGITAL',inicio:hoje,prazo:datas[8],ordem:1}};
+  return {pesquisa:{id:'DEMO-NN',versao:'DEMO-NN.'+hoje,nome:'Novos Negócios · Rota (demonstração)',
+            escopo:'Novos Negócios · dados de exemplo',formulario:'DEMO-B2B',perguntas:DEMO.perguntas,clientes},
+          frente:{id:'DEMO-NN',inicio:hoje,prazo:datas[19],ordem:1}};
 };
 /* o que o servidor responderia, função por função */
 DEMO.rpc=function(nome,a){
@@ -1198,6 +1198,12 @@ DEMO.rpc=function(nome,a){
   if(nome==='gravar_visitas')return {ok:true,gravadas:(a.p_visitas||[]).length,recusadas:[],avisos:[]};
   if(nome==='gravar_pesquisas')return {ok:true,gravadas:(a.p_respostas||[]).length,recusadas:[]};
   if(nome==='minhas_visitas')return {visitas:[]};
+  if(nome==='mapa_equipe')return {ok:true,clientes:[]};
+  if(nome==='minha_variavel')return {ok:true,mes:a.p_mes,vendas:null,
+    regra:{total:1800,visita:{valor:500,meta:100},spirits:{valor:500,faixas:[[40,250],[50,350],[60,500]]},candies:{valor:500,faixas:[[40,250],[50,350],[60,500]],itensPorCobertura:2},
+      cobertura:{valor:300,wildTurkey:{meta:10,valor:150},artd:{meta:20,valor:150}},obs:'Demonstração: números de exemplo.'},
+    eu:{base:200,visitados:60,spirits:70,candiesCobertura:30,wildTurkey:12,artd:20,
+      pct:{visita:30,spirits:35,candies:15,wildTurkey:6,artd:10},valor:{total:0,visita:0,spirits:0,candies:0,wildTurkey:0,artd:0}}};
   if(nome==='diagnostico')return {demonstracao:true,visitas:0};
   return {ok:true};   /* posicoes_gravar, registrar_recibos, trocar_minha_senha: aceita e não guarda nada */
 };
