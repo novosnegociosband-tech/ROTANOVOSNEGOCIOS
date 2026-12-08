@@ -575,7 +575,7 @@ body.teste .cab{top:0}
    o que protege os dados é o login do coordenador e as regras do banco.
    Tudo o que este painel guarda no navegador usa chaves com o prefixo rtm_painel_.
    ============================================================================ */
-const VERSAO='2.9.1';
+const VERSAO='2.10.0';
 const SUPA={url:'https://qenkaiybtjrpmzsmxukg.supabase.co',chave:'sb_publishable_mkO664cCI8h2oxOni-JosQ_XUhlWmk4'};
 const K_SESSAO='rtm_painel_sessao',K_EMAIL='rtm_painel_email';
 /* Portal de teste: o mesmo painel aberto com "?teste" no endereço. Lê e grava na pasta "rtm_teste"
@@ -2542,6 +2542,82 @@ async function rodaMonitor(){
 setInterval(rodaMonitor,60000);
 setTimeout(rodaMonitor,5000);
 
+/* ============================================================================
+   ESPELHO DO PORTAL ANTIGO (r24)
+   Enquanto alguém ainda registra no app antigo, este portal copia de lá, a cada
+   minuto, os atendimentos, os acompanhamentos e o GPS do Ao vivo, e grava aqui
+   só o que falta. Usa o login do portal antigo da própria administradora; a
+   senha não fica guardada, só a sessão (como em qualquer login).
+   ============================================================================ */
+const ANT={url:'https://edtxstnypliiyjbwboes.supabase.co',chave:'sb_publishable_heezkuU6K_IicmzUATmyKw_WtT-g8TG'};
+const ESP={s:null,ultima:0,res:null,erro:'',rodando:false,form:false,hoje:{r:0,a:0,p:0},dia:''};
+try{ESP.s=JSON.parse(localStorage.getItem('rtm_espelho')||'null')}catch(e){}
+const espGuarda=()=>{try{ESP.s?localStorage.setItem('rtm_espelho',JSON.stringify(ESP.s)):localStorage.removeItem('rtm_espelho')}catch(e){}};
+async function espAuth(corpo,tipo){
+  const r=await fetch(ANT.url+'/auth/v1/token?grant_type='+tipo,{method:'POST',headers:{apikey:ANT.chave,'Content-Type':'application/json'},body:JSON.stringify(corpo)});
+  const j=await r.json().catch(()=>({}));
+  if(!r.ok)throw new Error(/Invalid login|invalid_credentials|invalid_grant/i.test(JSON.stringify(j))?'login ou senha do portal antigo incorretos':(j.msg||j.error_description||j.message||('erro '+r.status)));
+  ESP.s={a:j.access_token,r:j.refresh_token,ate:Date.now()+((j.expires_in||3600)-60)*1000,email:(j.user&&j.user.email)||(ESP.s&&ESP.s.email)||''};espGuarda();
+}
+async function espRpc(nome,args){
+  if(!ESP.s)throw new Error('espelho desligado');
+  if(Date.now()>ESP.s.ate)await espAuth({refresh_token:ESP.s.r},'refresh_token');
+  const r=await fetch(ANT.url+'/rest/v1/rpc/'+nome,{method:'POST',headers:{apikey:ANT.chave,Authorization:'Bearer '+ESP.s.a,'Content-Type':'application/json','Content-Profile':'rtm','Accept-Profile':'rtm'},body:JSON.stringify(args||{})});
+  const j=await r.json().catch(()=>null);
+  if(r.status===401){await espAuth({refresh_token:ESP.s.r},'refresh_token');return espRpc(nome,args)}
+  if(!r.ok)throw new Error((j&&(j.message||j.msg))||('erro '+r.status));
+  return j;
+}
+async function espRoda(manual){
+  if(!ESP.s||ESP.rodando||!SESSAO||!ehAdmin())return;
+  ESP.rodando=true;ESP.erro='';if(manual)pintaMainSe('aovivo');
+  try{
+    const hoje=new Date(),iso=hoje.getFullYear()+'-'+String(hoje.getMonth()+1).padStart(2,'0')+'-'+String(hoje.getDate()).padStart(2,'0');
+    if(ESP.dia!==iso){ESP.dia=iso;ESP.hoje={r:0,a:0,p:0}}
+    const ps=await espRpc('pesquisas',{p_categoria:'nn'});
+    const ativas=(ps.pesquisas||[]).filter(p=>!p.status||p.status==='ativa');
+    const missoes={};
+    for(const p of ativas){const d=await espRpc('pesquisa_dados',{p_id:p.id});
+      missoes[p.id]={respostas:(d.respostas||[]).map(r=>{const x=Object.assign({},r);delete x.fotos;return x}),acompanhamentos:d.acompanhamentos||[]}}
+    let posicoes=null;try{posicoes=await espRpc('aovivo_posicoes',{p_data:iso,p_categoria:'nn'})}catch(e){}
+    const j=await rpc('espelho_gravar',{p_dados:{missoes,posicoes:posicoes&&posicoes.data?{data:posicoes.data,devs:posicoes.devs||[]}:null}});
+    ESP.res=j;ESP.ultima=Date.now();ESP.hoje.r+=j.atendimentos||0;ESP.hoje.a+=j.acompanhamentos||0;ESP.hoje.p+=j.posicoes||0;
+    if((j.atendimentos||0)+(j.acompanhamentos||0)+(j.posicoes||0)>0){AVD.quando=0;AVP.quando=0;try{await atualizaTudo(true)}catch(e){}}
+    if(manual)toast((j.atendimentos||0)?('Trouxe '+j.atendimentos+' atendimento(s) do portal antigo'):'Tudo igual ao portal antigo');
+  }catch(e){
+    if(e&&e.semSessao){ESP.rodando=false;return sessaoCaiu()}
+    ESP.erro=/Could not find the function|PGRST202/i.test(e.message)?'falta rodar o arquivo r24 no banco':e.message;
+    if(/login ou senha|refresh|invalid/i.test(ESP.erro)){ESP.s=null;espGuarda()}
+  }
+  ESP.rodando=false;pintaMainSe('aovivo');
+}
+setInterval(()=>{if(ESP.s&&!document.hidden)espRoda(false)},60000);
+setTimeout(()=>{if(ESP.s)espRoda(false)},6000);
+function espCartao(){
+  if(!ehAdmin())return '';
+  const hr=t=>new Date(t).toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'});
+  if(!ESP.s)return '<div class="cartao"><div class="tt"><h2>Espelho do portal antigo</h2><span>'+(ESP.erro?'<b style="color:var(--verm)">'+esc(ESP.erro)+'</b> · ':'')+
+      'enquanto alguém ainda registrar no app da Jamile, este portal copia de lá a cada minuto</span>'+
+      '<div class="acoes"><button class="bt verm peq" id="espliga">'+(ESP.form?'Fechar':'Ligar espelho')+'</button></div></div>'+
+    (ESP.form?'<div class="cc"><div class="ajustes"><label>E-mail do portal antigo<input id="espem" autocomplete="username" autocapitalize="none" style="width:240px"></label>'+
+      '<label>Senha do portal antigo<input id="espse" type="password" autocomplete="current-password" style="width:200px"></label>'+
+      '<button class="bt verm" id="espentra">Entrar e copiar</button></div>'+
+      '<p class="sub2">É o mesmo login que você usa em jspalheta.github.io. A senha não fica guardada. O espelho só copia enquanto este portal estiver aberto, e só acrescenta o que falta aqui.</p></div>':'')+'</div>';
+  return '<div class="cartao"><div class="tt"><h2>Espelho do portal antigo <span class="selo v" style="margin-left:6px">ligado</span></h2><span>'+
+    (ESP.rodando?'copiando…':ESP.erro?'<b style="color:var(--verm)">'+esc(ESP.erro)+'</b>':ESP.ultima?'última cópia às '+hr(ESP.ultima):'aguardando a primeira cópia')+
+    ' · hoje trouxe '+fmt(ESP.hoje.r)+' atendimento(s) e '+fmt(ESP.hoje.p)+' ponto(s) de GPS · copia a cada minuto com este portal aberto</span>'+
+    '<div class="acoes"><button class="bt peq" id="espagora"'+(ESP.rodando?' disabled':'')+'>Copiar agora</button><button class="bt peq" id="espdesliga">Desligar</button></div></div></div>';
+}
+function espLiga(){
+  if($('espliga'))$('espliga').onclick=()=>{ESP.form=!ESP.form;pintaMain();if($('espem'))$('espem').focus()};
+  if($('espentra'))$('espentra').onclick=async()=>{
+    const em=$('espem').value.trim(),se=$('espse').value;if(!em||!se)return toast('Preencha o e-mail e a senha do portal antigo');
+    $('espentra').disabled=true;$('espentra').textContent='Entrando…';
+    try{await espAuth({email:em,password:se},'password');ESP.form=false;ESP.erro='';pintaMain();await espRoda(true)}
+    catch(e){ESP.erro=e.message;toast('Não entrei: '+e.message);pintaMain()}};
+  if($('espagora'))$('espagora').onclick=()=>espRoda(true);
+  if($('espdesliga'))$('espdesliga').onclick=()=>{if(!confirm('Desligar o espelho? O que já foi copiado continua aqui.'))return;ESP.s=null;espGuarda();pintaMain()};
+}
 function mAoVivo(){
   /* sem Prospecção na categoria (r10): sem o filtro por missão e sem os cartões de prospecção */
   const SP=semProsAqui();if(SP&&FA.fr)FA.fr='';
@@ -2642,7 +2718,7 @@ function mAoVivo(){
      avSelo()+(SP?'':'<div class="avfr" role="group" aria-label="Missão">'+chip('','Todas as missões')+chip('pros','Prospecção')+chip('pesq','Pesquisa')+'</div>')+
      '<div class="diasel"><button class="bt peq" id="avant" aria-label="Dia anterior">←</button><b style="min-width:92px;text-align:center">'+(ehHoje?'Hoje':esc(dia))+'</b>'+
      '<button class="bt peq" id="avprox" aria-label="Próximo dia"'+(ehHoje?' disabled':'')+'>→</button></div>')+
-   '<div class="corpo">'+cartoes+infos+cartaoAlertas(dia,MON)+
+   '<div class="corpo">'+(ehHoje?espCartao():'')+cartoes+infos+cartaoAlertas(dia,MON)+
    '<div class="av"><div class="trilha"><div class="eixo">'+marcas.join('')+'</div>'+(faixas||'<div class="vazio" style="color:#8E8E96">Nenhum desenvolvedor ativo.</div>')+
     '<div class="legav">'+(FA.fr==='pesq'||SPx?'':'<b>Prospecção</b>'+Object.keys(COR_SIT).map(k=>'<span><i style="background:'+COR_SIT[k]+'"></i>'+k+'</span>').join(''))+'</div>'+
     '<div class="legav">'+(FA.fr==='pros'?'':'<b>'+(SPx?esc(NPQ):'Pesquisa')+'</b>'+Object.keys(COR_PQ).map(k=>'<span><i class="pq" style="background:'+COR_PQ[k]+'"></i>'+AV_PQ_NOME[k].replace(/^Pesquisa:? /,'')+'</span>').join(''))+
@@ -2651,6 +2727,7 @@ function mAoVivo(){
    (l.length?'':'<div class="info">Sem registros '+(ehHoje?'hoje ainda':'neste dia')+(FA.fr?' nesta missão':'')+(sel?' para '+esc(sel.nome):'')+'. A trilha se preenche sozinha a cada 30 segundos conforme o app envia.</div>')+'</div>';
 }
 liga.aovivo=()=>{
+  espLiga();
   if(!$('avant'))return;
   const muda=d=>{const m=(FA.dia||hojeBR()).split('/'),dt=new Date(+m[2],+m[1]-1,+m[0]+d);
     FA.dia=String(dt.getDate()).padStart(2,'0')+'/'+String(dt.getMonth()+1).padStart(2,'0')+'/'+dt.getFullYear();if(FA.dia===hojeBR())FA.dia=null;pintaMain()};
