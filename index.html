@@ -521,6 +521,11 @@ body.comacao #toast{bottom:calc(env(safe-area-inset-bottom) + 108px)}
 .pi{font-size:12.5px;color:var(--ink2);line-height:1.4}
 .pb{display:flex;flex-direction:column;gap:7px;justify-content:center}
 .pb .acao.cin{background:#F1F2F4;color:var(--ink2)}
+#maparota{height:52vh;border-radius:14px;overflow:hidden;margin-bottom:10px;background:#E9EAEC}
+.rpin{position:relative;width:28px;height:28px;border-radius:50%;border:2px solid #fff;color:#fff;font:700 12px/24px system-ui;text-align:center;box-shadow:0 1px 4px rgba(0,0,0,.35)}
+.rpin i{position:absolute;right:-3px;top:-3px;width:10px;height:10px;border-radius:50%;background:#16A34A;border:2px solid #fff}
+.rbts{display:flex;gap:8px;margin:2px 0 10px}.rbts .cta{margin:0;padding:12px;font-size:14px;display:flex;flex-direction:row;align-items:center;justify-content:center;gap:7px;min-height:0;height:auto}.rbts .cta:first-child{flex:1.3}.rbts .cta.o{flex:1}.rbts svg{width:18px;height:18px;flex:none}
+.rleg{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:5px;vertical-align:-1px}
 #mapaperto{height:58vh;border-radius:14px;overflow:hidden;margin-bottom:10px;background:#E9EAEC}
 #ptcard .pc{margin-top:0}
 .ppin{width:30px;height:38px;display:flex;align-items:flex-start;justify-content:center;padding-top:5px;color:#fff;
@@ -674,7 +679,7 @@ textarea.pqou{min-height:58px;margin:-1px 0 9px;border-color:var(--blue)}
    A base vem embutida e funciona sem internet. As respostas ficam no aparelho
    e sobem para a planilha assim que houver sinal.
    =========================================================================== */
-const VERSAO='3.6.1';
+const VERSAO='3.7.0';
 
 /* ---------------- auditoria: erros do app e "estou vivo" ----------------
    Guarda no aparelho os erros que acontecem e manda para o painel de auditoria,
@@ -1271,7 +1276,7 @@ async function token(){
 }
 /* chama uma função do banco do RTM */
 /* o que depende da categoria vai com ela (p_categoria): roteiro, missões, pesquisas e o envio das visitas */
-const APP_CAT_FUNCS=['sincronizar','minhas_frentes','minhas_pesquisas','minha_pesquisa','gravar_visitas','gravar_pesquisas','minhas_visitas','minha_variavel'];
+const APP_CAT_FUNCS=['sincronizar','minhas_frentes','minhas_pesquisas','minha_pesquisa','gravar_visitas','gravar_pesquisas','minhas_visitas','minha_variavel','mapa_equipe'];
 function comCatApp(nome,args){return S.cat&&APP_CAT_FUNCS.indexOf(nome)>=0?Object.assign({},args||{},{p_categoria:S.cat}):args}
 async function rpc(nome,args,tentou,calado){
   const tk=await token(),pf=perfilBanco();
@@ -1981,7 +1986,7 @@ setTimeout(()=>{posVersao();posColhe(true)},4000);
 
 
 /* ---------------- estrutura da tela ---------------- */
-const TITULOS={inicio:'Meu dia',variavel:'Minha variável',visitas:'Visitas',clientes:'Pontos do roteiro',resultados:'Indicadores',
+const TITULOS={inicio:'Meu dia',rota:'Mapa da rota',variavel:'Minha variável',visitas:'Visitas',clientes:'Pontos do roteiro',resultados:'Indicadores',
   base:'Conta e envio',plano:'Plano de visita',cancelar:'Cancelar visita',
   perto:'Clientes BAND por perto',feitas:'Visitas feitas',feita:'Visita feita',
   form:'Visita',ok:'Visita registrada',
@@ -2027,7 +2032,7 @@ function atualizaTela(forca){
   if(!DESBLOQ)return;
   const at=document.activeElement;
   const digitando=at&&/^(INPUT|TEXTAREA|SELECT)$/.test(at.tagName)&&$('app').contains(at);
-  if(tela_==='form'||digitando||(tela_==='visitas'&&!modoLista&&!forca)||(tela_==='perto'&&PERTO.modo==='mapa'&&!forca)){
+  if(tela_==='form'||digitando||(tela_==='visitas'&&!modoLista&&!forca)||(tela_==='perto'&&PERTO.modo==='mapa'&&!forca)||(tela_==='rota'&&!forca)){
     try{const nb=naoLidos()+pendentes().length;
       $('sinob').style.display=nb?'block':'none';$('sinob').textContent=nb>99?'99+':nb;
       pintaFaixas();if(tela_==='visitas'){pintaTira()}}catch(e){}
@@ -2085,7 +2090,7 @@ function renderInterno(){
     tela_==='pesquisa'?vPesquisa(): tela_==='pesqform'?vPesqForm(): tela_==='pesqfeita'?vPesqFeita():
     tela_==='plano'?vPlanoVisita(): tela_==='cancelar'?vCancelar():
     tela_==='avisos'?vAvisos(): tela_==='aviso'?vAviso():
-    tela_==='base'?vBase(): tela_==='variavel'?vVariavel(): vLista();
+    tela_==='base'?vBase(): tela_==='variavel'?vVariavel(): tela_==='rota'?vRota(): vLista();
   if(tela_==='form'){ligaFoto();ligaObs()}
   if(tela_==='clientes')ligaBuscaCli();
   if(tela_==='feitas')ligaBuscaFeitas();
@@ -3972,6 +3977,160 @@ function vResultados(){
      Object.keys(porMes).map(k=>'<tr><td>'+k+'</td><td style="text-align:right;font-weight:400">'+
        porMes[k].pl+'</td><td>'+porMes[k].ok+'</td></tr>').join('')+'</tbody></table>';
 }
+/* ---------------- Mapa da rota (r21) ----------------
+   Os meus clientes no mapa, a rota sugerida a partir de onde estou (o mais perto
+   primeiro, depois ajustada para não cruzar caminho) e a equipe: quem já visitou
+   cada PDV, para todos verem. A equipe vem do servidor (mapa_equipe) e fica
+   guardada no aparelho para abrir sem sinal. */
+const ROTA={filtro:'hoje',equipe:true,eq:null,eqEm:0,buscando:false,sug:null,origem:null,mapa:null,gps:false};
+try{const g=JSON.parse(localStorage.getItem('rtm_mapa_equipe')||'null');if(g){ROTA.eq=g.eq;ROTA.eqEm=g.em||0}}catch(e){}
+const hojeDDMM=()=>{const d=new Date();return String(d.getDate()).padStart(2,'0')+'/'+String(d.getMonth()+1).padStart(2,'0')};
+function rotaMeus(){
+  const m={};
+  (PESQS||[]).forEach(p=>(p.clientes||[]).forEach(c=>{
+    const lat=+c.lat,lon=+c.lon;if(!isFinite(lat)||!isFinite(lon)||(!lat&&!lon))return;
+    const g=pqMapa(p.id)[String(c.cod)],volta=!!g&&PQ_VOLTAR.indexOf(g.situacao)>=0;
+    const st=!g?'fazer':volta?'voltar':'feito';
+    const k=String(c.cod),o=m[k];
+    /* o mesmo PDV em duas missões minhas: fica o que ainda falta fazer */
+    if(!o||(o.st==='feito'&&st!=='feito'))m[k]={cod:k,nome:c.nome,lat,lon,rota:c.rota||'',bairro:c.bairro||'',pid:p.id,pnome:p.nome,st,g,com:c.com};
+  }));
+  return Object.values(m);
+}
+function rotaFiltra(l){
+  const h=hojeDDMM();
+  return l.filter(c=>ROTA.filtro==='todos'?true:ROTA.filtro==='fazer'?c.st!=='feito':((' '+c.rota+' ').indexOf(' '+h)>=0||(' '+c.rota+' ').indexOf(h+' ')>=0));
+}
+function rotaEquipeDe(cod){return ROTA.eq?(ROTA.eq.clientes||[]).find(x=>String(x.cod)===String(cod)):null}
+function buscaEquipe(silencioso){
+  if(!SESSAO||!navigator.onLine||ROTA.buscando)return;
+  ROTA.buscando=true;
+  rpc('mapa_equipe',{},false,true).then(j=>{ROTA.eq=j;ROTA.eqEm=Date.now();
+      try{localStorage.setItem('rtm_mapa_equipe',JSON.stringify({eq:j,em:ROTA.eqEm}))}catch(e){}
+      if(tela_==='rota')pintaMapaRota()})
+    .catch(e=>{if(!silencioso)toast(/PGRST202|Could not find/i.test(e.message)?'O mapa da equipe ainda não está ligado no servidor':'Não consegui atualizar a equipe agora')})
+    .finally(()=>{ROTA.buscando=false;if(tela_==='rota')pintaRotaLista()});
+}
+/* rota sugerida: o mais perto primeiro e depois 2-opt (desfaz cruzamentos) */
+function rotaCalcula(orig,l){
+  const pts=l.slice(),ordem=[];let at=orig;
+  while(pts.length){let mi=0,md=1e9;pts.forEach((c,i)=>{const d=kmAte(at.lat,at.lon,c.lat,c.lon);if(d<md){md=d;mi=i}});
+    at=pts.splice(mi,1)[0];ordem.push(at)}
+  const dist=(a,b)=>kmAte(a.lat,a.lon,b.lat,b.lon),pt=i=>i<0?orig:ordem[i];
+  for(let volta=0,melhorou=true;melhorou&&volta<40;volta++){melhorou=false;
+    for(let i=0;i<ordem.length-1;i++)for(let k=i+1;k<ordem.length;k++){
+      const a=pt(i-1),b=ordem[i],c=ordem[k],d=k+1<ordem.length?ordem[k+1]:null;
+      const antes=dist(a,b)+(d?dist(c,d):0),depois=dist(a,c)+(d?dist(b,d):0);
+      if(depois+1e-6<antes){const r=ordem.slice(i,k+1).reverse();ordem.splice(i,k-i+1,...r);melhorou=true}}}
+  return ordem;
+}
+function sugereRota(){
+  const faz=rotaFiltra(rotaMeus()).filter(c=>c.st!=='feito');
+  if(!faz.length)return toast('Nada a visitar neste filtro');
+  const usa=pos=>{ROTA.origem=pos;ROTA.sug=rotaCalcula(pos,faz).map(c=>c.cod);ROTA.gps=false;
+    toast('Rota sugerida com '+ROTA.sug.length+' clientes, a partir de onde você está');pintaMapaRota(true);pintaRotaLista()};
+  if(GPSPERTO&&Date.now()-GPSPERTO.t<3*60000)return usa(GPSPERTO);
+  if(!navigator.geolocation)return toast('Este aparelho não informa a localização');
+  ROTA.gps=true;pintaRotaLista();
+  navigator.geolocation.getCurrentPosition(p=>{GPSPERTO={lat:p.coords.latitude,lon:p.coords.longitude,acc:p.coords.accuracy,t:Date.now()};EU_POS=GPSPERTO;usa(GPSPERTO)},
+    e=>{ROTA.gps=false;pintaRotaLista();toast(e.code===1?'Libere a localização para o app nas configurações do celular':'Não consegui achar sua posição agora')},
+    {enableHighAccuracy:true,timeout:20000,maximumAge:30000});
+}
+function rotaGoogle(){
+  if(!ROTA.sug||!ROTA.origem)return;
+  const m={};rotaMeus().forEach(c=>m[c.cod]=c);
+  const l=ROTA.sug.map(k=>m[k]).filter(c=>c&&c.st!=='feito').slice(0,10);if(!l.length)return;
+  const fim=l[l.length-1],meio=l.slice(0,-1).map(c=>c.lat+','+c.lon).join('|');
+  abreLink('https://www.google.com/maps/dir/?api=1&origin='+ROTA.origem.lat+','+ROTA.origem.lon+'&destination='+fim.lat+','+fim.lon+
+    (meio?'&waypoints='+encodeURIComponent(meio):'')+'&travelmode=driving');
+}
+function rotaAbre(cod){
+  const c=rotaMeus().find(x=>x.cod===String(cod));if(!c)return;
+  if(!PESQ||PESQ.id!==c.pid)pqEscolhe(c.pid);
+  pqAbre(c.cod);
+}
+const ROTA_COR={fazer:'#C8102E',voltar:'#E8A33D',feito:'#16A34A'};
+function rotaVisitasTxt(e,meu){
+  const v=(e&&e.visitas||[]).filter(x=>!x.eu);
+  return v.length?v.slice(0,3).map(x=>'Visitado por <b>'+esc(String(x.por||'').split(' ')[0])+'</b> em '+esc(x.data)+(x.hora?' '+esc(x.hora):'')+
+    '<br><small>'+esc(x.missao||'')+(PQ_VOLTAR.indexOf(x.situacao)>=0?' · voltar':'')+'</small>').join('<br>'):'';
+}
+function pintaMapaRota(ajusta){
+  const el=$('maparota');if(!el)return;
+  if(typeof L==='undefined'){el.outerHTML='<div class="vazio">O mapa precisa de internet na primeira vez.</div>';return}
+  const vista=ROTA.mapa&&!ajusta?{c:ROTA.mapa.getCenter(),z:ROTA.mapa.getZoom()}:null;
+  if(ROTA.mapa){try{ROTA.mapa.remove()}catch(e){}ROTA.mapa=null}
+  const mp=ROTA.mapa=L.map(el,{zoomControl:false});
+  L.control.zoom({position:'bottomleft'}).addTo(mp);
+  L.tileLayer('https://services.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}',{attribution:'Esri, HERE, Garmin',maxZoom:19}).addTo(mp);
+  const meus=rotaFiltra(rotaMeus()),cods={},pts=[];meus.forEach(c=>cods[c.cod]=1);
+  /* a equipe: os PDVs que não estão na minha lista, pequenos; verde se alguém já visitou */
+  if(ROTA.equipe&&ROTA.eq)(ROTA.eq.clientes||[]).forEach(e=>{
+    if(cods[String(e.cod)]||!isFinite(+e.lat)||!isFinite(+e.lon))return;
+    const vis=(e.visitas||[]).length>0;
+    L.circleMarker([+e.lat,+e.lon],{radius:vis?6:4,color:'#fff',weight:1,fillColor:vis?'#16A34A':'#8A94A6',fillOpacity:.9})
+      .bindPopup('<b>'+esc(e.nome||'')+'</b><br><small>'+esc(e.cod)+' · rota de '+esc((e.donos||[]).map(d=>String(d.nome||'').split(' ')[0]).join(' e '))+'</small>'+
+        (vis?'<br>'+rotaVisitasTxt(e)+((e.visitas||[]).some(x=>x.eu)?'<br><small>Você também visitou</small>':''):'<br><small>Ainda não visitado</small>')).addTo(mp);
+  });
+  const ordem={};(ROTA.sug||[]).forEach((k,i)=>ordem[k]=i+1);
+  meus.forEach(c=>{pts.push([c.lat,c.lon]);
+    const e=rotaEquipeDe(c.cod),outro=e&&(e.visitas||[]).some(x=>!x.eu),n=ordem[c.cod];
+    const cor=ROTA_COR[c.st];
+    L.marker([c.lat,c.lon],{icon:L.divIcon({className:'',iconSize:[28,28],iconAnchor:[14,14],
+      html:'<div class="rpin" style="background:'+cor+'">'+(c.st==='feito'?'✓':n||'')+(outro&&c.st!=='feito'?'<i></i>':'')+'</div>'})})
+     .bindPopup('<b>'+esc(c.nome||'')+'</b><br><small>'+esc(c.cod)+' · '+esc(c.rota)+'</small><br>'+
+       (c.st==='feito'?(c.g&&c.g.porOutro?'Visitado por '+esc(String(c.g.devNome||'').split(' ')[0]):'Você já visitou'):c.st==='voltar'?'Voltar':'A visitar')+
+       (outro?'<br>'+rotaVisitasTxt(e):'')+
+       '<br><button class="pqbt" style="margin:8px 6px 0 0" onclick="rotaAbre(\''+esc(c.cod)+'\')">'+(c.st==='feito'?'Ver registro':'Atender')+'</button>'+
+       '<button class="pqbt" style="margin:8px 0 0" onclick="rotaPara('+c.lat+','+c.lon+')">Ir</button>').addTo(mp);
+  });
+  if(ROTA.sug&&ROTA.origem){const m={};meus.forEach(c=>m[c.cod]=c);
+    const linha=[[ROTA.origem.lat,ROTA.origem.lon]].concat(ROTA.sug.map(k=>m[k]).filter(c=>c&&c.st!=='feito').map(c=>[c.lat,c.lon]));
+    L.polyline(linha,{color:'#1A73E8',weight:4,opacity:.75,dashArray:'6 6'}).addTo(mp)}
+  if(GPSPERTO){pts.push([GPSPERTO.lat,GPSPERTO.lon]);
+    L.circleMarker([GPSPERTO.lat,GPSPERTO.lon],{radius:8,color:'#fff',weight:3,fillColor:'#1A73E8',fillOpacity:1}).bindTooltip('Você está aqui').addTo(mp)}
+  if(vista)mp.setView(vista.c,vista.z,{animate:false});
+  else if(pts.length)mp.fitBounds(L.latLngBounds(pts).pad(.12),{maxZoom:16});
+  else mp.setView([-16.68,-49.26],11);
+  setTimeout(()=>mp.invalidateSize(),120);
+}
+function pintaRotaLista(){
+  const el=$('rotalista');if(!el)return;
+  const m={};rotaMeus().forEach(c=>m[c.cod]=c);
+  let h='';
+  if(ROTA.gps)h+='<div class="info">Localizando você…</div>';
+  if(ROTA.sug&&ROTA.origem){
+    const l=ROTA.sug.map(k=>m[k]).filter(c=>c&&c.st!=='feito');let ant=ROTA.origem,tot=0;
+    h+='<div class="kg" style="margin-top:4px"><div class="k wide"><b>'+l.length+' clientes na rota sugerida</b><span>a partir de onde você estava · '+
+      fmtKm(l.reduce((s,c)=>{const d=kmAte(ant.lat,ant.lon,c.lat,c.lon);ant=c;return s+d},0))+' em linha reta</span></div></div>'+
+      '<button class="cta" style="margin:8px 0" onclick="rotaGoogle()">Abrir no Google Maps (próximos '+Math.min(10,l.length)+')</button>';
+    ant=ROTA.origem;
+    h+=l.map((c,i)=>{const d=kmAte(ant.lat,ant.lon,c.lat,c.lon);ant=c;tot+=d;const e=rotaEquipeDe(c.cod),v=rotaVisitasTxt(e);
+      return '<div class="pc" onclick="rotaAbre(\''+esc(c.cod)+'\')"><div class="pi" style="display:flex;gap:10px;align-items:center">'+
+        '<span class="rpin" style="background:'+ROTA_COR[c.st]+';position:static;flex:none">'+(i+1)+'</span>'+
+        '<div style="flex:1"><b style="color:var(--ink)">'+esc(c.nome)+'</b><br><small>'+esc(c.cod)+' · '+fmtKm(d)+(c.st==='voltar'?' · voltar':'')+'</small>'+
+        (v?'<br><small style="color:#16A34A">'+v.replace(/<br>/g,' · ')+'</small>':'')+'</div></div></div>'}).join('');
+  }else h+='<p class="sub">Toque em <b>Sugerir rota</b> para montar a ordem de visita a partir de onde você está.</p>';
+  h+='<p class="sub" style="margin-top:10px">'+(ROTA.eqEm?'Equipe atualizada às '+new Date(ROTA.eqEm).toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'}):'Equipe ainda não carregada')+
+    (ROTA.buscando?' · atualizando…':'')+'. Verde: já visitado (por você ou pela equipe). Ponto no pino: alguém da equipe já passou neste PDV.</p>';
+  el.innerHTML=h;
+}
+function vRota(){
+  const meus=rotaMeus(),f=rotaFiltra(meus),h=hojeDDMM();
+  if(!ROTA.eqEm||Date.now()-ROTA.eqEm>2*60000)setTimeout(()=>buscaEquipe(true),0);
+  setTimeout(()=>{pintaMapaRota();pintaRotaLista()},30);
+  return '<h3 class="t">Mapa da rota</h3>'+
+    '<div class="chips">'+[['hoje','Rota de hoje ('+h+')'],['fazer','A visitar'],['todos','Todos']].map(([k,t])=>'<button class="'+(ROTA.filtro===k?'on':'')+'" onclick="ROTA.filtro=\''+k+'\';ROTA.sug=null;render()">'+t+'</button>').join('')+
+      '<button class="'+(ROTA.equipe?'on':'')+'" onclick="ROTA.equipe=!ROTA.equipe;pintaMapaRota()">Equipe</button></div>'+
+    '<div class="rbts"><button class="cta" onclick="sugereRota()">'+svg('rota',2)+'<span>Sugerir rota</span></button>'+
+      '<button class="cta o" onclick="buscaEquipe(false)">Atualizar equipe</button></div>'+
+    (f.length?'':'<div class="info">'+(ROTA.filtro==='hoje'?'Nenhum cliente seu com rota para hoje. Veja "A visitar".':'Nenhum cliente neste filtro.')+'</div>')+
+    '<div id="maparota"></div>'+
+    '<div class="sub" style="display:flex;gap:12px;flex-wrap:wrap;margin:-4px 0 8px;font-size:12px">'+
+      '<span><i class="rleg" style="background:#C8102E"></i>A visitar</span><span><i class="rleg" style="background:#E8A33D"></i>Voltar</span>'+
+      '<span><i class="rleg" style="background:#16A34A"></i>Visitado</span><span><i class="rleg" style="background:#8A94A6"></i>Equipe</span></div>'+
+    '<div id="rotalista"></div><div style="height:90px"></div>';
+}
 /* ---------------- Minha variável (r15) ----------------
    O banco calcula: visita, positivação de Spirits e Candies e cobertura de
    Wild Turkey e ARTD, sobre a base do mês. Fica guardada no aparelho para
@@ -4856,6 +5015,7 @@ function abrirGaveta(){
    '</div>'+
    '<div class="meio"><nav>'+
      item('inicio','casa','Meu dia')+
+     item('rota','mapa','Mapa da rota')+
      item('variavel','grafico','Minha variável')+
      (semPros()?'':grupo('pros','Prospecção','quem ainda não é cliente BAND')+
      item('visitas','alvo','Visitas de prospecção')+
