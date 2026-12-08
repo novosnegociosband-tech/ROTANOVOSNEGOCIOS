@@ -575,7 +575,7 @@ body.teste .cab{top:0}
    o que protege os dados é o login do coordenador e as regras do banco.
    Tudo o que este painel guarda no navegador usa chaves com o prefixo rtm_painel_.
    ============================================================================ */
-const VERSAO='2.10.0';
+const VERSAO='2.12.0';
 const SUPA={url:'https://qenkaiybtjrpmzsmxukg.supabase.co',chave:'sb_publishable_mkO664cCI8h2oxOni-JosQ_XUhlWmk4'};
 const K_SESSAO='rtm_painel_sessao',K_EMAIL='rtm_painel_email';
 /* Portal de teste: o mesmo painel aberto com "?teste" no endereço. Lê e grava na pasta "rtm_teste"
@@ -1208,7 +1208,8 @@ const VEN_CAMPO={'cod cliente':'cod','codigo cliente':'cod','cod do cliente':'co
   'cod produto':'item','codigo produto':'item','cod item':'item','codigo item':'item','sku':'item','cod sku':'item',
   'produto':'prod','descricao':'prod','descricao produto':'prod','item':'prod','nome produto':'prod','descricao do produto':'prod',
   'familia':'fam','categoria':'fam','grupo':'fam','linha':'fam','segmento':'fam','familia produto':'fam','categoria produto':'fam',
-  'quantidade':'qtd','qtd':'qtd','qtde':'qtd','volume':'qtd'};
+  'quantidade':'qtd','qtd':'qtd','qtde':'qtd','volume':'qtd',
+  'grupo especie':'fam','especie':'fam','marca':'marca','data emissao gerencial':'data','data emissao':'data','data de emissao':'data','data':'data','data venda':'data'};
 /* o que conta como Spirits, Candies, ARTD e Wild Turkey (família e nome do produto juntos) */
 const venTipo=t=>{t=normCol(t);return{spirits:/destil|spirit|whisk|bourbon|vodka|gin\b|rum\b|tequila|licor|cacha/.test(t),
   candies:/bombon|candie|candy|confeit|bala\b|pirulit|chiclet|goma\b/.test(t),artd:/\bartd\b|\brtd\b/.test(t),wt:/wild turkey/.test(t)}};
@@ -1225,31 +1226,42 @@ function baixaModeloVendas(){
     XLSX.writeFile(wb,'Modelo_Vendas_do_Mes.xlsx');toast('Modelo baixado');
   }).catch(e=>toast(e.message));
 }
+/* data da venda em qualquer formato do Excel: 26/11/2026, 2026-11-26, 11/26/26 ou número de série */
+function venMes(s){s=String(s||'').trim();let m;
+  if(/^\d{5}(\.\d+)?$/.test(s)){const d=new Date(Date.UTC(1899,11,30)+Math.floor(+s)*86400000);return d.getUTCFullYear()+'-'+String(d.getUTCMonth()+1).padStart(2,'0')}
+  if((m=/^(\d{4})-(\d{1,2})/.exec(s)))return m[1]+'-'+m[2].padStart(2,'0');
+  if((m=/^(\d{1,2})\/(\d{1,2})\/(\d{2,4})/.exec(s))){const a=m[3].length===2?'20'+m[3]:m[3];const mes=+m[2]>12?m[1]:m[2];return a+'-'+String(mes).padStart(2,'0')}
+  return ''}
 async function leVendas(arq){
   await carregaXlsx();
-  const wb=XLSX.read(await arq.arrayBuffer(),{type:'array'});
+  const wb=XLSX.read(await arq.arrayBuffer(),{type:'array',cellDates:true});
   const ws=wb.Sheets[wb.SheetNames[0]];
-  const linhas=XLSX.utils.sheet_to_json(ws,{header:1,raw:false,defval:''});
+  const linhas=XLSX.utils.sheet_to_json(ws,{header:1,raw:false,defval:'',dateNF:'yyyy-mm-dd'});
   const hi=linhas.findIndex(l=>l.some(c=>VEN_CAMPO[normCol(c)]==='cod'));
   if(hi<0)throw new Error('não achei a coluna "Cód. Cliente". Use o modelo de vendas.');
   const idx={};linhas[hi].forEach((c,i)=>{const k=VEN_CAMPO[normCol(c)];if(k&&idx[k]==null)idx[k]=i});
   if(idx.fam==null&&idx.prod==null)throw new Error('falta a coluna "Família" (ou "Produto"). Use o modelo de vendas.');
-  const cli={},fora={};let n=0,dev=0;
+  const porMes={},fora={},meses={};let n=0,dev=0,outroMes=0;
   linhas.slice(hi+1).forEach(l=>{
     const v=k=>idx[k]==null?'':String(l[idx[k]]==null?'':l[idx[k]]).trim();
-    const cod=v('cod').replace(/\.0$/,'');if(!cod)return;n++;
+    const cod=v('cod').replace(/\.0$/,'');if(!cod)return;
+    const mes=(idx.data!=null&&venMes(v('data')))||VAR.mes;meses[mes]=(meses[mes]||0)+1;if(mes!==VAR.mes)outroMes++;
+    const cli=porMes[mes]||(porMes[mes]={});
+    n++;
     if(idx.qtd!=null){const q=numBR(v('qtd').replace(/\./g,'').replace(',','.'));if(q!=null&&q<=0){dev++;return}}
-    const t=venTipo(v('fam')+' '+v('prod'));
+    const t=venTipo(v('fam')+' '+v('marca')+' '+v('prod'));
     const c=cli[cod]||(cli[cod]={cod,spirits:false,itens:{},wildTurkey:false,artd:false});
     if(t.wt){c.wildTurkey=true;c.spirits=true}
-    if(t.spirits)c.spirits=true;
+    if(t.spirits&&!t.artd)c.spirits=true;   /* ARTD com vodka no nome (Schweppes Mix Vodka) é ARTD, não Spirits */
     if(t.artd)c.artd=true;
     if(t.candies&&!t.artd)c.itens[normCol(v('item')||v('prod'))||('l'+n)]=1;
     if(!t.spirits&&!t.candies&&!t.artd&&!t.wt){const f=v('fam')||v('prod')||'(vazio)';fora[f]=(fora[f]||0)+1}
   });
-  const l=Object.values(cli).map(c=>({cod:c.cod,spirits:c.spirits,candies:Object.keys(c.itens).length,wildTurkey:c.wildTurkey,artd:c.artd}));
-  return {arquivo:arq.name,linhas:n,devolucoes:dev,clientes:l,fora:Object.keys(fora).sort((a,b)=>fora[b]-fora[a]).map(k=>k+' ('+fora[k]+')'),
-    codRuim:l.filter(c=>!/^[0-9A-Za-z._-]{1,20}$/.test(c.cod)).map(c=>c.cod)};
+  const lista=cli=>Object.values(cli).map(c=>({cod:c.cod,spirits:c.spirits,candies:Object.keys(c.itens).length,wildTurkey:c.wildTurkey,artd:c.artd}));
+  const todos={};Object.keys(porMes).forEach(m=>{todos[m]=lista(porMes[m])});
+  const l=todos[VAR.mes]||[];
+  return {arquivo:arq.name,linhas:n,devolucoes:dev,outroMes,meses,porMes:todos,clientes:l,fora:Object.keys(fora).sort((a,b)=>fora[b]-fora[a]).map(k=>k+' ('+fora[k]+')'),
+    codRuim:[].concat(...Object.values(todos)).filter(c=>!/^[0-9A-Za-z._-]{1,20}$/.test(c.cod)).map(c=>c.cod)};
 }
 function carregaVariavel(){
   VAR.mes=VAR.mes||mesPadrao();
@@ -1287,9 +1299,10 @@ function mVariavel(){
         '<div><b>'+fmt(n.clientes.filter(c=>c.spirits).length)+'</b><span>com Spirits</span></div><div><b>'+fmt(n.clientes.filter(c=>c.candies>0).length)+'</b><span>com Candies</span></div>'+
         '<div><b>'+fmt(n.clientes.filter(c=>c.wildTurkey).length)+'</b><span>com Wild Turkey</span></div><div><b>'+fmt(n.clientes.filter(c=>c.artd).length)+'</b><span>com ARTD</span></div></div>'+
         (n.devolucoes?'<p class="sub2">'+fmt(n.devolucoes)+' linha(s) com quantidade zero ou negativa ficaram de fora.</p>':'')+
+        (Object.keys(n.meses||{}).length>1?'<p class="sub2">O arquivo tem '+Object.keys(n.meses).length+' meses ('+Object.keys(n.meses).sort().map(m=>m.slice(5)+'/'+m.slice(0,4)+': '+fmt((n.porMes[m]||[]).length)+' clientes').join(' · ')+'). Ao salvar, cada mês entra no seu lugar; os números acima são de '+esc(VAR.mes.slice(5)+'/'+VAR.mes.slice(0,4))+'.</p>':'')+
         (n.fora.length?'<div class="info">Não entraram (não são Spirits, Candies, ARTD nem Wild Turkey): '+esc(n.fora.slice(0,8).join(', '))+(n.fora.length>8?'…':'')+'. Se alguma devia contar, ajuste a Família no arquivo.</div>':'')+
         (n.codRuim.length?'<div class="aviso">'+n.codRuim.length+' cliente(s) com código inválido: '+esc(n.codRuim.slice(0,5).join(', '))+'. Corrija o arquivo.</div>':'')+
-        '<div style="display:flex;gap:10px;margin-top:14px;flex-wrap:wrap"><button class="bt verm" id="vsalva"'+(n.codRuim.length||!n.clientes.length||VAR.salvando?' disabled':'')+'>'+(VAR.salvando?'Salvando…':'Salvar vendas de '+esc(mesBR(VAR.mes)))+'</button>'+
+        '<div style="display:flex;gap:10px;margin-top:14px;flex-wrap:wrap"><button class="bt verm" id="vsalva"'+(n.codRuim.length||!Object.values(n.porMes||{}).some(l=>l.length)&&!n.clientes.length||VAR.salvando?' disabled':'')+'>'+(VAR.salvando?'Salvando…':'Salvar vendas de '+esc(Object.keys(n.porMes||{}).length>1?Object.keys(n.porMes).sort().map(mesBR).join(' e '):mesBR(VAR.mes)))+'</button>'+
         '<button class="bt" id="vdescarta">Descartar</button></div>':'')+
       '</div></div>')+
     '<div class="cartao"><div class="tt"><h2>Variável por desenvolvedor</h2><span>'+(devs.length?'total da equipe: '+reais(tot):'')+'</span></div>'+
@@ -1315,10 +1328,12 @@ liga.pilares=()=>{
     VAR.lendo=false;pintaMain()};
   if($('vdescarta'))$('vdescarta').onclick=()=>{VAR.nova=null;pintaMain()};
   if($('vsalva'))$('vsalva').onclick=async()=>{const n=VAR.nova;if(!n)return;
-    if(!confirm('Salvar as vendas de '+mesBR(VAR.mes)+' em '+nomeCat()+'?\n\n'+n.clientes.length+' clientes. Se já havia vendas deste mês, elas são substituídas.'))return;
+    const msv=Object.keys(n.porMes||{}).filter(m=>(n.porMes[m]||[]).length).sort();
+    if(!confirm('Salvar as vendas de '+(msv.length>1?msv.map(mesBR).join(' e '):mesBR(VAR.mes))+' em '+nomeCat()+'?\n\nSe já havia vendas desses meses, elas são substituídas.'))return;
     VAR.salvando=true;pintaMain();
-    try{const j=await rpc('vendas_salvar',{p_vendas:{mes:VAR.mes,arquivo:n.arquivo,linhas:n.linhas,clientes:n.clientes}});
-      VAR.nova=null;await carregaVariavel();toast('Vendas salvas: '+fmt(j.clientes)+' clientes')}
+    try{const ms=Object.keys(n.porMes||{}).filter(m=>(n.porMes[m]||[]).length).sort();if(!ms.length)ms.push(VAR.mes);const feitos=[];
+      for(const m of ms){const cl=(n.porMes||{})[m]||n.clientes;const j=await rpc('vendas_salvar',{p_vendas:{mes:m,arquivo:n.arquivo,linhas:n.meses&&n.meses[m]||n.linhas,clientes:cl}});feitos.push(m.slice(5)+'/'+m.slice(0,4)+': '+fmt(j.clientes)+' clientes')}
+      VAR.nova=null;await carregaVariavel();toast('Vendas salvas · '+feitos.join(' · '))}
     catch(e){if(e.semSessao)return sessaoCaiu();toast('Não consegui salvar: '+e.message)}
     VAR.salvando=false;pintaMain()};
 };
@@ -1420,13 +1435,108 @@ function carregaBases(){
 }
 const mesBR=m=>m?m.slice(5,7)+'/'+m.slice(0,4):'';
 function mesPadrao(){const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')}
+/* ---------------- Atualizar a rota das missões (r26) ----------------
+   O gestor solta a planilha da base já roteirizada (Semana, Dia NN Field, Ordem de
+   Visita, Missão) e o portal atualiza as missões ativas: ficha, posição, rota de
+   cada dia, missão certa e base unificada. */
+const RBM={pesq:null,dados:null,lendo:false,salvando:false,res:null,erro:'',s1:'',destino:{},unificar:true};
+function segundaDaSemana(d){d=new Date(d||Date.now());d.setHours(12,0,0,0);const w=d.getDay()||7;d.setDate(d.getDate()-w+1);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
+async function leBaseRota(arq){
+  await carregaXlsx();
+  const wb=XLSX.read(await arq.arrayBuffer(),{type:'array',cellDates:true});
+  const ws=wb.Sheets[wb.SheetNames[0]];
+  const L=XLSX.utils.sheet_to_json(ws,{header:1,raw:false,defval:'',dateNF:'dd/mm/yyyy'});
+  const hi=L.findIndex(l=>l.some(c=>/^cod(igo)? cliente$/.test(normCol(c))));
+  if(hi<0)throw new Error('não achei a coluna "Cód. Cliente"');
+  const H=L[hi].map(normCol),col=(...ns)=>{for(const n of ns){const i=H.indexOf(n);if(i>=0)return i}return -1};
+  const I={cod:col('cod cliente','codigo cliente'),nome:col('nome fantasia'),razao:col('razao social'),parc:col('parceria'),canal:col('canal'),
+    per:col('periodicidade'),diav:col('dia visita','dia de visita'),doc:col('cnpj cpf','cnpj'),ie:col('inscricao estadual'),rotaat:col('rota atual'),
+    segm:col('segmentacao atual','segmentacao'),vend:col('vendedor atual','vendedor'),telv:col('telefone vendedor atual','telefone vendedor'),
+    sv:col('supervisao atual','supervisao'),sup:col('supervisor atual','supervisor'),tels:col('telefone supervisor atual','telefone supervisor'),
+    gc:col('gerencia comercial atual','gerencia comercial'),telc:col('telefone cliente'),end:col('endereco'),comp:col('complemento endereco','complemento'),
+    cep:col('cep'),bairro:col('bairro'),cidade:col('cidade'),pag:col('forma pagamento','forma de pagamento'),cad:col('data cadastro','data de cadastro'),
+    lat:col('latitude'),lon:col('longitude'),b2b:col('digitalizado b2b'),sem:col('semana'),dia:col('dia nn field','dia nn','dia da rota'),
+    ord:col('ordem de visita','ordem'),acao:col('acao'),missao:col('missao','produtos da missao'),rnn:col('rota nn','rota nn field')};
+  const falta=['sem','dia','ord'].filter(k=>I[k]<0);if(falta.length)throw new Error('faltam as colunas Semana, Dia NN Field e Ordem de Visita');
+  const v=(l,k)=>I[k]<0?'':String(l[I[k]]==null?'':l[I[k]]).trim(),dig=x=>String(x||'').replace(/\D/g,'');
+  const doc=x=>{const d=dig(x);return d.length===14?d.slice(0,2)+'.'+d.slice(2,5)+'.'+d.slice(5,8)+'/'+d.slice(8,12)+'-'+d.slice(12):d.length===11?d.slice(0,3)+'.'+d.slice(3,6)+'.'+d.slice(6,9)+'-'+d.slice(9):x};
+  const fone=x=>{const d=dig(x);return d.length===10?'('+d.slice(0,2)+') '+d.slice(2,6)+'-'+d.slice(6):d.length===11?'('+d.slice(0,2)+') '+d.slice(2,7)+'-'+d.slice(7):x};
+  const whats=x=>{let d=dig(x);if(d.length===10&&/[6-9]/.test(d[2]))d=d.slice(0,2)+'9'+d.slice(2);return d.length===11?'55'+d:''};
+  const DIAS={seg:1,ter:2,qua:3,qui:4,sex:5,segunda:1,terca:2,quarta:3,quinta:4,sexta:5};
+  const grupos={},ruins=[];
+  L.slice(hi+1).forEach(l=>{
+    const cod=v(l,'cod').replace(/\.0$/,'');if(!cod)return;
+    const lat=numBR(v(l,'lat')),lon=numBR(v(l,'lon')),dia=DIAS[normCol(v(l,'dia')).split(' ')[0]],sem=parseInt(v(l,'sem'),10);
+    if(lat==null||lon==null||!dia||!(sem===1||sem===2)){ruins.push(cod);return}
+    const m=v(l,'missao'),rnn=v(l,'rnn');
+    const tipo=rnn?rnn.toUpperCase():(/mentos|fini|chupa|bala|halls|pirulit|bombon|goma|confeit/i.test(m)?'Candies':'Spirits');
+    const g=grupos[tipo]||(grupos[tipo]=[]);
+    g.push({cod,nome:v(l,'nome'),lat,lon,semana:sem,dia,ordem:parseInt(v(l,'ord'),10)||0,bairro:v(l,'bairro'),cidade:v(l,'cidade'),
+      seg:v(l,'acao'),consultor:v(l,'vend'),sv:v(l,'sv'),gc:v(l,'gc'),
+      dados:{grupos:[
+        ['Missão '+nomeCat(),[['Ação',v(l,'acao')],['Produtos da missão',m.split('|').map(x=>x.trim()).filter(Boolean).join(' · ')],['Rota NN',rnn||tipo],['Semana e dia','Semana '+sem+' · '+v(l,'dia')+' · '+(parseInt(v(l,'ord'),10)||0)+'º da ordem']]],
+        ['Cadastro',[['Nome fantasia',v(l,'nome')],['Razão social',v(l,'razao')],['CNPJ / CPF',doc(v(l,'doc'))],['Inscrição estadual',v(l,'ie')],['Data de cadastro',v(l,'cad')],
+          ['Parceria',v(l,'parc')],['Canal',v(l,'canal')],['Segmentação',v(l,'segm')],['Digitalizado B2B',v(l,'b2b')]]],
+        ['Contato e endereço',[['Telefone do cliente',v(l,'telc')],['Endereço',v(l,'end')],['Complemento',v(l,'comp')],['Bairro',v(l,'bairro')],['CEP',v(l,'cep')],['Cidade',v(l,'cidade')]]],
+        ['Comercial',[['Rota atual',v(l,'rotaat')],['Periodicidade',v(l,'per')],['Dia de visita do vendedor',v(l,'diav')],['Forma de pagamento',v(l,'pag')]]],
+        ['Equipe de vendas',[['Vendedor',v(l,'vend')],['Telefone do vendedor',fone(v(l,'telv'))],['Supervisão',v(l,'sv')],['Supervisor',v(l,'sup')],
+          ['Telefone do supervisor',fone(v(l,'tels'))],['Gerência comercial',v(l,'gc')]]]],
+        whatsConsultor:whats(v(l,'telv'))}});
+  });
+  return {arquivo:arq.name,grupos,ruins};
+}
+function cartaoRotaMissoes(){
+  if(CAT==='todas')return '';
+  if(!RBM.pesq){RBM.pesq=[];rpc('pesquisas',{p_categoria:CAT}).then(j=>{RBM.pesq=(j.pesquisas||[]).filter(p=>!p.status||p.status==='ativa');pintaMainSe('bases')}).catch(()=>{})}
+  if(!RBM.s1)RBM.s1=segundaDaSemana();
+  const D=RBM.dados,opts=sel=>'<option value="">(não aplicar)</option>'+RBM.pesq.map(p=>'<option value="'+esc(p.id)+'"'+(p.id===sel?' selected':'')+'>'+esc(p.nome)+'</option>').join('');
+  return '<div class="cartao"><div class="tt"><h2>Atualizar a rota das missões</h2><span>a planilha da base já roteirizada (Semana, Dia NN Field, Ordem de Visita, Missão) entra direto nas missões ativas</span></div><div class="cc">'+
+    '<div class="ajustes"><label>Segunda-feira da Semana 1<input type="date" id="rbs1" value="'+esc(RBM.s1)+'"></label>'+
+      '<label><input type="checkbox" id="rbuni"'+(RBM.unificar?' checked':'')+'> Base unificada (cada um vê os clientes do outro)</label>'+
+      '<label>Arquivo<input type="file" id="rbarq" accept=".xlsx,.xls,.csv"></label></div>'+
+    (RBM.lendo?'<div class="carregando" style="margin-top:12px">Lendo a planilha</div>':'')+
+    (RBM.erro?'<div class="aviso" style="margin-top:12px">'+esc(RBM.erro)+'</div>':'')+
+    (D?'<div style="margin-top:14px"><table class="tab"><thead><tr><th>Grupo da planilha</th><th class="num">Clientes</th><th>Vai para a missão</th></tr></thead><tbody>'+
+        Object.keys(D.grupos).sort().map(k=>'<tr><td><b>'+esc(k)+'</b></td><td class="num">'+fmt(D.grupos[k].length)+'</td><td><select data-rbdest="'+esc(k)+'">'+opts(RBM.destino[k])+'</select></td></tr>').join('')+
+      '</tbody></table>'+(D.ruins.length?'<p class="sub2">'+D.ruins.length+' linha(s) sem latitude/longitude, semana ou dia válidos ficaram de fora ('+esc(D.ruins.slice(0,6).join(', '))+').</p>':'')+
+      '<p class="sub2">Rota: Semana 1 = '+esc(RBM.s1.split('-').reverse().join('/'))+' e duas semanas depois; Semana 2 = a semana seguinte. Cada dia de segunda a sexta vira "Dia 1" a "Dia 10". Nenhuma visita é apagada.</p>'+
+      '<div style="display:flex;gap:10px;margin-top:12px"><button class="bt verm" id="rbaplica"'+(RBM.salvando?' disabled':'')+'>'+(RBM.salvando?'Aplicando…':'Aplicar nas missões')+'</button><button class="bt" id="rbdescarta">Descartar</button></div></div>':'')+
+    (RBM.res?'<div class="info" style="margin-top:12px">Aplicado: '+fmt(RBM.res.clientes)+' clientes · '+(RBM.res.missoes||[]).map(m=>esc(m.nome)+': '+fmt(m.base)+' na rota').join(' · ')+
+      (RBM.res.compartilhados?' · base unificada':'')+'. Os apps recebem no próximo Sincronizar.</div>':'')+
+    '</div></div>';
+}
+function ligaRotaMissoes(){
+  if($('rbs1'))$('rbs1').onchange=e=>{RBM.s1=e.target.value;pintaMain()};
+  if($('rbuni'))$('rbuni').onchange=e=>{RBM.unificar=e.target.checked};
+  document.querySelectorAll('[data-rbdest]').forEach(s=>s.onchange=()=>{RBM.destino[s.dataset.rbdest]=s.value});
+  if($('rbdescarta'))$('rbdescarta').onclick=()=>{RBM.dados=null;RBM.res=null;pintaMain()};
+  if($('rbarq'))$('rbarq').onchange=async e=>{const f=e.target.files[0];if(!f)return;
+    RBM.lendo=true;RBM.erro='';RBM.res=null;pintaMain();
+    try{RBM.dados=await leBaseRota(f);RBM.destino={};
+      Object.keys(RBM.dados.grupos).forEach(k=>{const kk=normCol(k);
+        const p=RBM.pesq.find(p=>normCol(p.nome).indexOf(kk)>=0)||RBM.pesq.find(p=>kk==='candies'?/candies|bombon/i.test(p.nome):/spirits|destil/i.test(p.nome));
+        RBM.destino[k]=p?p.id:''})}
+    catch(er){RBM.erro='Não consegui ler: '+er.message;RBM.dados=null}
+    RBM.lendo=false;pintaMain()};
+  if($('rbaplica'))$('rbaplica').onclick=async()=>{
+    const D=RBM.dados,gs=Object.keys(D.grupos).filter(k=>RBM.destino[k]).map(k=>({pesquisa:RBM.destino[k],clientes:D.grupos[k]}));
+    if(!gs.length)return toast('Escolha a missão de cada grupo');
+    if(new Set(gs.map(g=>g.pesquisa)).size<gs.length)return toast('Dois grupos foram para a mesma missão: escolha missões diferentes');
+    const d=new Date(RBM.s1+'T12:00:00');if(d.getDay()!==1)return toast('A Semana 1 precisa começar numa segunda-feira');
+    if(!confirm('Aplicar a planilha em '+gs.length+' missão(ões)?\n\nA rota, a ficha e a posição dos clientes são substituídas. As visitas continuam.'))return;
+    RBM.salvando=true;pintaMain();
+    try{RBM.res=await rpc('missoes_base_aplicar',{p_categoria:CAT,p_dados:{semana1:RBM.s1,unificar:RBM.unificar,grupos:gs}});RBM.dados=null;
+      toast('Rota atualizada: '+fmt(RBM.res.clientes)+' clientes');try{await carregaPesquisa()}catch(e){}}
+    catch(e){if(e.semSessao)return sessaoCaiu();RBM.erro=/Could not find the function|PGRST202/i.test(e.message)?'Falta rodar o arquivo r26 no banco.':e.message}
+    RBM.salvando=false;pintaMain()};
+}
 function mBases(){
   if(!BAS.estado){carregaBases().then(()=>pintaMainSe('bases')).catch(e=>{if(e.semSessao)sessaoCaiu()});return cab('Bases de atendimento','Carregando…')+'<div class="corpo"><div class="carregando">Buscando as bases</div></div>'}
   const n=BAS.nova,r=n&&n.resumo;
   const aviso=BAS.estado==='erro'?'<div class="aviso">'+(/Could not find the function|PGRST202/i.test(BAS.erro)?'Falta rodar o arquivo <b>r10</b> no banco.':esc(BAS.erro))+'</div>':'';
   const geral=CAT==='todas';
   return cab('Bases de atendimento',geral?'As bases de todas as categorias':'A base de clientes de '+esc(nomeCat())+' para planejar o mês',
-      '<button class="bt" id="bmodelo">Baixar modelo da base</button>')+'<div class="corpo">'+aviso+
+      '<button class="bt" id="bmodelo">Baixar modelo da base</button>')+'<div class="corpo">'+aviso+cartaoRotaMissoes()+
     (geral?'':'<div class="cartao"><div class="tt"><h2>Importar a base do mês</h2><span>Excel ou CSV no formato do modelo</span></div><div class="cc">'+
       '<div class="ajustes"><label>Mês de referência<input type="month" id="bmes" value="'+esc((n&&n.mes)||mesPadrao())+'"></label>'+
       '<label style="flex:1;min-width:260px">Nome da base<input id="bnome" maxlength="120" style="width:100%" value="'+esc((n&&n.nome)||'')+'" placeholder="ex.: Base '+esc(nomeCat())+' dezembro"></label>'+
@@ -1456,6 +1566,7 @@ function mBases(){
     '</div></div>';
 }
 liga.bases=()=>{
+  ligaRotaMissoes();
   if($('bmodelo'))$('bmodelo').onclick=baixaModelo;
   if($('barq'))$('barq').onchange=async e=>{const f=e.target.files[0];if(!f)return;
     BAS.lendo=true;pintaMain();

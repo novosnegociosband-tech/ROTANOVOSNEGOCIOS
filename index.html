@@ -700,7 +700,7 @@ textarea.pqou{min-height:58px;margin:-1px 0 9px;border-color:var(--blue)}
    A base vem embutida e funciona sem internet. As respostas ficam no aparelho
    e sobem para a planilha assim que houver sinal.
    =========================================================================== */
-const VERSAO='3.9.1';
+const VERSAO='3.10.0';
 
 /* ---------------- auditoria: erros do app e "estou vivo" ----------------
    Guarda no aparelho os erros que acontecem e manda para o painel de auditoria,
@@ -1305,7 +1305,7 @@ async function token(){
 }
 /* chama uma função do banco do RTM */
 /* o que depende da categoria vai com ela (p_categoria): roteiro, missões, pesquisas e o envio das visitas */
-const APP_CAT_FUNCS=['sincronizar','minhas_frentes','minhas_pesquisas','minha_pesquisa','gravar_visitas','gravar_pesquisas','minhas_visitas','minha_variavel','mapa_equipe'];
+const APP_CAT_FUNCS=['sincronizar','minhas_frentes','minhas_pesquisas','minha_pesquisa','gravar_visitas','gravar_pesquisas','minhas_visitas','minha_variavel','mapa_equipe','cliente_corrigir_local'];
 function comCatApp(nome,args){return S.cat&&APP_CAT_FUNCS.indexOf(nome)>=0?Object.assign({},args||{},{p_categoria:S.cat}):args}
 async function rpc(nome,args,tentou,calado){
   const tk=await token(),pf=perfilBanco();
@@ -4072,6 +4072,7 @@ const hojeDDMM=()=>{const d=new Date();return String(d.getDate()).padStart(2,'0'
 function rotaMeus(){
   const m={};
   (PESQS||[]).forEach(p=>(p.clientes||[]).forEach(c=>{
+    if(c.meu===false)return;   /* os do colega aparecem na camada Equipe */
     const lat=+c.lat,lon=+c.lon;if(!isFinite(lat)||!isFinite(lon)||(!lat&&!lon))return;
     const g=pqMapa(p.id)[String(c.cod)],volta=!!g&&PQ_VOLTAR.indexOf(g.situacao)>=0;
     const st=!g?'fazer':volta?'voltar':'feito';
@@ -4256,7 +4257,7 @@ function cartaoMetasDia(){
 /* a rota de hoje de cada missão: os clientes cujo "Dia N · dd/mm e dd/mm" tem a data de hoje */
 function inRotaHoje(){
   const h=hojeDDMM(),re=new RegExp('(^|\\D)'+h.replace('/','\\/')+'(\\D|$)');
-  const l=(PESQS||[]).map((p,i)=>{const cl=(p.clientes||[]).filter(c=>re.test(String(c.rota||'')));
+  const l=(PESQS||[]).map((p,i)=>{const cl=(p.clientes||[]).filter(c=>c.meu!==false&&re.test(String(c.rota||'')));
     if(!cl.length)return null;
     const rot=String(cl[0].rota||''),ok=cl.filter(c=>pqFeitaEm(p,c)).length,vol=cl.filter(c=>pqVoltarEm(p,c)).length;
     return {p,i,rot,n:cl.length,ok,vol,fazer:cl.length-ok-vol}}).filter(Boolean);
@@ -5091,7 +5092,22 @@ function pqFicha(cod){
   const corpo='<div class="fichac"><b>'+esc(c.nome)+'</b><span>Código '+esc(String(c.cod))+(c.seg?' · '+esc(c.seg):'')+'</span></div>'+
     gr.map(g=>'<div class="fichag"><div class="gl">'+esc(g[0])+'</div>'+
       g[1].filter(x=>x&&x[1]!=null&&String(x[1]).trim()!=='').map(x=>'<div class="fichal"><span>'+esc(x[0])+'</span><b>'+esc(x[1])+'</b></div>').join('')+'</div>').join('');
-  abreFolha('Informações do Cliente',corpo,'Fechar');
+  abreFolha('Informações do Cliente',corpo+
+    '<div class="fichag"><div class="gl">Localização no mapa</div><p class="sub" style="margin:4px 0 8px">O pino deste cliente está no lugar errado? Estando na porta do cliente, toque abaixo: o pino passa para onde você está, para todos.</p>'+
+    '<button class="cta o" style="margin:0" onclick="pqCorrigeLocal(\''+esc(String(c.cod))+'\')">'+svg('alvo',2)+' Corrigir o pino com a minha posição</button></div>','Fechar');
+}
+function pqCorrigeLocal(cod){
+  const c=pqAcha(cod);if(!c||!PESQ)return;
+  toast('Pegando a sua posição…');
+  gpsLiga(true,async g=>{
+    if(g.acc>60)return toast('O GPS está impreciso ('+Math.round(g.acc)+' m). Vá para um lugar aberto e tente de novo.');
+    const d=isFinite(+c.lat)?kmAte(+c.lat,+c.lon,g.lat,g.lon):null;
+    if(!confirm('Mover o pino de '+c.nome+' para onde você está agora?'+(d!=null?'\n\nHoje ele está a '+fmtKm(d)+' daqui.':'')+'\n\nFaça isso só na porta do cliente.'))return;
+    try{await rpc('cliente_corrigir_local',{p_pesquisa:PESQ.id,p_cod:String(c.cod),p_lat:+g.lat.toFixed(6),p_lon:+g.lon.toFixed(6),p_acc:Math.round(g.acc||0)},false,true);
+      (PESQS||[]).forEach(p=>(p.clientes||[]).forEach(x=>{if(String(x.cod)===String(c.cod)){x.lat=+g.lat.toFixed(6);x.lon=+g.lon.toFixed(6)}}));
+      try{save()}catch(e){}fecharFolha();toast('Pino corrigido. Todos veem o novo local no próximo Sincronizar.');render()}
+    catch(e){toast(/Could not find|PGRST202/i.test(e.message)?'A correção do pino ainda não está ligada no servidor':'Não corrigi: '+e.message)}
+  });
 }
 /* WhatsApp: número com 55 e DDD; sem número na base, avisa */
 function pqConsultor(cod){
